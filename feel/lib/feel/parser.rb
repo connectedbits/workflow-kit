@@ -115,7 +115,7 @@ module FEEL
     rule(:multiplicative_operation) {
       exponential_expression.as(:mul_head) >>
       (spaces >> (str('*') >> str('*').absent? | str('/')).as(:mul_op) >>
-       spaces >> exponential_expression).repeat(1).as(:mul_tail)
+       spaces >> exponential_expression.as(:mul_operand)).repeat(1).as(:mul_tail)
     }
 
     rule(:multiplicative_expression) {
@@ -125,7 +125,7 @@ module FEEL
     rule(:additive_operation) {
       multiplicative_expression.as(:add_head) >>
       (spaces >> match['\\+\\-'].as(:add_op) >>
-       spaces >> multiplicative_expression).repeat(1).as(:add_tail)
+       spaces >> multiplicative_expression.as(:add_operand)).repeat(1).as(:add_tail)
     }
 
     rule(:additive_expression) {
@@ -264,7 +264,7 @@ module FEEL
         else
           parser.start.parse(expression)
         end
-        TreeBuilder.build(raw)
+        FEELTransform.new.apply(raw)
       rescue Parslet::ParseFailed
         raise SyntaxError, "Invalid expression: #{expression.inspect}"
       end
