@@ -444,6 +444,71 @@ module FEEL
       end
     end
 
+    class QuantifiedExpression < Node
+      attr_reader :quantifier, :iterators, :expression
+
+      def initialize(quantifier, iterators, expression)
+        @quantifier = quantifier
+        @iterators = iterators
+        @expression = expression
+      end
+
+      def children
+        iterators.map(&:last) + [expression]
+      end
+
+      def eval(context = {})
+        results = collect_results(context, @iterators, 0)
+        return nil if results.nil?
+        if @quantifier == "some"
+          fold_or(results)
+        else
+          fold_and(results)
+        end
+      end
+
+      private
+
+      def fold_or(results)
+        result = false
+        results.each do |r|
+          return true if r == true
+          result = nil if r.nil? || (r != false && r != true)
+        end
+        result
+      end
+
+      def fold_and(results)
+        result = true
+        results.each do |r|
+          return false if r == false
+          result = nil if r.nil? || (r != false && r != true)
+        end
+        result
+      end
+
+      def collect_results(context, iterators, index)
+        var_name, list_expr = iterators[index]
+        values = list_expr.eval(context)
+        return nil if values.nil?
+        return nil unless values.is_a?(Array)
+
+        if index < iterators.length - 1
+          values.flat_map do |value|
+            inner_ctx = context.merge(var_name => value, var_name.to_sym => value)
+            result = collect_results(inner_ctx, iterators, index + 1)
+            return nil if result.nil?
+            result
+          end
+        else
+          values.map do |value|
+            inner_ctx = context.merge(var_name => value, var_name.to_sym => value)
+            @expression.eval(inner_ctx)
+          end
+        end
+      end
+    end
+
     class FunctionInvocation < Node
       attr_reader :fn_name, :params, :property
 

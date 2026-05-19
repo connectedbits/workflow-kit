@@ -69,6 +69,12 @@ module FEEL
       AST::ForExpression.new(iterators, ret)
     }
 
+    # Quantified expression
+    rule(quantifier: simple(:q), quant_iterators: subtree(:iters), quant_expr: simple(:expr)) {
+      iterators = iters.first.is_a?(Array) ? iters : [iters]
+      AST::QuantifiedExpression.new(q.to_s, iterators, expr)
+    }
+
     # Boolean
     rule(or_head: simple(:head), or_tail: sequence(:tail)) {
       tail.inject(head) { |acc, node| AST::Disjunction.new(acc, node) }

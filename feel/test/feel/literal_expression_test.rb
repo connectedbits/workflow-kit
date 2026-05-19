@@ -564,11 +564,50 @@ module FEEL
     end
 
     describe :quantified_expression do
-      # Broken on old Treetop parser too — expression rule doesn't route to quantified_expression
-      # some i in [1, 2, 3] satisfies i > 2   //➔ true
-      # some i in [1, 2, 3] satisfies i > 4   //➔ false
-      # every i in [1, 2, 3] satisfies i > 1   //➔ false
-      # every i in [1, 2, 3] satisfies i > 0   //➔ true
+      it "should eval some with match" do
+        _(LiteralExpression.new(text: "some i in [1, 2, 3] satisfies i > 2").evaluate).must_equal true
+      end
+
+      it "should eval some with no match" do
+        _(LiteralExpression.new(text: "some i in [1, 2, 3] satisfies i > 4").evaluate).must_equal false
+      end
+
+      it "should eval every with all matching" do
+        _(LiteralExpression.new(text: "every i in [1, 2, 3] satisfies i > 0").evaluate).must_equal true
+      end
+
+      it "should eval every with not all matching" do
+        _(LiteralExpression.new(text: "every i in [1, 2, 3] satisfies i > 1").evaluate).must_equal false
+      end
+
+      it "should use variables from context" do
+        _(LiteralExpression.new(text: "some x in items satisfies x > threshold").evaluate(items: [1, 5, 10], threshold: 7)).must_equal true
+      end
+
+      it "should support multiple iterators" do
+        _(LiteralExpression.new(text: "some x in [1,2,3], y in [2,3,4] satisfies x + y = 3").evaluate).must_equal true
+      end
+
+      # DMN 1.2 spec Table 45: some is chained or, every is chained and — three-valued logic applies
+      it "should propagate null with some (three-valued or)" do
+        _(LiteralExpression.new(text: "some x in [1, null, 5] satisfies x > 3").evaluate).must_equal true
+        _(LiteralExpression.new(text: "some x in [1, null, 2] satisfies x > 3").evaluate).must_be_nil
+      end
+
+      it "should propagate null with every (three-valued and)" do
+        _(LiteralExpression.new(text: "every x in [1, null, 5] satisfies x > 0").evaluate).must_be_nil
+        _(LiteralExpression.new(text: "every x in [1, null, -1] satisfies x > 0").evaluate).must_equal false
+      end
+
+      # feelin: https://github.com/nikku/feelin/blob/main/test/interpreter-spec.js
+      it "should return nil for null list" do
+        _(LiteralExpression.new(text: "some x in items satisfies x > 0").evaluate(items: nil)).must_be_nil
+        _(LiteralExpression.new(text: "every x in items satisfies x > 0").evaluate(items: nil)).must_be_nil
+      end
+
+      it "should return nil for non-list scalar input" do
+        _(LiteralExpression.new(text: "some x in items satisfies x > 0").evaluate(items: 2)).must_be_nil
+      end
     end
 
     describe :in_expression do

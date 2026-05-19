@@ -203,6 +203,13 @@ module FEEL
       expression.as(:for_return)
     }
 
+    rule(:quantified_expression) {
+      (str('some') | str('every')).as(:quantifier) >> spaces >>
+      (for_iterator >> (spaces >> str(',') >> spaces >> for_iterator).repeat).as(:quant_iterators) >>
+      spaces >> str('satisfies') >> spaces >>
+      expression.as(:quant_expr)
+    }
+
     # Boolean operators
     rule(:expression_no_bool) {
       comparison | arithmetic_expression | simple_value |
@@ -254,6 +261,7 @@ module FEEL
     # Expression
     rule(:expression) {
       for_expression |
+      quantified_expression |
       if_expression |
       disjunction | conjunction |
       comparison |
