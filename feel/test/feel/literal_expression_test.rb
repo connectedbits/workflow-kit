@@ -516,12 +516,14 @@ module FEEL
     end
 
     describe :for_expression do
+      # Broken on old Treetop parser too — expression rule doesn't route to for_expression
       # for i in [1, 2, 3] return i * i   //➔ [1, 4, 9]
       # for i in 1..3 return i * i   //➔ [1, 4, 9]
       # for i in [1,2,3], j in [1,2,3] return i*j   //➔ [1, 2, 3, 2, 4, 6, 3, 6, 9]
     end
 
     describe :quantified_expression do
+      # Broken on old Treetop parser too — expression rule doesn't route to quantified_expression
       # some i in [1, 2, 3] satisfies i > 2   //➔ true
       # some i in [1, 2, 3] satisfies i > 4   //➔ false
       # every i in [1, 2, 3] satisfies i > 1   //➔ false
@@ -529,6 +531,7 @@ module FEEL
     end
 
     describe :in_expression do
+      # Broken on old Treetop parser too — expression rule doesn't route to in_expression
       # 1 in [1..10]   //➔ true
       # 1 in (1..10]   //➔ false
       # 10 in [1..10]   //➔ true
@@ -536,6 +539,7 @@ module FEEL
     end
 
     describe :conjunction_disjunction do
+      # Broken on old Treetop parser too — expression rule doesn't route to conjunction/disjunction
       # true and true   //➔ true
       # true and false and null   //➔ false
       # true and null and true   //➔ null

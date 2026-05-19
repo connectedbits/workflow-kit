@@ -1,34 +1,279 @@
 # frozen_string_literal: true
 
+require "parslet"
+
 module FEEL
-  # Load the Treetop grammar which defines FEEL::Parser < Treetop::Runtime::CompiledParser
+  class Parser < Parslet::Parser
+    # Whitespace
+    rule(:space)  { match['\ \t\n\r'] }
+    rule(:spaces) { space.repeat }
 
-  # Special handling because this generated file causes lots of Ruby warnings
-  # about formatting.
-  verbose, $VERBOSE = $VERBOSE, nil
-  Treetop.load(File.expand_path(File.join(File.dirname(__FILE__), "feel.treetop")))
-  $VERBOSE = verbose
+    # Character classes
+    rule(:digit)  { match['0-9'] }
+    rule(:digits) { digit.repeat(1) }
 
-  # Reopen the Treetop-generated Parser class to add convenience methods
-  class Parser
-    @@parser = new
+    rule(:name_start_unicode_char) {
+      match["\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD"]
+    }
+    rule(:name_part_unicode_char) {
+      match["\u0B70\u0300-\u036F\u203F-\u2040"]
+    }
+    rule(:name_start_char) { str('?') | match['A-Za-z_'] | name_start_unicode_char }
+    rule(:name_part_char)  { name_start_char | digit | name_part_unicode_char | str("'") }
+
+    rule(:name_start) { name_start_char >> name_part_char.repeat }
+    rule(:name_part)  { name_part_char >> (spaces >> name_part_char).repeat }
+    rule(:regular_name) { (name_start >> (spaces >> name_part).repeat).as(:name) }
+    rule(:backtick_name) {
+      str('`') >> (str('`').absent? >> any).repeat.as(:backtick) >> str('`')
+    }
+    rule(:name) { backtick_name | regular_name }
+
+    # Tokens
+    rule(:true_token)  { str('true') >> name_part_char.absent? }
+    rule(:false_token) { str('false') >> name_part_char.absent? }
+    rule(:null_token)  { str('null') >> name_part_char.absent? }
+    rule(:date_time_keyword) {
+      str('date and time') | str('time') | str('date') | str('duration')
+    }
+    rule(:reserved_word) {
+      (true_token | false_token | null_token | date_time_keyword) >> name_part_char.absent?
+    }
+
+    # Literals
+    rule(:boolean_literal) { (str('true') | str('false')).as(:boolean) >> name_part_char.absent? }
+    rule(:null_literal)    { str('null').as(:null) >> name_part_char.absent? }
+    rule(:numeric_literal) {
+      (str('-').maybe >> digits >> (str('.') >> digits).maybe).as(:number)
+    }
+
+    rule(:double_string_character) {
+      (str('"').absent? >> str('\\').absent? >> any) | (str('\\') >> any)
+    }
+    rule(:single_string_character) {
+      (str("'").absent? >> str('\\').absent? >> any) | (str('\\') >> any)
+    }
+    rule(:string_literal) {
+      (str('"') >> double_string_character.repeat.as(:string) >> str('"')) |
+      (str("'") >> single_string_character.repeat.as(:string) >> str("'"))
+    }
+
+    rule(:at_literal) { str('@') >> string_literal.as(:at_literal) }
+
+    rule(:date_time_literal) {
+      date_time_keyword.as(:dt_keyword) >> spaces >>
+      str('(') >> spaces >>
+      expression.as(:dt_head) >>
+      (spaces >> str(',') >> spaces >> expression).repeat.as(:dt_tail) >>
+      spaces >> str(')') >>
+      (spaces >> str('.') >> spaces >> name).repeat(0, 1).as(:dt_property)
+    }
+
+    rule(:simple_literal) {
+      numeric_literal | string_literal | boolean_literal | at_literal | date_time_literal
+    }
+    rule(:literal) { simple_literal | null_literal }
+
+    # Function invocation
+    rule(:function_invocation) {
+      (reserved_word.absent? >> qualified_name).as(:fn_name) >> spaces >>
+      str('(') >> spaces >>
+      positional_parameters.maybe.as(:fn_params) >>
+      spaces >> str(')') >>
+      (spaces >> str('.') >> spaces >> name).repeat(0, 1).as(:fn_property)
+    }
+
+    rule(:positional_parameters) {
+      expression >> (spaces >> str(',') >> spaces >> expression).repeat
+    }
+
+    # Qualified name
+    rule(:qualified_name) {
+      name.as(:qn_head) >> (spaces >> str('.') >> spaces >> name).repeat.as(:qn_tail)
+    }
+
+    rule(:simple_value) {
+      literal | function_invocation | qualified_name
+    }
+
+    # Arithmetic with precedence hierarchy
+    rule(:arithmetic_atom) {
+      arithmetic_negation |
+      str('(') >> spaces >> additive_expression >> spaces >> str(')') |
+      simple_value
+    }
+
+    rule(:arithmetic_negation) {
+      str('-') >> spaces >> str('(') >> spaces >> expression.as(:negation) >> spaces >> str(')')
+    }
+
+    rule(:exponential_expression) {
+      (arithmetic_atom.as(:exp_base) >> spaces >> str('**') >> spaces >> exponential_expression.as(:exp_power)) |
+      arithmetic_atom
+    }
+
+    rule(:multiplicative_operation) {
+      exponential_expression.as(:mul_head) >>
+      (spaces >> (str('*') >> str('*').absent? | str('/')).as(:mul_op) >>
+       spaces >> exponential_expression).repeat(1).as(:mul_tail)
+    }
+
+    rule(:multiplicative_expression) {
+      multiplicative_operation | exponential_expression
+    }
+
+    rule(:additive_operation) {
+      multiplicative_expression.as(:add_head) >>
+      (spaces >> match['\\+\\-'].as(:add_op) >>
+       spaces >> multiplicative_expression).repeat(1).as(:add_tail)
+    }
+
+    rule(:additive_expression) {
+      additive_operation | multiplicative_expression
+    }
+
+    rule(:arithmetic_expression) {
+      additive_operation |
+      multiplicative_operation |
+      exponential_expression |
+      arithmetic_negation |
+      str('(') >> spaces >> arithmetic_expression >> spaces >> str(')')
+    }
+
+    # Comparison
+    rule(:comparison_operator) {
+      str('!=') | str('<=') | str('>=') | str('<') | str('>') | str('=')
+    }
+
+    rule(:comparison) {
+      (arithmetic_expression | simple_value).as(:cmp_left) >> spaces >>
+      comparison_operator.as(:cmp_op) >> spaces >>
+      expression.as(:cmp_right)
+    }
+
+    # Control flow
+    rule(:if_expression) {
+      str('if') >> spaces >>
+      expression.as(:if_cond) >> spaces >>
+      str('then') >> spaces >>
+      expression.as(:if_true) >> spaces >>
+      str('else') >> spaces >>
+      expression.as(:if_false)
+    }
+
+    # Boolean operators
+    rule(:expression_no_bool) {
+      comparison | arithmetic_expression | simple_value |
+      str('(') >> spaces >> expression >> spaces >> str(')')
+    }
+
+    rule(:disjunction) {
+      expression_no_bool.as(:or_head) >>
+      (spaces >> str('or') >> spaces >> expression_no_bool).repeat(1).as(:or_tail)
+    }
+
+    rule(:conjunction) {
+      expression_no_bool.as(:and_head) >>
+      (spaces >> str('and') >> spaces >> expression_no_bool).repeat(1).as(:and_tail)
+    }
+
+    # Instance of
+    rule(:instance_of) {
+      expression.as(:iof_expr) >> spaces >> str('instance') >> spaces >> str('of') >> spaces >>
+      qualified_name.as(:iof_type)
+    }
+
+    # Boxed expressions
+    rule(:list) {
+      str('[]').as(:empty_list) |
+      (str('[') >> spaces >> list_entries.as(:list_entries) >> spaces >> str(']'))
+    }
+    rule(:list_entries) {
+      expression >> (spaces >> str(',') >> spaces >> expression).repeat
+    }
+
+    rule(:context) {
+      str('{}').as(:empty_context) |
+      (str('{') >> spaces >> context_entry_list.as(:context_entries) >> spaces >> str('}'))
+    }
+    rule(:context_entry_list) {
+      context_entry >> (spaces >> str(',') >> spaces >> context_entry).repeat >> (str(',')).maybe
+    }
+    rule(:context_entry) {
+      expression.as(:ctx_key) >> spaces >> str(':') >> spaces >> expression.as(:ctx_value)
+    }
+
+    rule(:boxed_expression) { list | context }
+
+    # Expression
+    rule(:expression) {
+      if_expression |
+      disjunction | conjunction |
+      comparison |
+      arithmetic_expression |
+      boxed_expression |
+      simple_value |
+      str('(') >> spaces >> expression >> spaces >> str(')')
+    }
+
+    # Unary test rules
+    rule(:unary_operator) { str('<=') | str('>=') | str('<') | str('>') }
+    rule(:endpoint) { arithmetic_expression | simple_value }
+
+    rule(:simple_positive_unary_test) {
+      (((unary_operator | str('not')).as(:ut_op) >> spaces).maybe >>
+        endpoint.as(:ut_endpoint) >> (spaces >> comparison_operator).absent?) |
+      interval
+    }
+
+    rule(:interval) {
+      (match['\\(\\]'].as(:iv_start) >> spaces >>
+       endpoint.as(:iv_first) >> spaces >> str('..') >> spaces >>
+       endpoint.as(:iv_second) >> spaces >>
+       match['\\)\\['].as(:iv_end)) |
+      (str('[').as(:iv_start) >> spaces >>
+       endpoint.as(:iv_first) >> spaces >> str('..') >> spaces >>
+       endpoint.as(:iv_second) >> spaces >>
+       str(']').as(:iv_end))
+    }
+
+    rule(:simple_positive_unary_tests) {
+      simple_positive_unary_test >>
+      (spaces >> str(',') >> spaces >> simple_positive_unary_test).repeat
+    }
+
+    rule(:simple_unary_tests) {
+      (str('not') >> spaces >> str('(') >> spaces >>
+       simple_positive_unary_tests.as(:ut_not_tests) >> spaces >> str(')')) |
+      simple_positive_unary_tests.as(:ut_tests) |
+      str('-').as(:ut_dash) |
+      expression.as(:ut_expression)
+    }
+
+    # Entry points
+    rule(:start) { spaces >> expression >> spaces }
+    rule(:start_unary) { spaces >> simple_unary_tests >> spaces }
+
+    root(:start)
 
     def self.parse(expression, root: nil)
-      @@parser.parse(expression, root: root).tap do |ast|
-        raise SyntaxError, "Invalid expression: #{expression.inspect}" unless ast
+      parser = new
+      begin
+        raw = if root == :simple_unary_tests
+          parser.start_unary.parse(expression)
+        else
+          parser.start.parse(expression)
+        end
+        TreeBuilder.build(raw)
+      rescue Parslet::ParseFailed
+        raise SyntaxError, "Invalid expression: #{expression.inspect}"
       end
     end
 
     def self.parse_test(expression)
-      @@parser.parse(expression || "-", root: :simple_unary_tests).tap do |ast|
-        raise SyntaxError, "Invalid unary test: #{expression.inspect}" unless ast
-      end
-    end
-
-    def self.clean_tree(root_node)
-      return if(root_node.elements.nil?)
-      root_node.elements.delete_if{ |node| node.class.name == "Treetop::Runtime::SyntaxNode" }
-      root_node.elements.each { |node| self.clean_tree(node) }
+      parse(expression || "-", root: :simple_unary_tests)
+    rescue SyntaxError
+      raise SyntaxError, "Invalid unary test: #{expression.inspect}"
     end
   end
 end

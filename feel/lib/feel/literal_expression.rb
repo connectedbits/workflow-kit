@@ -36,53 +36,27 @@ module FEEL
 
     def named_functions
       return [] if text.blank?
-
-      # Initialize a set to hold the qualified names
       function_names = Set.new
-
-      # Define a lambda for the recursive function
       walk_tree = lambda do |node|
-        # If the node is a qualified name, add it to the set
-        if node.is_a?(FEEL::FunctionInvocation)
-          function_names << node.fn_name.text_value
+        if node.is_a?(AST::FunctionInvocation)
+          function_names << node.fn_name
         end
-
-        # Recursively walk the child nodes
-        node.elements&.each do |child|
-          walk_tree.call(child)
-        end
+        collect_children(node).each { |child| walk_tree.call(child) }
       end
-
-      # Start walking the tree from the root
       walk_tree.call(tree)
-
-      # Return the array of functions
       function_names.to_a
     end
 
     def named_variables
       return [] if text.blank?
-
-      # Initialize a set to hold the qualified names
       qualified_names = Set.new
-
-      # Define a lambda for the recursive function
       walk_tree = lambda do |node|
-        # If the node is a qualified name, add it to the set
-        if node.is_a?(FEEL::QualifiedName)
-          qualified_names << node.text_value
+        if node.is_a?(AST::QualifiedName)
+          qualified_names << node.text
         end
-
-        # Recursively walk the child nodes
-        node.elements&.each do |child|
-          walk_tree.call(child)
-        end
+        collect_children(node).each { |child| walk_tree.call(child) }
       end
-
-      # Start walking the tree from the root
       walk_tree.call(tree)
-
-      # Return the array of qualified names
       qualified_names.to_a
     end
 
@@ -373,6 +347,47 @@ module FEEL
         id: id,
         text: text,
       }
+    end
+
+    private
+
+    def collect_children(node)
+      children = []
+      case node
+      when AST::AdditiveOperation
+        children << node.head
+        node.ops.each { |_, operand| children << operand }
+      when AST::MultiplicativeOperation
+        children << node.head
+        node.ops.each { |_, operand| children << operand }
+      when AST::Exponentiation
+        children << node.base << node.exponent
+      when AST::ArithmeticNegation
+        children << node.expression
+      when AST::Comparison
+        children << node.left << node.right
+      when AST::Disjunction
+        children << node.head << node.tail
+      when AST::Conjunction
+        children << node.head << node.tail
+      when AST::IfExpression
+        children << node.condition << node.true_case << node.false_case
+      when AST::FunctionInvocation
+        children.concat(node.params) if node.params
+      when AST::DateTimeLiteral
+        children.concat(node.args)
+      when AST::List
+        children.concat(node.entries)
+      when AST::Context
+        node.entries.each { |k, v| children << k << v }
+      when AST::SimpleUnaryTests
+        children.concat(node.tests) if node.tests
+      when AST::SimplePositiveUnaryTest
+        children << node.endpoint
+      when AST::Interval
+        children << node.first << node.second
+      end
+      children
     end
   end
 end

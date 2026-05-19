@@ -4,8 +4,8 @@ require "test_helper"
 
 module FEEL
   describe Parser do
-    it "should be a Treetop compiled parser" do
-      _(Parser.ancestors).must_include Treetop::Runtime::CompiledParser
+    it "should be a Parslet parser" do
+      _(Parser.ancestors).must_include Parslet::Parser
     end
 
     it "should parse and evaluate expressions" do

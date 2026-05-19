@@ -1,0 +1,590 @@
+# frozen_string_literal: true
+
+module FEEL
+  module AST
+    class Node
+      def qualified_names_in_context(hash = {}, prefix = "", qualified_names = Set.new)
+        hash.each do |key, value|
+          new_prefix = prefix.empty? ? "#{key}" : "#{prefix}.#{key}"
+          if value.is_a?(Hash)
+            qualified_names_in_context(value, new_prefix, qualified_names)
+          else
+            qualified_names.add(new_prefix)
+          end
+        end if hash
+
+        qualified_names.to_a
+      end
+
+      def access_property(result, property_name)
+        case result
+        when DateTime
+          case property_name
+          when "year" then result.year
+          when "month" then result.month
+          when "day" then result.day
+          when "weekday" then result.cwday
+          when "hour" then result.hour
+          when "minute" then result.min
+          when "second" then result.sec
+          end
+        when Date
+          case property_name
+          when "year" then result.year
+          when "month" then result.month
+          when "day" then result.day
+          when "weekday" then result.cwday
+          end
+        when Time
+          case property_name
+          when "hour" then result.hour
+          when "minute" then result.min
+          when "second" then result.sec
+          when "time offset" then result.utc_offset
+          when "timezone" then result.zone
+          end
+        when ActiveSupport::Duration
+          case property_name
+          when "years" then result.parts[:years] || 0
+          when "months" then result.parts[:months] || 0
+          when "days" then result.parts[:days] || 0
+          when "hours" then result.parts[:hours] || 0
+          when "minutes" then result.parts[:minutes] || 0
+          when "seconds" then result.parts[:seconds] || 0
+          end
+        when Hash
+          if result.key?(property_name.to_sym)
+            result[property_name.to_sym]
+          else
+            result[property_name]
+          end
+        end
+      end
+
+      def raise_evaluation_error(missing_name, ctx = {})
+        names = qualified_names_in_context(ctx)
+        checker = DidYouMean::SpellChecker.new(dictionary: names)
+        guess = checker.correct(missing_name)
+        suffix = " Did you mean #{guess.first}?" unless guess.empty?
+        raise EvaluationError.new("Identifier #{missing_name} not found.#{suffix}")
+      end
+    end
+
+    class NullLiteral < Node
+      def eval(_context = {})
+        nil
+      end
+    end
+
+    class BooleanLiteral < Node
+      attr_reader :value
+
+      def initialize(value)
+        @value = value
+      end
+
+      def eval(_context = {})
+        @value
+      end
+    end
+
+    class NumericLiteral < Node
+      attr_reader :text
+
+      def initialize(text)
+        @text = text
+      end
+
+      def eval(_context = {})
+        if @text.include?(".")
+          @text.to_f
+        else
+          @text.to_i
+        end
+      end
+    end
+
+    class StringLiteral < Node
+      attr_reader :value
+
+      def initialize(value)
+        @value = value
+      end
+
+      def eval(_context = {})
+        @value
+      end
+    end
+
+    class AtLiteral < Node
+      attr_reader :string_value
+
+      def initialize(string_value)
+        @string_value = string_value
+      end
+
+      def eval(_context = {})
+        return nil if @string_value.nil?
+        case @string_value
+        when /\AP/
+          ActiveSupport::Duration.parse(@string_value)
+        when /\A\d{4}-\d{2}-\d{2}T/
+          DateTime.parse(@string_value)
+        when /\A\d{4}-\d{2}-\d{2}\z/
+          Date.parse(@string_value)
+        when /\A\d{2}:\d{2}/
+          Time.parse(@string_value)
+        end
+      end
+    end
+
+    class QualifiedName < Node
+      attr_reader :names, :text
+
+      def initialize(names, text)
+        @names = names
+        @text = text
+      end
+
+      def eval(context = {})
+        head_name = @names.first
+
+        if @names.length == 1
+          context_get(context, head_name)
+        else
+          initial_value = context_get(context, head_name)
+          @names[1..].inject(initial_value) do |value, key|
+            return nil unless value
+            if value.respond_to?(:key?)
+              context_get(value, key, root: context)
+            else
+              access_property(value, key)
+            end
+          end
+        end
+      end
+
+      def context_get(context, key, root: :nil)
+        root = context if root == :nil
+        if context.key?(key.to_sym)
+          context[key.to_sym]
+        elsif context.key?(key)
+          context[key]
+        else
+          raise_evaluation_error(@text, root) if FEEL.config.strict
+          nil
+        end
+      end
+    end
+
+    class AdditiveOperation < Node
+      attr_reader :head, :ops
+
+      def initialize(head, ops)
+        @head = head
+        @ops = ops
+      end
+
+      def eval(context = {})
+        result = @head.eval(context)
+        @ops.each do |op, operand_node|
+          operand = operand_node.eval(context)
+          if op == "+"
+            return nil if result.nil? || operand.nil?
+            result = result + operand
+          else
+            return nil if result.nil? || operand.nil?
+            result = result - operand
+          end
+        end
+        result
+      end
+    end
+
+    class MultiplicativeOperation < Node
+      attr_reader :head, :ops
+
+      def initialize(head, ops)
+        @head = head
+        @ops = ops
+      end
+
+      def eval(context = {})
+        result = @head.eval(context)
+        @ops.each do |op, operand_node|
+          operand = operand_node.eval(context)
+          if op.start_with?("*")
+            return nil if result.nil? || operand.nil?
+            result = result * operand
+          else
+            return nil if result.nil? || operand.nil?
+            result = result / operand
+          end
+        end
+        result
+      end
+    end
+
+    class Exponentiation < Node
+      attr_reader :base, :exponent
+
+      def initialize(base, exponent)
+        @base = base
+        @exponent = exponent
+      end
+
+      def eval(context = {})
+        base_val = @base.eval(context)
+        exp_val = @exponent.eval(context)
+        return nil if base_val.nil? || exp_val.nil?
+        base_val ** exp_val
+      end
+    end
+
+    class ArithmeticNegation < Node
+      attr_reader :expression
+
+      def initialize(expression)
+        @expression = expression
+      end
+
+      def eval(context = {})
+        val = @expression.eval(context)
+        return nil if val.nil?
+        -val
+      end
+    end
+
+    class Comparison < Node
+      attr_reader :left, :operator, :right
+
+      def initialize(left, operator, right)
+        @left = left
+        @operator = operator
+        @right = right
+      end
+
+      def eval(context = {})
+        left_val = @left.eval(context)
+        right_val = @right.eval(context)
+        case @operator
+        when "<", "<=", ">=", ">"
+          return nil if left_val.nil? || right_val.nil?
+          left_val.send(@operator, right_val)
+        when "!=" then left_val != right_val
+        when "=" then left_val == right_val
+        end
+      end
+    end
+
+    class Disjunction < Node
+      attr_reader :head, :tail
+
+      def initialize(head, tail)
+        @head = head
+        @tail = tail
+      end
+
+      def eval(context = {})
+        @head.eval(context) || @tail.eval(context)
+      end
+    end
+
+    class Conjunction < Node
+      attr_reader :head, :tail
+
+      def initialize(head, tail)
+        @head = head
+        @tail = tail
+      end
+
+      def eval(context = {})
+        @head.eval(context) && @tail.eval(context)
+      end
+    end
+
+    class IfExpression < Node
+      attr_reader :condition, :true_case, :false_case
+
+      def initialize(condition, true_case, false_case)
+        @condition = condition
+        @true_case = true_case
+        @false_case = false_case
+      end
+
+      def eval(context = {})
+        if @condition.eval(context)
+          @true_case.eval(context)
+        else
+          @false_case.eval(context)
+        end
+      end
+    end
+
+    class FunctionInvocation < Node
+      attr_reader :fn_name, :params, :property
+
+      def initialize(fn_name, params, property)
+        @fn_name = fn_name
+        @params = params
+        @property = property
+      end
+
+      def eval(context = {})
+        fn = context[@fn_name.to_sym]
+
+        unless fn
+          raise_evaluation_error(@fn_name, context) if FEEL.config.strict
+          return nil
+        end
+
+        args = @params ? @params.map { |p| p.eval(context) } : []
+
+        result = fn.call(*args)
+        if @property
+          result = access_property(result, @property)
+        end
+        result
+      end
+    end
+
+    class DateTimeLiteral < Node
+      attr_reader :keyword, :args, :property
+
+      def initialize(keyword, args, property)
+        @keyword = keyword
+        @args = args
+        @property = property
+      end
+
+      def eval(context = {})
+        head_val = @args.first.eval(context)
+        return nil if head_val.nil?
+        return head_val if head_val.is_a?(ActiveSupport::Duration) || head_val.is_a?(DateTime) || head_val.is_a?(Date) || head_val.is_a?(Time)
+
+        result = case @keyword
+        when "date and time"
+          DateTime.parse(head_val)
+        when "date"
+          Date.parse(head_val)
+        when "time"
+          Time.parse(head_val)
+        when "duration"
+          if @args.length > 1
+            tail_val = @args[1].eval(context)
+            (Date.parse(tail_val) - Date.parse(head_val)).to_i.days
+          else
+            ActiveSupport::Duration.parse(head_val)
+          end
+        end
+
+        if @property
+          result = access_property(result, @property)
+        end
+        result
+      end
+    end
+
+    class List < Node
+      attr_reader :entries
+
+      def initialize(entries)
+        @entries = entries
+      end
+
+      def eval(context = {})
+        @entries.map { |e| e.eval(context) }
+      end
+    end
+
+    class Context < Node
+      attr_reader :entries
+
+      def initialize(entries)
+        @entries = entries
+      end
+
+      def eval(context = {})
+        @entries.inject({}) do |hash, entry|
+          key_val = entry[0].eval(context.merge(hash))
+          value_val = entry[1].eval(context.merge(hash))
+          hash.merge(key_val => value_val)
+        end
+      end
+    end
+
+    class SimplePositiveUnaryTest < Node
+      attr_reader :operator, :endpoint
+
+      def initialize(operator, endpoint)
+        @operator = operator
+        @endpoint = endpoint
+      end
+
+      def eval(context = {})
+        if @operator.nil? && contains_input_placeholder?
+          return ->(input) { @endpoint.eval(context.merge("?" => input)) }
+        end
+
+        endpoint_val = @endpoint.eval(context)
+
+        case @operator
+        when "<"
+          ->(input) { input.nil? || endpoint_val.nil? ? nil : input < endpoint_val }
+        when "<="
+          ->(input) { input.nil? || endpoint_val.nil? ? nil : input <= endpoint_val }
+        when ">"
+          ->(input) { input.nil? || endpoint_val.nil? ? nil : input > endpoint_val }
+        when ">="
+          ->(input) { input.nil? || endpoint_val.nil? ? nil : input >= endpoint_val }
+        else
+          ->(input) { input == endpoint_val }
+        end
+      end
+
+      def contains_input_placeholder?
+        check_placeholder(@endpoint)
+      end
+
+      private
+
+      def check_placeholder(node)
+        return true if node.is_a?(QualifiedName) && node.names == ["?"]
+        children = collect_node_children(node)
+        children.any? { |child| check_placeholder(child) }
+      end
+
+      def collect_node_children(node)
+        case node
+        when FunctionInvocation
+          node.params || []
+        when AdditiveOperation
+          [node.head] + node.ops.map(&:last)
+        when MultiplicativeOperation
+          [node.head] + node.ops.map(&:last)
+        when Exponentiation
+          [node.base, node.exponent]
+        when Comparison
+          [node.left, node.right]
+        else
+          []
+        end
+      end
+    end
+
+    class ExpressionUnaryTest < Node
+      attr_reader :expression
+
+      def initialize(expression)
+        @expression = expression
+      end
+
+      def eval(context = {})
+        ->(input) { @expression.eval(context.merge("?" => input)) }
+      end
+    end
+
+    class Interval < Node
+      attr_reader :start_token, :first, :second, :end_token
+
+      def initialize(start_token, first, second, end_token)
+        @start_token = start_token
+        @first = first
+        @second = second
+        @end_token = end_token
+      end
+
+      def eval(context = {})
+        first_val = @first.eval(context)
+        second_val = @second.eval(context)
+        return ->(_input) { nil } if first_val.nil? || second_val.nil?
+
+        case [@start_token, @end_token]
+        when ["(", ")"]
+          ->(input) { input.nil? ? nil : first_val < input && input < second_val }
+        when ["[", "]"]
+          ->(input) { input.nil? ? nil : first_val <= input && input <= second_val }
+        when ["(", "]"]
+          ->(input) { input.nil? ? nil : first_val < input && input <= second_val }
+        when ["[", ")"]
+          ->(input) { input.nil? ? nil : first_val <= input && input < second_val }
+        end
+      end
+    end
+
+    class SimpleUnaryTests < Node
+      attr_reader :tests, :negated
+
+      def initialize(tests, negated: false)
+        @tests = tests
+        @negated = negated
+      end
+
+      def eval(context = {})
+        if @tests
+          test_lambdas = @tests.map { |t| t.eval(context) }
+          if @negated
+            ->(input) { !test_lambdas.any? { |test| test.call(input) } }
+          else
+            ->(input) { test_lambdas.any? { |test| test.call(input) } }
+          end
+        else
+          ->(_input) { true }
+        end
+      end
+    end
+
+    class InstanceOf < Node
+      attr_reader :type_name
+
+      def initialize(type_name)
+        @type_name = type_name
+      end
+
+      def eval(_context = {})
+        case @type_name
+        when "string"
+          ->(input) { input.is_a?(String) }
+        when "number"
+          ->(input) { input.is_a?(Numeric) }
+        when "boolean"
+          ->(input) { input.is_a?(TrueClass) || input.is_a?(FalseClass) }
+        when "date"
+          ->(input) { input.is_a?(Date) }
+        when "time"
+          ->(input) { input.is_a?(Time) }
+        when "date and time"
+          ->(input) { input.is_a?(DateTime) }
+        when "duration"
+          ->(input) { input.is_a?(ActiveSupport::Duration) }
+        when "years and months duration"
+          ->(input) { input.is_a?(ActiveSupport::Duration) && input.parts.keys.sort == [:months, :years] }
+        when "days and time duration"
+          ->(input) { input.is_a?(ActiveSupport::Duration) && input.parts.keys.sort == [:days, :hours, :minutes, :seconds] }
+        when "years duration"
+          ->(input) { input.is_a?(ActiveSupport::Duration) && input.parts.keys.sort == [:years] }
+        when "months duration"
+          ->(input) { input.is_a?(ActiveSupport::Duration) && input.parts.keys.sort == [:months] }
+        when "days duration"
+          ->(input) { input.is_a?(ActiveSupport::Duration) && input.parts.keys.sort == [:days] }
+        when "hours duration"
+          ->(input) { input.is_a?(ActiveSupport::Duration) && input.parts.keys.sort == [:hours] }
+        when "minutes duration"
+          ->(input) { input.is_a?(ActiveSupport::Duration) && input.parts.keys.sort == [:minutes] }
+        when "seconds duration"
+          ->(input) { input.is_a?(ActiveSupport::Duration) && input.parts.keys.sort == [:seconds] }
+        when "time duration"
+          ->(input) { input.is_a?(ActiveSupport::Duration) && input.parts.keys.sort == [:hours, :minutes, :seconds] }
+        when "list"
+          ->(input) { input.is_a?(Array) }
+        when "interval"
+          ->(input) { input.is_a?(Range) }
+        when "context"
+          ->(input) { input.is_a?(Hash) }
+        when "any"
+          ->(_input) { true }
+        end
+      end
+    end
+  end
+end
