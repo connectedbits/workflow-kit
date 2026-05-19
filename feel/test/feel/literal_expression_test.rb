@@ -595,6 +595,10 @@ module FEEL
         _(LiteralExpression.new(text: "x > 1 and x < 10").evaluate(x: 5)).must_equal true
         _(LiteralExpression.new(text: "x > 1 and x < 10").evaluate(x: 0)).must_equal false
       end
+
+      it "should allow parenthesized boolean expressions in comparisons" do
+        _(LiteralExpression.new(text: "x = (true or false)").evaluate(x: true)).must_equal true
+      end
     end
 
     describe :string_concatenation do

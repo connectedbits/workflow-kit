@@ -145,10 +145,17 @@ module FEEL
       str('!=') | str('<=') | str('>=') | str('<') | str('>') | str('=')
     }
 
+    rule(:comparison_operand) {
+      arithmetic_expression |
+      boxed_expression |
+      str('(') >> spaces >> expression >> spaces >> str(')') |
+      simple_value
+    }
+
     rule(:comparison) {
-      (arithmetic_expression | simple_value).as(:cmp_left) >> spaces >>
+      comparison_operand.as(:cmp_left) >> spaces >>
       comparison_operator.as(:cmp_op) >> spaces >>
-      (arithmetic_expression | simple_value).as(:cmp_right)
+      comparison_operand.as(:cmp_right)
     }
 
     # Control flow
