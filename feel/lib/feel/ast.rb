@@ -292,9 +292,18 @@ module FEEL
         left_val = @left.eval(context)
         right_val = @right.eval(context)
         case @operator
-        when "<", "<=", ">=", ">"
+        when "<"
           return nil if left_val.nil? || right_val.nil?
-          left_val.send(@operator, right_val)
+          left_val < right_val
+        when "<="
+          return nil if left_val.nil? || right_val.nil?
+          left_val <= right_val
+        when ">="
+          return nil if left_val.nil? || right_val.nil?
+          left_val >= right_val
+        when ">"
+          return nil if left_val.nil? || right_val.nil?
+          left_val > right_val
         when "!=" then left_val != right_val
         when "=" then left_val == right_val
         end
