@@ -10,7 +10,7 @@ task default: :test
     errors = []
     GEMS.each do |project|
       puts "in #{project}"
-      system(%(cd #{project} && bin/rake #{task_name} --trace)) || errors << project
+      system(%(cd #{project} && bin/rake #{task_name})) || errors << project
     end
     fail("Errors in #{errors.join(', ')}") unless errors.empty?
   end
