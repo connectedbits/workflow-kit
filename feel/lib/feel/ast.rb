@@ -3,6 +3,10 @@
 module FEEL
   module AST
     class Node
+      def children
+        []
+      end
+
       def qualified_names_in_context(hash = {}, prefix = "", qualified_names = Set.new)
         hash.each do |key, value|
           new_prefix = prefix.empty? ? "#{key}" : "#{prefix}.#{key}"
@@ -185,6 +189,10 @@ module FEEL
         @ops = ops
       end
 
+      def children
+        [head] + ops.map(&:last)
+      end
+
       def eval(context = {})
         result = @head.eval(context)
         @ops.each do |op, operand_node|
@@ -207,6 +215,10 @@ module FEEL
       def initialize(head, ops)
         @head = head
         @ops = ops
+      end
+
+      def children
+        [head] + ops.map(&:last)
       end
 
       def eval(context = {})
@@ -233,6 +245,10 @@ module FEEL
         @exponent = exponent
       end
 
+      def children
+        [base, exponent]
+      end
+
       def eval(context = {})
         base_val = @base.eval(context)
         exp_val = @exponent.eval(context)
@@ -246,6 +262,10 @@ module FEEL
 
       def initialize(expression)
         @expression = expression
+      end
+
+      def children
+        [expression]
       end
 
       def eval(context = {})
@@ -262,6 +282,10 @@ module FEEL
         @left = left
         @operator = operator
         @right = right
+      end
+
+      def children
+        [left, right]
       end
 
       def eval(context = {})
@@ -285,6 +309,10 @@ module FEEL
         @tail = tail
       end
 
+      def children
+        [head, tail]
+      end
+
       def eval(context = {})
         @head.eval(context) || @tail.eval(context)
       end
@@ -296,6 +324,10 @@ module FEEL
       def initialize(head, tail)
         @head = head
         @tail = tail
+      end
+
+      def children
+        [head, tail]
       end
 
       def eval(context = {})
@@ -310,6 +342,10 @@ module FEEL
         @condition = condition
         @true_case = true_case
         @false_case = false_case
+      end
+
+      def children
+        [condition, true_case, false_case]
       end
 
       def eval(context = {})
@@ -328,6 +364,10 @@ module FEEL
         @fn_name = fn_name
         @params = params
         @property = property
+      end
+
+      def children
+        params || []
       end
 
       def eval(context = {})
@@ -355,6 +395,10 @@ module FEEL
         @keyword = keyword
         @args = args
         @property = property
+      end
+
+      def children
+        args
       end
 
       def eval(context = {})
@@ -392,6 +436,10 @@ module FEEL
         @entries = entries
       end
 
+      def children
+        entries
+      end
+
       def eval(context = {})
         @entries.map { |e| e.eval(context) }
       end
@@ -402,6 +450,10 @@ module FEEL
 
       def initialize(entries)
         @entries = entries
+      end
+
+      def children
+        entries.flatten
       end
 
       def eval(context = {})
@@ -419,6 +471,10 @@ module FEEL
       def initialize(operator, endpoint)
         @operator = operator
         @endpoint = endpoint
+      end
+
+      def children
+        [endpoint]
       end
 
       def eval(context = {})
@@ -450,25 +506,7 @@ module FEEL
 
       def check_placeholder(node)
         return true if node.is_a?(QualifiedName) && node.names == ["?"]
-        children = collect_node_children(node)
-        children.any? { |child| check_placeholder(child) }
-      end
-
-      def collect_node_children(node)
-        case node
-        when FunctionInvocation
-          node.params || []
-        when AdditiveOperation
-          [node.head] + node.ops.map(&:last)
-        when MultiplicativeOperation
-          [node.head] + node.ops.map(&:last)
-        when Exponentiation
-          [node.base, node.exponent]
-        when Comparison
-          [node.left, node.right]
-        else
-          []
-        end
+        node.children.any? { |child| check_placeholder(child) }
       end
     end
 
@@ -477,6 +515,10 @@ module FEEL
 
       def initialize(expression)
         @expression = expression
+      end
+
+      def children
+        [expression]
       end
 
       def eval(context = {})
@@ -492,6 +534,10 @@ module FEEL
         @first = first
         @second = second
         @end_token = end_token
+      end
+
+      def children
+        [first, second]
       end
 
       def eval(context = {})
@@ -518,6 +564,10 @@ module FEEL
       def initialize(tests, negated: false)
         @tests = tests
         @negated = negated
+      end
+
+      def children
+        tests || []
       end
 
       def eval(context = {})

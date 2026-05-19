@@ -41,7 +41,7 @@ module FEEL
         if node.is_a?(AST::FunctionInvocation)
           function_names << node.fn_name
         end
-        collect_children(node).each { |child| walk_tree.call(child) }
+        node.children.each { |child| walk_tree.call(child) }
       end
       walk_tree.call(tree)
       function_names.to_a
@@ -54,7 +54,7 @@ module FEEL
         if node.is_a?(AST::QualifiedName)
           qualified_names << node.text
         end
-        collect_children(node).each { |child| walk_tree.call(child) }
+        node.children.each { |child| walk_tree.call(child) }
       end
       walk_tree.call(tree)
       qualified_names.to_a
@@ -349,45 +349,5 @@ module FEEL
       }
     end
 
-    private
-
-    def collect_children(node)
-      children = []
-      case node
-      when AST::AdditiveOperation
-        children << node.head
-        node.ops.each { |_, operand| children << operand }
-      when AST::MultiplicativeOperation
-        children << node.head
-        node.ops.each { |_, operand| children << operand }
-      when AST::Exponentiation
-        children << node.base << node.exponent
-      when AST::ArithmeticNegation
-        children << node.expression
-      when AST::Comparison
-        children << node.left << node.right
-      when AST::Disjunction
-        children << node.head << node.tail
-      when AST::Conjunction
-        children << node.head << node.tail
-      when AST::IfExpression
-        children << node.condition << node.true_case << node.false_case
-      when AST::FunctionInvocation
-        children.concat(node.params) if node.params
-      when AST::DateTimeLiteral
-        children.concat(node.args)
-      when AST::List
-        children.concat(node.entries)
-      when AST::Context
-        node.entries.each { |k, v| children << k << v }
-      when AST::SimpleUnaryTests
-        children.concat(node.tests) if node.tests
-      when AST::SimplePositiveUnaryTest
-        children << node.endpoint
-      when AST::Interval
-        children << node.first << node.second
-      end
-      children
-    end
   end
 end
