@@ -516,10 +516,51 @@ module FEEL
     end
 
     describe :for_expression do
-      # Broken on old Treetop parser too — expression rule doesn't route to for_expression
-      # for i in [1, 2, 3] return i * i   //➔ [1, 4, 9]
-      # for i in 1..3 return i * i   //➔ [1, 4, 9]
-      # for i in [1,2,3], j in [1,2,3] return i*j   //➔ [1, 2, 3, 2, 4, 6, 3, 6, 9]
+      it "should iterate over a list" do
+        _(LiteralExpression.new(text: "for i in [1, 2, 3] return i * i").evaluate).must_equal [1, 4, 9]
+      end
+
+      it "should iterate over a range" do
+        _(LiteralExpression.new(text: "for i in 1..3 return i * i").evaluate).must_equal [1, 4, 9]
+      end
+
+      # feel-scala: https://github.com/camunda/feel-scala/blob/main/src/test/scala/org/camunda/feel/impl/interpreter/InterpreterListExpressionTest.scala
+      it "should iterate over a range with variable endpoints" do
+        _(LiteralExpression.new(text: "for x in 1..n return x * 2").evaluate(n: 3)).must_equal [2, 4, 6]
+      end
+
+      # feelin: https://github.com/nikku/feelin/blob/main/test/interpreter-spec.js
+      it "should iterate over a range with function call endpoints" do
+        _(LiteralExpression.new(text: "for x in 1..count(items) return x").evaluate(items: [10, 20, 30], count: ->(l) { l.length })).must_equal [1, 2, 3]
+      end
+
+      it "should iterate over multiple lists" do
+        _(LiteralExpression.new(text: "for i in [1,2,3], j in [1,2,3] return i*j").evaluate).must_equal [1, 2, 3, 2, 4, 6, 3, 6, 9]
+      end
+
+      it "should use variables from context" do
+        _(LiteralExpression.new(text: "for x in items return x + 1").evaluate(items: [10, 20, 30])).must_equal [11, 21, 31]
+      end
+
+      # DMN 1.5 spec, Section 10.3.2.14; Camunda docs: https://docs.camunda.io/docs/components/modeler/feel/language-guide/feel-control-flow/
+      it "should iterate descending ranges" do
+        _(LiteralExpression.new(text: "for i in 3..1 return i").evaluate).must_equal [3, 2, 1]
+      end
+
+      # feelin tests: https://github.com/nikku/feelin/blob/98dd2dbc/test/interpreter-spec.js
+      it "should allow later iterators to reference earlier variables" do
+        _(LiteralExpression.new(text: "for x in [[1,2],[3,4]], y in x return y").evaluate).must_equal [1, 2, 3, 4]
+      end
+
+      # feelin tests: https://github.com/nikku/feelin/blob/98dd2dbc/test/interpreter-spec.js
+      it "should return nil when iterating over null" do
+        _(LiteralExpression.new(text: "for i in items return i").evaluate(items: nil)).must_be_nil
+      end
+
+      # DMN 1.2 RTF issue DMN12-223; Camunda docs: https://docs.camunda.io/docs/components/modeler/feel/language-guide/feel-control-flow/
+      it "should provide partial accumulator" do
+        _(LiteralExpression.new(text: "for i in [1,2,3,4] return i + count(partial)").evaluate(count: ->(l) { l.length })).must_equal [1, 3, 5, 7]
+      end
     end
 
     describe :quantified_expression do

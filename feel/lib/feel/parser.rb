@@ -168,6 +168,41 @@ module FEEL
       expression.as(:if_false)
     }
 
+    rule(:simple_qualified_name) {
+      simple_name.as(:qn_head) >> (spaces >> str('.') >> spaces >> simple_name).repeat.as(:qn_tail)
+    }
+
+    # Arithmetic chain that won't consume multi-word names across keywords
+    rule(:simple_atom) {
+      arithmetic_negation |
+      str('(') >> spaces >> additive_expression >> spaces >> str(')') |
+      literal | function_invocation | simple_qualified_name
+    }
+    rule(:simple_exponential)     { (simple_atom.as(:exp_base) >> spaces >> str('**') >> spaces >> simple_exponential.as(:exp_power)) | simple_atom }
+    rule(:simple_multiplicative)  { simple_exponential.as(:mul_head) >> (spaces >> (str('*') >> str('*').absent? | str('/')).as(:mul_op) >> spaces >> simple_exponential.as(:mul_operand)).repeat(1).as(:mul_tail) | simple_exponential }
+    rule(:simple_additive)        { simple_multiplicative.as(:add_head) >> (spaces >> match['\\+\\-'].as(:add_op) >> spaces >> simple_multiplicative.as(:add_operand)).repeat(1).as(:add_tail) | simple_multiplicative }
+    rule(:iteration_endpoint)     { simple_additive }
+
+    rule(:iteration_context) {
+      (iteration_endpoint.as(:range_start) >> spaces >> str('..') >> spaces >> iteration_endpoint.as(:range_end)) |
+      boxed_expression |
+      function_invocation |
+      simple_qualified_name
+    }
+
+    rule(:simple_name) { name_start.as(:name) }
+
+    rule(:for_iterator) {
+      simple_name.as(:iter_var) >> spaces >> str('in') >> spaces >> iteration_context.as(:iter_list)
+    }
+
+    rule(:for_expression) {
+      str('for') >> spaces >>
+      (for_iterator >> (spaces >> str(',') >> spaces >> for_iterator).repeat).as(:for_iterators) >>
+      spaces >> str('return') >> spaces >>
+      expression.as(:for_return)
+    }
+
     # Boolean operators
     rule(:expression_no_bool) {
       comparison | arithmetic_expression | simple_value |
@@ -218,6 +253,7 @@ module FEEL
 
     # Expression
     rule(:expression) {
+      for_expression |
       if_expression |
       disjunction | conjunction |
       comparison |

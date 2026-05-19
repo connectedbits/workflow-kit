@@ -60,6 +60,15 @@ module FEEL
       AST::IfExpression.new(cond, t, f)
     }
 
+    # For expression
+    rule(range_start: simple(:s), range_end: simple(:e)) { AST::IterationRange.new(s, e) }
+    rule(iter_var: simple(:var), iter_list: simple(:list)) { [var.to_s, list] }
+
+    rule(for_iterators: subtree(:iters), for_return: simple(:ret)) {
+      iterators = iters.first.is_a?(Array) ? iters : [iters]
+      AST::ForExpression.new(iterators, ret)
+    }
+
     # Boolean
     rule(or_head: simple(:head), or_tail: sequence(:tail)) {
       tail.inject(head) { |acc, node| AST::Disjunction.new(acc, node) }

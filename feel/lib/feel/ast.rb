@@ -376,6 +376,74 @@ module FEEL
       end
     end
 
+    class IterationRange < Node
+      attr_reader :start_expr, :end_expr
+
+      def initialize(start_expr, end_expr)
+        @start_expr = start_expr
+        @end_expr = end_expr
+      end
+
+      def children
+        [start_expr, end_expr]
+      end
+
+      def eval(context = {})
+        start_val = @start_expr.eval(context)
+        end_val = @end_expr.eval(context)
+        return nil if start_val.nil? || end_val.nil?
+        if start_val <= end_val
+          (start_val..end_val).to_a
+        else
+          start_val.downto(end_val).to_a
+        end
+      end
+    end
+
+    class ForExpression < Node
+      attr_reader :iterators, :return_expr
+
+      def initialize(iterators, return_expr)
+        @iterators = iterators
+        @return_expr = return_expr
+      end
+
+      def children
+        iterators.map(&:last) + [return_expr]
+      end
+
+      def eval(context = {})
+        iterate(context, @iterators, 0)
+      end
+
+      private
+
+      def iterate(context, iterators, index)
+        var_name, list_expr = iterators[index]
+        values = list_expr.eval(context)
+        return nil if values.nil?
+        values = values.to_a unless values.is_a?(Array)
+
+        if index < iterators.length - 1
+          results = values.flat_map do |value|
+            inner_ctx = context.merge(var_name => value, var_name.to_sym => value)
+            result = iterate(inner_ctx, iterators, index + 1)
+            return nil if result.nil?
+            result
+          end
+          results
+        else
+          partial = []
+          values.map do |value|
+            inner_ctx = context.merge(var_name => value, var_name.to_sym => value, partial: partial, "partial" => partial)
+            result = @return_expr.eval(inner_ctx)
+            partial = partial + [result]
+            result
+          end
+        end
+      end
+    end
+
     class FunctionInvocation < Node
       attr_reader :fn_name, :params, :property
 
