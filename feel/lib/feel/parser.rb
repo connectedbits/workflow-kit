@@ -256,8 +256,12 @@ module FEEL
 
     root(:start)
 
+    def self.parser
+      @parser ||= new
+    end
+
     def self.parse(expression, root: nil)
-      parser = new
+      parser = self.parser
       begin
         raw = if root == :simple_unary_tests
           parser.start_unary.parse(expression)
