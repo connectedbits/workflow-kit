@@ -538,16 +538,63 @@ module FEEL
       # 10 in [1..10)   //➔ false
     end
 
-    describe :conjunction_disjunction do
-      # Broken on old Treetop parser too — expression rule doesn't route to conjunction/disjunction
-      # true and true   //➔ true
-      # true and false and null   //➔ false
-      # true and null and true   //➔ null
-      # true or false or null   //➔ true
-      # false or false   //➔ false
-      # false or null or false  //➔ null
-      # true or false and false   //➔ true
-      # (true or false) and false   //➔ false
+    describe :conjunction do
+      it "should eval basic conjunction" do
+        _(LiteralExpression.new(text: "true and true").evaluate).must_equal true
+        _(LiteralExpression.new(text: "true and false").evaluate).must_equal false
+        _(LiteralExpression.new(text: "false and true").evaluate).must_equal false
+        _(LiteralExpression.new(text: "false and false").evaluate).must_equal false
+      end
+
+      it "should eval three-valued conjunction with null" do
+        _(LiteralExpression.new(text: "true and null").evaluate).must_be_nil
+        _(LiteralExpression.new(text: "null and true").evaluate).must_be_nil
+        _(LiteralExpression.new(text: "false and null").evaluate).must_equal false
+        _(LiteralExpression.new(text: "null and false").evaluate).must_equal false
+        _(LiteralExpression.new(text: "null and null").evaluate).must_be_nil
+      end
+
+      it "should eval chained conjunction" do
+        _(LiteralExpression.new(text: "true and false and null").evaluate).must_equal false
+        _(LiteralExpression.new(text: "true and null and true").evaluate).must_be_nil
+      end
+    end
+
+    describe :disjunction do
+      it "should eval basic disjunction" do
+        _(LiteralExpression.new(text: "true or true").evaluate).must_equal true
+        _(LiteralExpression.new(text: "true or false").evaluate).must_equal true
+        _(LiteralExpression.new(text: "false or true").evaluate).must_equal true
+        _(LiteralExpression.new(text: "false or false").evaluate).must_equal false
+      end
+
+      it "should eval three-valued disjunction with null" do
+        _(LiteralExpression.new(text: "true or null").evaluate).must_equal true
+        _(LiteralExpression.new(text: "null or true").evaluate).must_equal true
+        _(LiteralExpression.new(text: "false or null").evaluate).must_be_nil
+        _(LiteralExpression.new(text: "null or false").evaluate).must_be_nil
+        _(LiteralExpression.new(text: "null or null").evaluate).must_be_nil
+      end
+
+      it "should eval chained disjunction" do
+        _(LiteralExpression.new(text: "true or false or null").evaluate).must_equal true
+        _(LiteralExpression.new(text: "false or null or false").evaluate).must_be_nil
+      end
+    end
+
+    describe :conjunction_disjunction_precedence do
+      it "should bind and tighter than or" do
+        _(LiteralExpression.new(text: "true or false and false").evaluate).must_equal true
+      end
+
+      it "should respect parentheses overriding precedence" do
+        _(LiteralExpression.new(text: "(true or false) and false").evaluate).must_equal false
+      end
+
+      it "should work with comparison operands" do
+        _(LiteralExpression.new(text: "x > 1 and x < 10").evaluate(x: 5)).must_equal true
+        _(LiteralExpression.new(text: "x > 1 and x < 10").evaluate(x: 0)).must_equal false
+      end
     end
 
     describe :string_concatenation do

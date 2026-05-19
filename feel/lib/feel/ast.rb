@@ -323,7 +323,12 @@ module FEEL
       end
 
       def eval(context = {})
-        @head.eval(context) || @tail.eval(context)
+        a = @head.eval(context)
+        return true if a == true
+        b = @tail.eval(context)
+        return true if b == true
+        return nil if a.nil? || b.nil?
+        false
       end
     end
 
@@ -340,7 +345,12 @@ module FEEL
       end
 
       def eval(context = {})
-        @head.eval(context) && @tail.eval(context)
+        a = @head.eval(context)
+        return false if a == false
+        b = @tail.eval(context)
+        return false if b == false
+        return nil if a.nil? || b.nil?
+        true
       end
     end
 

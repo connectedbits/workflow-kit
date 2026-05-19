@@ -148,7 +148,7 @@ module FEEL
     rule(:comparison) {
       (arithmetic_expression | simple_value).as(:cmp_left) >> spaces >>
       comparison_operator.as(:cmp_op) >> spaces >>
-      expression.as(:cmp_right)
+      (arithmetic_expression | simple_value).as(:cmp_right)
     }
 
     # Control flow
@@ -167,14 +167,18 @@ module FEEL
       str('(') >> spaces >> expression >> spaces >> str(')')
     }
 
-    rule(:disjunction) {
-      expression_no_bool.as(:or_head) >>
-      (spaces >> str('or') >> spaces >> expression_no_bool).repeat(1).as(:or_tail)
-    }
-
     rule(:conjunction) {
       expression_no_bool.as(:and_head) >>
       (spaces >> str('and') >> spaces >> expression_no_bool).repeat(1).as(:and_tail)
+    }
+
+    rule(:conjunction_or_expression_no_bool) {
+      conjunction | expression_no_bool
+    }
+
+    rule(:disjunction) {
+      conjunction_or_expression_no_bool.as(:or_head) >>
+      (spaces >> str('or') >> spaces >> conjunction_or_expression_no_bool).repeat(1).as(:or_tail)
     }
 
     # Instance of
