@@ -173,10 +173,18 @@ module FEEL
     }
 
     # Arithmetic chain that won't consume multi-word names across keywords
+    rule(:simple_function_invocation) {
+      (reserved_word.absent? >> simple_qualified_name).as(:fn_name) >> spaces >>
+      str('(') >> spaces >>
+      positional_parameters.maybe.as(:fn_params) >>
+      spaces >> str(')') >>
+      (spaces >> str('.') >> spaces >> name).repeat(0, 1).as(:fn_property)
+    }
+
     rule(:simple_atom) {
       arithmetic_negation |
       str('(') >> spaces >> additive_expression >> spaces >> str(')') |
-      literal | function_invocation | simple_qualified_name
+      literal | simple_function_invocation | simple_qualified_name
     }
     rule(:simple_exponential)     { (simple_atom.as(:exp_base) >> spaces >> str('**') >> spaces >> simple_exponential.as(:exp_power)) | simple_atom }
     rule(:simple_multiplicative)  { simple_exponential.as(:mul_head) >> (spaces >> (str('*') >> str('*').absent? | str('/')).as(:mul_op) >> spaces >> simple_exponential.as(:mul_operand)).repeat(1).as(:mul_tail) | simple_exponential }
