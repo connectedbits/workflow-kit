@@ -303,14 +303,10 @@ module FEEL
     }
 
     rule(:interval) {
-      (match['\\(\\]'].as(:iv_start) >> spaces >>
-       endpoint.as(:iv_first) >> spaces >> str('..') >> spaces >>
-       endpoint.as(:iv_second) >> spaces >>
-       match['\\)\\['].as(:iv_end)) |
-      (str('[').as(:iv_start) >> spaces >>
-       endpoint.as(:iv_first) >> spaces >> str('..') >> spaces >>
-       endpoint.as(:iv_second) >> spaces >>
-       str(']').as(:iv_end))
+      match['\\(\\)\\[\\]'].as(:iv_start) >> spaces >>
+      endpoint.as(:iv_first) >> spaces >> str('..') >> spaces >>
+      endpoint.as(:iv_second) >> spaces >>
+      match['\\(\\)\\[\\]'].as(:iv_end)
     }
 
     rule(:simple_positive_unary_tests) {

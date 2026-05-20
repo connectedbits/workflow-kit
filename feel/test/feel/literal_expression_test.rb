@@ -611,11 +611,60 @@ module FEEL
     end
 
     describe :in_expression do
-      # Broken on old Treetop parser too — expression rule doesn't route to in_expression
-      # 1 in [1..10]   //➔ true
-      # 1 in (1..10]   //➔ false
-      # 10 in [1..10]   //➔ true
-      # 10 in [1..10)   //➔ false
+      it "should test closed interval" do
+        _(LiteralExpression.new(text: "1 in [1..10]").evaluate).must_equal true
+        _(LiteralExpression.new(text: "10 in [1..10]").evaluate).must_equal true
+        _(LiteralExpression.new(text: "0 in [1..10]").evaluate).must_equal false
+        _(LiteralExpression.new(text: "11 in [1..10]").evaluate).must_equal false
+      end
+
+      it "should test open interval boundaries" do
+        _(LiteralExpression.new(text: '1 in (1..10]').evaluate).must_equal false
+        _(LiteralExpression.new(text: '10 in [1..10)').evaluate).must_equal false
+        _(LiteralExpression.new(text: '2 in (1..10]').evaluate).must_equal true
+        _(LiteralExpression.new(text: '9 in [1..10)').evaluate).must_equal true
+      end
+
+      it "should test fully open interval" do
+        _(LiteralExpression.new(text: "5 in (1..10)").evaluate).must_equal true
+        _(LiteralExpression.new(text: "1 in (1..10)").evaluate).must_equal false
+        _(LiteralExpression.new(text: "10 in (1..10)").evaluate).must_equal false
+      end
+
+      it "should test equality" do
+        _(LiteralExpression.new(text: "5 in 5").evaluate).must_equal true
+        _(LiteralExpression.new(text: "5 in 6").evaluate).must_equal false
+      end
+
+      # feelin: https://github.com/nikku/feelin/blob/main/test/interpreter-spec.js
+      it "should test unary comparison" do
+        _(LiteralExpression.new(text: "5 in > 3").evaluate).must_equal true
+        _(LiteralExpression.new(text: "5 in < 3").evaluate).must_equal false
+        _(LiteralExpression.new(text: "5 in >= 5").evaluate).must_equal true
+        _(LiteralExpression.new(text: "5 in <= 5").evaluate).must_equal true
+      end
+
+      # feelin: https://github.com/nikku/feelin/blob/main/test/interpreter-spec.js
+      it "should test parenthesized positive unary tests (or semantics)" do
+        _(LiteralExpression.new(text: "5 in (1, 2, 5)").evaluate).must_equal true
+        _(LiteralExpression.new(text: "5 in (1, 2, 3)").evaluate).must_equal false
+        _(LiteralExpression.new(text: "5 in (> 0, < 10)").evaluate).must_equal true
+      end
+
+      it "should use variables" do
+        _(LiteralExpression.new(text: "x in [1..10]").evaluate(x: 5)).must_equal true
+        _(LiteralExpression.new(text: "x in [1..10]").evaluate(x: 15)).must_equal false
+      end
+
+      it "should work with conjunction" do
+        _(LiteralExpression.new(text: "x in [1..10] and y > 5").evaluate(x: 5, y: 10)).must_equal true
+        _(LiteralExpression.new(text: "x in [1..10] and y > 5").evaluate(x: 5, y: 3)).must_equal false
+      end
+
+      # feel-scala: https://github.com/camunda/feel-scala/blob/main/src/test/scala/org/camunda/feel/impl/interpreter/InterpreterNumberExpressionTest.scala
+      it "should return nil for null left side" do
+        _(LiteralExpression.new(text: "x in [1..10]").evaluate(x: nil)).must_be_nil
+      end
     end
 
     describe :conjunction do

@@ -718,16 +718,15 @@ module FEEL
         second_val = @second.eval(context)
         return ->(_input) { nil } if first_val.nil? || second_val.nil?
 
-        case [@start_token, @end_token]
-        when ["(", ")"]
-          ->(input) { input.nil? ? nil : first_val < input && input < second_val }
-        when ["[", "]"]
-          ->(input) { input.nil? ? nil : first_val <= input && input <= second_val }
-        when ["(", "]"]
-          ->(input) { input.nil? ? nil : first_val < input && input <= second_val }
-        when ["[", ")"]
-          ->(input) { input.nil? ? nil : first_val <= input && input < second_val }
-        end
+        start_inclusive = @start_token == "["
+        end_inclusive = @end_token == "]"
+
+        ->(input) {
+          return nil if input.nil?
+          above_start = start_inclusive ? first_val <= input : first_val < input
+          below_end = end_inclusive ? input <= second_val : input < second_val
+          above_start && below_end
+        }
       end
     end
 
