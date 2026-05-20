@@ -509,6 +509,27 @@ module FEEL
       end
     end
 
+    class InExpression < Node
+      attr_reader :left, :test
+
+      def initialize(left, test)
+        @left = left
+        @test = test
+      end
+
+      def children
+        [left, test]
+      end
+
+      def eval(context = {})
+        left_val = @left.eval(context)
+        return nil if left_val.nil?
+        test_fn = @test.eval(context)
+        return nil if test_fn.nil?
+        test_fn.call(left_val)
+      end
+    end
+
     class FunctionInvocation < Node
       attr_reader :fn_name, :params, :property
 

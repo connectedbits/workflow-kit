@@ -75,6 +75,17 @@ module FEEL
       AST::QuantifiedExpression.new(q.to_s, iterators, expr)
     }
 
+    # In expression
+    rule(in_left: simple(:left), in_test: simple(:test)) {
+      AST::InExpression.new(left, test)
+    }
+    rule(in_left: simple(:left), in_tests: simple(:test)) {
+      AST::InExpression.new(left, AST::SimpleUnaryTests.new([test]))
+    }
+    rule(in_left: simple(:left), in_tests: subtree(:tests)) {
+      AST::InExpression.new(left, AST::SimpleUnaryTests.new(Array.wrap(tests)))
+    }
+
     # Boolean
     rule(or_head: simple(:head), or_tail: sequence(:tail)) {
       tail.inject(head) { |acc, node| AST::Disjunction.new(acc, node) }

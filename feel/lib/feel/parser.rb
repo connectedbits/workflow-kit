@@ -210,9 +210,29 @@ module FEEL
       expression.as(:quant_expr)
     }
 
+    # In expression
+    rule(:in_positive_unary_test) {
+      interval |
+      (unary_operator.as(:ut_op) >> spaces >> simple_additive.as(:ut_endpoint)) |
+      (simple_additive.as(:ut_endpoint) >> (spaces >> comparison_operator).absent?)
+    }
+
+    rule(:in_positive_unary_tests) {
+      in_positive_unary_test >>
+      (spaces >> str(',') >> spaces >> in_positive_unary_test).repeat
+    }
+
+    rule(:in_expression) {
+      simple_additive.as(:in_left) >> spaces >> str('in') >> name_part_char.absent? >> spaces >>
+      (
+        in_positive_unary_test.as(:in_test) |
+        str('(') >> spaces >> in_positive_unary_tests.as(:in_tests) >> spaces >> str(')')
+      )
+    }
+
     # Boolean operators
     rule(:expression_no_bool) {
-      comparison | arithmetic_expression | simple_value |
+      in_expression | comparison | arithmetic_expression | simple_value |
       str('(') >> spaces >> expression >> spaces >> str(')')
     }
 
@@ -264,6 +284,7 @@ module FEEL
       quantified_expression |
       if_expression |
       disjunction | conjunction |
+      in_expression |
       comparison |
       arithmetic_expression |
       boxed_expression |
