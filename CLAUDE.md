@@ -54,10 +54,12 @@ cd bpmn && bundle install
 
 ### FEEL (feel/)
 
-- Core expression parser using Treetop grammar
+- Core expression parser using a Parslet grammar
 - Evaluates FEEL expressions and unary tests
-- Key files: `lib/feel/parser.rb`, `lib/feel/literal_expression.rb`, `lib/feel/unary_tests.rb`
-- Grammar definition: `lib/feel/feel.treetop`
+- Key files: `lib/feel/literal_expression.rb`, `lib/feel/unary_tests.rb`
+- Grammar definition: `lib/feel/parser.rb` (Parslet rules)
+- Parse tree to AST: `lib/feel/transform.rb` (Parslet transform) builds nodes from `lib/feel/ast.rb`, which evaluate themselves
+- Multi-word names (`order total`) end at keywords (`and`, `or`, `in`, `return`, ...); built-in names that contain a keyword (`get or else`) are listed in the `keyword_name` rule
 
 ### DMN (dmn/)
 
