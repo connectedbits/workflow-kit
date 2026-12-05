@@ -74,13 +74,33 @@ module FEEL
     def named_variables
       return [] if text.blank?
       qualified_names = Set.new
-      walk_tree = lambda do |node|
-        if node.is_a?(AST::QualifiedName)
-          qualified_names << node.text
+      # `bound` holds names the expression defines itself (loop variables,
+      # context keys), which aren't inputs.
+      walk_tree = lambda do |node, bound|
+        case node
+        when AST::QualifiedName
+          qualified_names << node.text unless bound.include?(node.names.first)
+        when AST::ForExpression, AST::QuantifiedExpression
+          scope = bound
+          node.iterators.each do |var_name, list_expr|
+            walk_tree.call(list_expr, scope)
+            scope = scope + [var_name]
+          end
+          scope += ["partial"] if node.is_a?(AST::ForExpression)
+          body = node.is_a?(AST::ForExpression) ? node.return_expr : node.expression
+          walk_tree.call(body, scope)
+        when AST::Context
+          scope = bound
+          node.entries.each do |key, value|
+            walk_tree.call(value, scope)
+            key = key.value if key.is_a?(AST::StringLiteral)
+            scope = scope + [key] if key.is_a?(String)
+          end
+        else
+          node.children.each { |child| walk_tree.call(child, bound) }
         end
-        node.children.each { |child| walk_tree.call(child) }
       end
-      walk_tree.call(tree)
+      walk_tree.call(tree, Set.new)
       qualified_names.to_a
     end
 

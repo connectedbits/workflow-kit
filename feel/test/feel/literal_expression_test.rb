@@ -826,6 +826,13 @@ module FEEL
         _(LiteralExpression.new(text: nil).named_variables).must_equal []
         _(LiteralExpression.new(text: nil).named_functions).must_equal []
       end
+
+      it "should not include names the expression defines itself" do
+        _(LiteralExpression.new(text: "for i in xs return i * factor").named_variables).must_equal %w[xs factor]
+        _(LiteralExpression.new(text: "for i in xs, j in 1..i return j + partial").named_variables).must_equal %w[xs]
+        _(LiteralExpression.new(text: "some x in xs satisfies x > y").named_variables).must_equal %w[xs y]
+        _(LiteralExpression.new(text: "{a: 1, b: a + c}").named_variables).must_equal %w[c]
+      end
     end
 
     describe :builtin_functions do
