@@ -94,7 +94,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   division by zero return null instead of raising. A duration can be added
   on either side of a date, e.g. `duration("P1D") + date("2020-01-01")`.
 - BPMN: when an event after an event-based gateway is caught, the other
-  events waiting on that gateway are canceled.
+  events waiting on that gateway are canceled. Canceled events are terminated,
+  so signaling one (e.g. from a scheduled timer job) raises `ExecutionError`;
+  check `waiting?` first. If an event is caught before the gateway has created
+  all of them, the rest are not created.
+- BPMN: when several timers have expired by the time `check_expired_timers`
+  runs, they fire in the order they were due, so the earliest one wins an
+  event-based gateway race.
 - BPMN: an end event no longer ends its process or subprocess while other
   branches are still running; the scope ends when its last branch does. A
   terminate end event still ends it right away. A step with no outgoing flows

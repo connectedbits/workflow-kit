@@ -93,6 +93,7 @@ module BPMN
       child_execution = Execution.new(context: context, step: step, parent: self, attached_to_id: attached_to&.id).tap { |ce| children.push ce } unless child_execution
       child_execution.tokens_in += [sequence_flow.id] if sequence_flow
       child_execution.start
+      child_execution
     end
 
     def invoke_listeners(type, sequence_flow = nil)
@@ -218,12 +219,17 @@ module BPMN
       waiting? && timer_expires_at.present? && Time.current > timer_expires_at
     end
 
+    # Expired sibling timers fire in the order they were due, so when they
+    # race (after an event-based gateway) the earliest one wins. A timer that
+    # an earlier one canceled is no longer waiting, and is skipped.
     def check_expired_timers
-      if timer_expired?
-        signal
-      else
-        children.each { |child| child.check_expired_timers }
+      return signal if timer_expired?
+
+      expired, others = children.partition(&:timer_expired?)
+      expired.sort_by.with_index { |child, index| [child.timer_expires_at, index] }.each do |child|
+        child.signal if child.timer_expired?
       end
+      others.each { |child| child.check_expired_timers }
     end
 
     def next_timer_expires_at

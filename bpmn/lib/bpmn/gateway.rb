@@ -71,6 +71,28 @@ module BPMN
 
   class EventBasedGateway < Gateway
     #
+    # An event can be caught as soon as it waits, before the gateway has
+    # created the events after it (a listener can signal it from
+    # `:execution_waited`). Once one has been caught, the rest aren't created
+    # and their tokens are taken back.
+    #
+    def leave(execution)
+      execution.end(false)
+      flows = outgoing_flows(execution)
+      execution.tokens_out.concat(flows.map(&:id)).uniq!
+
+      targets = []
+      flows.each_with_index do |flow, index|
+        targets << execution.take(flow)
+        next unless targets.any?(&:ended?)
+
+        execution.tokens_out -= flows.drop(index + 1).map(&:id)
+        execution.parent.has_ended(execution)
+        break
+      end
+    end
+
+    #
     # RULE: when an event created from an event gateway is caught,
     # all other waiting events must be canceled.
     #

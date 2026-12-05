@@ -219,6 +219,64 @@ module BPMN
         _(timer_event.variables).wont_include "late"
       end
     end
+
+    # A host can deliver a buffered message as soon as its event waits, before
+    # the gateway has created the events after it.
+    describe "when an event is caught while the gateway is still creating events" do
+      before do
+        BPMN.config.listener = lambda do |(type, payload)|
+          execution = payload[:execution]
+          execution.signal if type == :execution_waited && execution.step.id == "MessageEvent"
+        end
+        @execution = context.start
+      ensure
+        BPMN.config.listener = nil
+      end
+
+      let(:execution) { @execution }
+      let(:gateway) { execution.child_by_step_id("EventBasedGateway") }
+
+      describe "and its path continues" do
+        let(:sources) { fixture_source("event_based_gateway_continues_test.bpmn") }
+
+        it "should not create the other events" do
+          _(execution.ended?).must_equal false
+          _(execution.child_by_step_id("MessageEvent").completed?).must_equal true
+          _(execution.child_by_step_id("Review").waiting?).must_equal true
+          _(execution.child_by_step_id("TimerEvent")).must_be_nil
+          _(gateway.tokens_out).must_equal ["FlowToMessage"]
+        end
+      end
+
+      describe "and its path ends" do
+        it "should complete the process" do
+          _(execution.completed?).must_equal true
+          _(execution.child_by_step_id("EndMessage").completed?).must_equal true
+          _(execution.child_by_step_id("TimerEvent")).must_be_nil
+        end
+      end
+    end
+
+    describe "when several timers have expired" do
+      let(:sources) { fixture_source("event_based_gateway_timers_test.bpmn") }
+
+      before do
+        @execution = context.start
+        travel 1.hour do
+          @execution.check_expired_timers
+        end
+      end
+
+      let(:execution) { @execution }
+
+      it "should take the path of the timer that was due first" do
+        _(execution.completed?).must_equal true
+        _(execution.child_by_step_id("FastTimer").completed?).must_equal true
+        _(execution.child_by_step_id("SlowTimer").terminated?).must_equal true
+        _(execution.child_by_step_id("EndFast")).wont_be_nil
+        _(execution.child_by_step_id("EndSlow")).must_be_nil
+      end
+    end
   end
 
   describe InclusiveGateway do

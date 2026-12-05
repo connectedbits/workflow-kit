@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_EventBasedGatewayTimers" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="EventBasedGatewayTimersTest" name="Event Based Gateway Timers" isExecutable="true">
+    <bpmn:startEvent id="Start">
+      <bpmn:outgoing>FlowToGateway</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="FlowToGateway" sourceRef="Start" targetRef="EventBasedGateway" />
+    <bpmn:eventBasedGateway id="EventBasedGateway">
+      <bpmn:incoming>FlowToGateway</bpmn:incoming>
+      <bpmn:outgoing>FlowToSlowTimer</bpmn:outgoing>
+      <bpmn:outgoing>FlowToFastTimer</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="SlowTimer">
+      <bpmn:incoming>FlowToSlowTimer</bpmn:incoming>
+      <bpmn:outgoing>FlowToEndSlow</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="SlowTimerDefinition">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT20M</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="FlowToSlowTimer" sourceRef="EventBasedGateway" targetRef="SlowTimer" />
+    <bpmn:intermediateCatchEvent id="FastTimer">
+      <bpmn:incoming>FlowToFastTimer</bpmn:incoming>
+      <bpmn:outgoing>FlowToEndFast</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="FastTimerDefinition">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT10M</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="FlowToFastTimer" sourceRef="EventBasedGateway" targetRef="FastTimer" />
+    <bpmn:endEvent id="EndSlow">
+      <bpmn:incoming>FlowToEndSlow</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="FlowToEndSlow" sourceRef="SlowTimer" targetRef="EndSlow" />
+    <bpmn:endEvent id="EndFast">
+      <bpmn:incoming>FlowToEndFast</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="FlowToEndFast" sourceRef="FastTimer" targetRef="EndFast" />
+  </bpmn:process>
+</bpmn:definitions>
