@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `FEEL::LiteralExpression::Invalid` with the parser's message.
 - FEEL: `instance of`, with named types and `list<T>`, `range<T>`,
   `context<k: T>` and `function<T>->T`, e.g. `x instance of list<number>`.
+- FEEL: path expressions on any expression, e.g. `{a: 1}.a`, `(x).a.b`,
+  `f(x).a.b` and `@"2020-03-04".month`. A path on a list of contexts maps
+  over it, so `[{x: 1}, {x: 2}].x` is `[1, 2]`.
 
 ### Changed
 
@@ -52,6 +55,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or years, so a 60-day difference is `duration("P60D")`.
 - FEEL: a Rails `TimeWithZone` counts as a date and time, not a time of day,
   so it subtracts from and with dates and dates and times on either side.
+- FEEL: a name followed by a path on a list of contexts maps over the list,
+  as the spec says, so `items.x` is now the list of each item's `x` instead of
+  null.
 
 ### Fixed
 

@@ -99,7 +99,7 @@ module FEEL
       expression.as(:dt_head) >>
       (spaces >> str(",") >> spaces >> expression).repeat.as(:dt_tail) >>
       spaces >> str(")") >>
-      (spaces >> str(".") >> spaces >> name).repeat(0, 1).as(:dt_property)
+      path_step.repeat.as(:dt_property)
     }
 
     rule(:simple_literal) {
@@ -113,7 +113,7 @@ module FEEL
       str("(") >> spaces >>
       positional_parameters.maybe.as(:fn_params) >>
       spaces >> str(")") >>
-      (spaces >> str(".") >> spaces >> name).repeat(0, 1).as(:fn_property)
+      path_step.repeat.as(:fn_property)
     }
 
     rule(:positional_parameters) {
@@ -129,12 +129,26 @@ module FEEL
       literal | function_invocation | qualified_name
     }
 
+    # Path expression (DMN 1.5 grammar rule 43): `.name` after an expression,
+    # e.g. `{a: 1}.a` or `(x).a.b`. A name already reads its own dots
+    # (`a.b.c`), and function invocations and date/time literals take theirs
+    # directly, so this covers the rest. `..` is a range, not a path.
+    rule(:path_step) { spaces >> str(".") >> str(".").absent? >> spaces >> name }
+    rule(:parenthesized_expression) { str("(") >> spaces >> expression >> spaces >> str(")") }
+    rule(:path_target) { boxed_expression | parenthesized_expression | at_literal }
+    rule(:path_expression) {
+      path_target.as(:path_target) >> path_step.repeat(1).as(:path_names)
+    }
+
     # Arithmetic with precedence hierarchy
+    # The common atoms come first and give way to a path expression only when
+    # a `.name` follows them, which keeps them as fast to parse as before.
     rule(:arithmetic_atom) {
       instance_of |
       arithmetic_negation |
-      str("(") >> spaces >> additive_expression >> spaces >> str(")") |
-      simple_value
+      str("(") >> spaces >> additive_expression >> spaces >> str(")") >> path_step.absent? |
+      simple_value >> path_step.absent? |
+      path_expression
     }
 
     # `instance of` binds tighter than negation (DMN 1.5 grammar rule 2.f is
@@ -207,6 +221,7 @@ module FEEL
 
     rule(:iteration_context) {
       (additive_expression.as(:range_start) >> spaces >> str("..") >> spaces >> additive_expression.as(:range_end)) |
+      path_expression |
       boxed_expression |
       function_invocation |
       qualified_name
@@ -234,7 +249,7 @@ module FEEL
     rule(:in_positive_unary_test) {
       interval |
       (unary_operator.as(:ut_op) >> spaces >> additive_expression.as(:ut_endpoint)) |
-      list.as(:ut_endpoint) |
+      list.as(:ut_endpoint) >> path_step.absent? |
       (additive_expression.as(:ut_endpoint) >> (spaces >> comparison_operator).absent?)
     }
 
@@ -280,7 +295,7 @@ module FEEL
       type.as(:iof_type)
     }
     rule(:instance_of_operand) {
-      boxed_expression | simple_value | str("(") >> spaces >> expression >> spaces >> str(")")
+      path_expression | boxed_expression | simple_value | str("(") >> spaces >> expression >> spaces >> str(")")
     }
 
     # Built-in type names that contain the `and` keyword, which would end a name.

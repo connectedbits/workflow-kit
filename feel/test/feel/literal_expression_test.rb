@@ -550,6 +550,10 @@ module FEEL
         _(LiteralExpression.new(text: "data.active").evaluate(data: { active: false })).must_equal false
       end
 
+      it "should map a path over a list of contexts" do
+        _(LiteralExpression.new(text: "items.weight").evaluate(items: [{ weight: 1 }, { weight: 2 }])).must_equal [1, 2]
+      end
+
       describe :missing_identifiers do
         it "should return nil with simple identifier" do
           _(LiteralExpression.new(text: "name").evaluate).must_be_nil
@@ -604,6 +608,83 @@ module FEEL
             end
           end
         end
+      end
+    end
+
+    describe :path_expression do
+      # Path expressions (DMN 1.5 rule 2.g) bind tighter than instance of (2.f).
+      it "should test the type of a path with instance of" do
+        _(LiteralExpression.new(text: "{a: 1}.a instance of number").evaluate).must_equal true
+        _(LiteralExpression.new(text: "(x).a instance of string").evaluate(x: { a: 1 })).must_equal false
+        _(LiteralExpression.new(text: "[{a: 1}, {a: 2}].a instance of list<number>").evaluate).must_equal true
+      end
+
+      it "should select an entry from a context literal" do
+        _(LiteralExpression.new(text: "{a: 1}.a").evaluate).must_equal 1
+        _(LiteralExpression.new(text: "{a: 1} . a").evaluate).must_equal 1
+        _(LiteralExpression.new(text: "{order total: 3}.order total").evaluate).must_equal 3
+        _(LiteralExpression.new(text: "{`x y`: 3}.`x y`").evaluate).must_equal 3
+      end
+
+      it "should chain paths" do
+        _(LiteralExpression.new(text: "{a: {b: {c: 3}}}.a.b.c").evaluate).must_equal 3
+      end
+
+      # DMN 1.5 section 10.3.2.5
+      it "should map a path over a list of contexts" do
+        _(LiteralExpression.new(text: "[{x: 1, y: 2}, {x: 2, y: 3}].y").evaluate).must_equal [2, 3]
+        _(LiteralExpression.new(text: "[{x: 1, y: 2}, {x: 2}].y").evaluate).must_equal [2, nil]
+        _(LiteralExpression.new(text: "{a: [{b: 1}, {b: 2}]}.a.b").evaluate).must_equal [1, 2]
+      end
+
+      it "should select from a parenthesized expression" do
+        _(LiteralExpression.new(text: "(x).a").evaluate(x: { a: 5 })).must_equal 5
+        _(LiteralExpression.new(text: "(if c then {a: 1} else {a: 2}).a").evaluate(c: false)).must_equal 2
+      end
+
+      it "should select from a function invocation result" do
+        FEEL.config.functions = { "f" => proc { |x| { a: { b: x } } } }
+        _(LiteralExpression.new(text: "f(3).a.b").evaluate).must_equal 3
+        _(LiteralExpression.new(text: "f(3).a").evaluate).must_equal({ b: 3 })
+      ensure
+        FEEL.config.functions = {}
+      end
+
+      it "should select from a date literal" do
+        _(LiteralExpression.new(text: '@"2020-03-04".month').evaluate).must_equal 3
+      end
+
+      it "should bind tighter than arithmetic and comparison" do
+        _(LiteralExpression.new(text: "{a: 2}.a * 3 + {b: 1}.b").evaluate).must_equal 7
+        _(LiteralExpression.new(text: "2 ** {a: 2}.a").evaluate).must_equal 4
+        _(LiteralExpression.new(text: "{a: 1}.a = 1").evaluate).must_equal true
+        _(LiteralExpression.new(text: "{a: true}.a and false").evaluate).must_equal false
+      end
+
+      it "should iterate over a path" do
+        _(LiteralExpression.new(text: "for x in [{a: 1}, {a: 2}].a return x * 2").evaluate).must_equal [2, 4]
+        _(LiteralExpression.new(text: "x in [{a: 1}, {a: 2}].a").evaluate(x: 2)).must_equal true
+      end
+
+      it "should return null for a missing entry" do
+        _(LiteralExpression.new(text: "{a: 1}.b").evaluate).must_be_nil
+        _(LiteralExpression.new(text: "(x).a.b").evaluate(x: {})).must_be_nil
+      end
+
+      it "should return null for a missing entry in strict mode" do
+        FEEL.config.strict = true
+        _(LiteralExpression.new(text: "{a: 1}.b").evaluate).must_be_nil
+      ensure
+        FEEL.config.strict = false
+      end
+
+      it "should not read decimals or ranges as paths" do
+        _(LiteralExpression.new(text: "1.5 + {a: 0.5}.a").evaluate).must_equal 2.0
+        _(LiteralExpression.new(text: "for i in 1..3 return i").evaluate).must_equal [1, 2, 3]
+        _(LiteralExpression.new(text: "x in [1..10]").evaluate(x: 3)).must_equal true
+        _(LiteralExpression.new(text: "x in (1..10)").evaluate(x: 10)).must_equal false
+        _(FEEL.test(3, "[1..5]")).must_equal true
+        _(FEEL.test(1, "{a: 1}.a, 2")).must_equal true
       end
     end
 

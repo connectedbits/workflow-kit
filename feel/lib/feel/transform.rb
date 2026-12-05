@@ -29,12 +29,17 @@ module FEEL
     rule(fn_name: simple(:name_node), fn_params: subtree(:params), fn_property: sequence(:property)) {
       fn_name = name_node.is_a?(AST::QualifiedName) ? name_node.text : name_node.to_s
       param_list = params.nil? ? nil : Array.wrap(params)
-      AST::FunctionInvocation.new(fn_name, param_list, property.first)
+      AST::FunctionInvocation.new(fn_name, param_list, property)
     }
 
     # Date/time literal
     rule(dt_keyword: simple(:kw), dt_head: simple(:head), dt_tail: sequence(:tail), dt_property: sequence(:property)) {
-      AST::DateTimeLiteral.new(kw.to_s, [head] + tail, property.first)
+      AST::DateTimeLiteral.new(kw.to_s, [head] + tail, property)
+    }
+
+    # Path expression
+    rule(path_target: simple(:target), path_names: sequence(:names)) {
+      AST::PathExpression.new(target, names.map(&:to_s))
     }
 
     # Arithmetic

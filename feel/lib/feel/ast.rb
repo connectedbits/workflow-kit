@@ -25,6 +25,11 @@ module FEEL
         qualified_names.to_a
       end
 
+      # A path (`e.a.b`), one property at a time.
+      def access_path(result, property_names)
+        property_names.inject(result) { |value, name| access_property(value, name) }
+      end
+
       def access_property(result, property_name)
         case result
         when DateTime
@@ -67,6 +72,10 @@ module FEEL
           else
             result[property_name]
           end
+        when Array
+          # A path on a list of contexts maps over its items, so
+          # `[{x: 1}, {x: 2}].x` is `[1, 2]` (DMN 1.5 section 10.3.2.5).
+          result.map { |item| access_property(item, property_name) unless item.is_a?(Array) }
         end
       end
 
@@ -690,12 +699,12 @@ module FEEL
     end
 
     class FunctionInvocation < Node
-      attr_reader :fn_name, :params, :property
+      attr_reader :fn_name, :params, :properties
 
-      def initialize(fn_name, params, property)
+      def initialize(fn_name, params, properties = [])
         @fn_name = fn_name
         @params = params
-        @property = property
+        @properties = properties
       end
 
       def children
@@ -712,21 +721,17 @@ module FEEL
 
         args = @params ? @params.map { |p| p.eval(context) } : []
 
-        result = fn.call(*args)
-        if @property
-          result = access_property(result, @property)
-        end
-        result
+        access_path(fn.call(*args), @properties)
       end
     end
 
     class DateTimeLiteral < Node
-      attr_reader :keyword, :args, :property
+      attr_reader :keyword, :args, :properties
 
-      def initialize(keyword, args, property)
+      def initialize(keyword, args, properties = [])
         @keyword = keyword
         @args = args
-        @property = property
+        @properties = properties
       end
 
       def children
@@ -754,10 +759,25 @@ module FEEL
           end
         end
 
-        if @property
-          result = access_property(result, @property)
-        end
-        result
+        access_path(result, @properties)
+      end
+    end
+
+    # A path on any other expression, e.g. `{a: 1}.a` or `(x).a.b`.
+    class PathExpression < Node
+      attr_reader :target, :names
+
+      def initialize(target, names)
+        @target = target
+        @names = names
+      end
+
+      def children
+        [target]
+      end
+
+      def eval(context = {})
+        access_path(@target.eval(context), @names)
       end
     end
 
