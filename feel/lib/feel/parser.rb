@@ -26,7 +26,9 @@ module FEEL
     KEYWORDS = %w[and or in instance return satisfies if then else for some every].freeze
 
     rule(:keyword) {
-      KEYWORDS.map { |k| str(k) }.reduce(:|) >> name_part_char.absent?
+      # The boundary check sits inside each alternative so `in` failing on
+      # "instance" still lets `instance` be tried.
+      KEYWORDS.map { |k| str(k) >> name_part_char.absent? }.reduce(:|)
     }
 
     rule(:name_start) { name_start_char >> name_part_char.repeat }

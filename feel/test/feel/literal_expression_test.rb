@@ -844,6 +844,10 @@ module FEEL
         _(LiteralExpression.new(text: "is member and order total > 10").evaluate("is member": true, "order total": 20)).must_equal true
       end
 
+      it "should end names at instance" do
+        _(LiteralExpression.new(text: "a instance b")).wont_be :valid?
+      end
+
       it "should still allow keywords inside built-in function names" do
         _(LiteralExpression.new(text: 'get or else(x, "default")').evaluate(x: nil)).must_equal "default"
       end
