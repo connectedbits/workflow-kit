@@ -152,11 +152,8 @@ module BPMN
     end
   end
 
+  # The scope is terminated by Execution#has_ended when the end event ends.
   class TerminateEventDefinition < EventDefinition
-
-    def execute(execution)
-      execution.parent&.terminate
-    end
   end
 
   class TimerEventDefinition < EventDefinition

@@ -95,6 +95,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on either side of a date, e.g. `duration("P1D") + date("2020-01-01")`.
 - BPMN: when an event after an event-based gateway is caught, the other
   events waiting on that gateway are canceled.
+- BPMN: an end event no longer ends its process or subprocess while other
+  branches are still running; the scope ends when its last branch does. A
+  terminate end event still ends it right away. A step with no outgoing flows
+  now ends its branch like an end event.
+- BPMN: a subprocess or call activity that reaches its end no longer ends the
+  process it is in.
+- BPMN: signaling an execution that has ended no longer changes its variables
+  before raising `ExecutionError`.
 - BPMN: starting a process no longer requires `Time.zone` to be set.
 - BPMN: starting, or calling from a call activity, a process with no start
   event lacking an event definition raises `BPMN::ExecutionError` instead of

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Definitions_ParallelGatewayEarlyEnd" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="ParallelGatewayEarlyEndTest" name="Parallel Gateway Early End" isExecutable="true">
+    <bpmn:startEvent id="Start">
+      <bpmn:outgoing>FlowToSplit</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="FlowToSplit" sourceRef="Start" targetRef="Split" />
+    <bpmn:parallelGateway id="Split">
+      <bpmn:incoming>FlowToSplit</bpmn:incoming>
+      <bpmn:outgoing>FlowToEndA</bpmn:outgoing>
+      <bpmn:outgoing>FlowToTaskB</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:endEvent id="EndA">
+      <bpmn:incoming>FlowToEndA</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="FlowToEndA" sourceRef="Split" targetRef="EndA" />
+    <bpmn:task id="TaskB">
+      <bpmn:incoming>FlowToTaskB</bpmn:incoming>
+      <bpmn:outgoing>FlowToEndB</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="FlowToTaskB" sourceRef="Split" targetRef="TaskB" />
+    <bpmn:endEvent id="EndB">
+      <bpmn:incoming>FlowToEndB</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="FlowToEndB" sourceRef="TaskB" targetRef="EndB" />
+  </bpmn:process>
+</bpmn:definitions>

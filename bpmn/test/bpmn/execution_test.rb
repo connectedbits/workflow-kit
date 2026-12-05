@@ -91,6 +91,23 @@ module BPMN
       end
     end
 
+    describe "when a sub process is followed by another step" do
+      let(:sources) { fixture_source("sub_process_continues_test.bpmn") }
+
+      before do
+        @execution = context.start
+        @execution.child_by_step_id("SubProcess").child_by_step_id("SubTask").signal
+      end
+
+      let(:execution) { @execution }
+
+      it "should continue after the sub process instead of ending the process" do
+        _(execution.child_by_step_id("SubProcess").completed?).must_equal true
+        _(execution.child_by_step_id("After").waiting?).must_equal true
+        _(execution.ended?).must_equal false
+      end
+    end
+
     describe "without Time.zone" do
       around_zone = lambda do |&block|
         zone_default = Time.zone_default

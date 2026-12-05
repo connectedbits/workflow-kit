@@ -133,8 +133,15 @@ module BPMN
       parent.has_ended(self) if parent && notify_parent
     end
 
+    # Every flow's token goes out before any target starts, so a branch that
+    # runs to its end right away doesn't see an empty scope and end it while
+    # the other flows still have to be taken.
     def take_all(sequence_flows)
-      sequence_flows.each { |sequence_flow| take(sequence_flow) }
+      tokens_out.concat(sequence_flows.map(&:id)).uniq!
+      sequence_flows.each do |sequence_flow|
+        break if parent.ended?
+        take(sequence_flow)
+      end
     end
 
     def take(sequence_flow)
@@ -146,9 +153,10 @@ module BPMN
     end
 
     def signal(result = nil)
+      raise ExecutionError.new("Cannot signal a step execution that has ended.") if ended?
+
       with_condition_checks do
         @variables.merge!(result_to_variables(result)) if result.present?
-        raise ExecutionError.new("Cannot signal a step execution that has ended.") if ended?
         step.signal(self)
       end
     end
@@ -335,11 +343,25 @@ module BPMN
     end
 
     #
-    # Called by the child step executors when they have ended
+    # Called by a child when its path has ended: an end event, or a step with
+    # no outgoing flows. The scope ends once no child is still active and no
+    # token is still on its way to a step, or right away for a terminate end
+    # event.
     #
-    def has_ended(_child)
-      step.leave(self) if step.is_a?(BPMN::SubProcess) || step.is_a?(BPMN::CallActivity)
-      self.end(true)
+    def has_ended(child)
+      return if ended?
+
+      if child.step.is_a?(BPMN::EndEvent) && child.step.is_terminate?
+        @status = "terminated"
+      elsif children.any? { |c| !c.ended? } || tokens_in_flight?
+        return
+      end
+
+      if step.is_a?(BPMN::SubProcess) || step.is_a?(BPMN::CallActivity)
+        step.leave(self)
+      else
+        self.end(true)
+      end
     end
 
     def attached_to
@@ -437,6 +459,13 @@ module BPMN
     end
 
     private
+
+    # True when a flow was taken more often than its targets have ended.
+    def tokens_in_flight?
+      taken = children.flat_map(&:tokens_out).tally
+      arrived = children.select(&:ended?).flat_map(&:tokens_in).tally
+      taken.any? { |flow_id, count| count > arrived.fetch(flow_id, 0) }
+    end
 
     def map_input_variables
       return unless step&.input_mappings.present?

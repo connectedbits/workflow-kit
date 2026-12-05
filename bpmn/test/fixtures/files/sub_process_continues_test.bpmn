@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Definitions_SubProcessContinues" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="SubProcessContinuesTest" name="Sub Process Continues" isExecutable="true">
+    <bpmn:startEvent id="Start">
+      <bpmn:outgoing>FlowToSubProcess</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="FlowToSubProcess" sourceRef="Start" targetRef="SubProcess" />
+    <bpmn:subProcess id="SubProcess">
+      <bpmn:incoming>FlowToSubProcess</bpmn:incoming>
+      <bpmn:outgoing>FlowToAfter</bpmn:outgoing>
+      <bpmn:startEvent id="SubStart">
+        <bpmn:outgoing>FlowToSubTask</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:sequenceFlow id="FlowToSubTask" sourceRef="SubStart" targetRef="SubTask" />
+      <bpmn:task id="SubTask">
+        <bpmn:incoming>FlowToSubTask</bpmn:incoming>
+        <bpmn:outgoing>FlowToSubEnd</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:sequenceFlow id="FlowToSubEnd" sourceRef="SubTask" targetRef="SubEnd" />
+      <bpmn:endEvent id="SubEnd">
+        <bpmn:incoming>FlowToSubEnd</bpmn:incoming>
+      </bpmn:endEvent>
+    </bpmn:subProcess>
+    <bpmn:sequenceFlow id="FlowToAfter" sourceRef="SubProcess" targetRef="After" />
+    <bpmn:task id="After">
+      <bpmn:incoming>FlowToAfter</bpmn:incoming>
+      <bpmn:outgoing>FlowToEnd</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="FlowToEnd" sourceRef="After" targetRef="End" />
+    <bpmn:endEvent id="End">
+      <bpmn:incoming>FlowToEnd</bpmn:incoming>
+    </bpmn:endEvent>
+  </bpmn:process>
+</bpmn:definitions>

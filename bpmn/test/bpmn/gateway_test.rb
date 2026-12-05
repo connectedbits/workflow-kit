@@ -110,6 +110,29 @@ module BPMN
         end
       end
     end
+
+    # The first branch reaches its end event while the split is still taking
+    # its flows, before the second branch exists.
+    describe "when one branch ends right away" do
+      let(:sources) { fixture_source("parallel_gateway_early_end_test.bpmn") }
+
+      before { @execution = context.start }
+
+      let(:execution) { @execution }
+      let(:task_b) { execution.child_by_step_id("TaskB") }
+
+      it "should keep the other branch running" do
+        _(execution.ended?).must_equal false
+        _(execution.child_by_step_id("EndA").completed?).must_equal true
+        _(task_b.waiting?).must_equal true
+      end
+
+      it "should end the process when the other branch ends" do
+        task_b.signal
+        _(execution.completed?).must_equal true
+        _(execution.child_by_step_id("EndB").completed?).must_equal true
+      end
+    end
   end
 
   describe EventBasedGateway do
@@ -162,8 +185,8 @@ module BPMN
       end
     end
 
-    # The message path continues to a task, so the process doesn't end and
-    # terminate everything for us: the gateway has to cancel the timer.
+    # The message path continues to a task, so the process doesn't end there:
+    # only the gateway can cancel the timer.
     describe "when the caught event's path continues" do
       let(:sources) { fixture_source("event_based_gateway_continues_test.bpmn") }
 
@@ -189,6 +212,11 @@ module BPMN
           execution.check_expired_timers
         end
         _(execution.child_by_step_id("EndTimer")).must_be_nil
+      end
+
+      it "should not let a canceled timer be signaled" do
+        _ { timer_event.signal(late: true) }.must_raise ExecutionError
+        _(timer_event.variables).wont_include "late"
       end
     end
   end

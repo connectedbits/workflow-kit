@@ -20,8 +20,9 @@ module BPMN
       incoming.length > 1
     end
 
+    # A step with no outgoing flows ends its path, like an end event.
     def leave(execution)
-      execution.end(false)
+      execution.end(outgoing.empty?)
       execution.take_all(outgoing_flows(execution))
     end
 

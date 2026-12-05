@@ -117,7 +117,8 @@ module BPMN
           _(boundary_event.ended?).must_equal true
           _(end_interrupted_event.completed?).must_equal true
           _(end_event).must_be_nil
-          _(execution.ended?).must_equal true
+          _(execution.child_by_step_id("UpdateA").waiting?).must_equal true
+          _(execution.ended?).must_equal false
         end
       end
 
@@ -563,10 +564,19 @@ module BPMN
       describe :throw do
         before { work.signal }
 
-        it "should trigger the catch event in the subprocess before ending" do
+        it "should trigger the catch event in the subprocess and wait for it" do
           _(sub_catch.completed?).must_equal true
-          _(sub_process.child_by_step_id("SubTask")).wont_be_nil
-          _(execution.completed?).must_equal true
+          _(sub_process.child_by_step_id("SubTask").waiting?).must_equal true
+          _(execution.ended?).must_equal false
+        end
+
+        describe "and the subprocess finishes" do
+          before { sub_process.child_by_step_id("SubTask").signal }
+
+          it "should end the process" do
+            _(sub_process.completed?).must_equal true
+            _(execution.completed?).must_equal true
+          end
         end
       end
     end
@@ -701,12 +711,21 @@ module BPMN
       describe :end_none do
         before { task_a.signal }
 
-        it "should complete the process normally" do
-          _(execution.completed?).must_equal true
+        it "should end the path but keep the other branch running" do
+          _(execution.ended?).must_equal false
           _(task_a.ended?).must_equal true
-          _(task_b.terminated?).must_equal true
           _(end_none_event.completed?).must_equal true
-          _(end_terminated_event).must_be_nil
+          _(task_b.waiting?).must_equal true
+        end
+
+        describe "and then the other branch ends" do
+          before { task_b.signal }
+
+          it "should end the process" do
+            _(execution.ended?).must_equal true
+            _(task_b.completed?).must_equal true
+            _(end_terminated_event.ended?).must_equal true
+          end
         end
       end
 
