@@ -783,6 +783,19 @@ module FEEL
         _(LiteralExpression.new(text: "x in [1..10]").evaluate(x: nil)).must_be_nil
       end
 
+      # DMN 1.3+ grammar rule 49.d, treated as an `or` of the tests (Table 55).
+      it "should combine a parenthesized test list with three-valued or" do
+        _(LiteralExpression.new(text: "5 in < x").evaluate(x: nil)).must_be_nil
+        _(LiteralExpression.new(text: "5 in (< x)").evaluate(x: nil)).must_be_nil
+        _(LiteralExpression.new(text: "x in (y, z)").evaluate(x: 1, y: nil, z: 2)).must_equal false
+        _(LiteralExpression.new(text: "x in (< y, 1)").evaluate(x: 1, y: nil)).must_equal true
+        _(LiteralExpression.new(text: "x in (< y, 2)").evaluate(x: 1, y: nil)).must_be_nil
+      end
+
+      it "should leave decision-table unary tests treating null comparisons as no match" do
+        _(UnaryTests.new(text: "< x").test(5, x: nil)).must_equal false
+      end
+
       it "should test list membership" do
         _(LiteralExpression.new(text: "x in [1, 2, 3]").evaluate(x: 2)).must_equal true
         _(LiteralExpression.new(text: "x in [1, 2, 3]").evaluate(x: 4)).must_equal false

@@ -527,23 +527,29 @@ module FEEL
     end
 
     class InExpression < Node
-      attr_reader :left, :test
+      attr_reader :left, :tests
 
-      def initialize(left, test)
+      def initialize(left, tests)
         @left = left
-        @test = test
+        @tests = tests
       end
 
       def children
-        [left, test]
+        [left, *tests]
       end
 
+      # `e in (t1, t2)` (DMN 1.3+ grammar rule 49.d) is treated as
+      # `e in t1 or e in t2`, the same `or` expansion Table 55 gives for the
+      # list forms of rule 49.c. So null results combine with three-valued
+      # `or`, unlike decision-table unary tests, where a null comparison is
+      # "no match".
       def eval(context = {})
         left_val = @left.eval(context)
         return nil if left_val.nil?
-        test_fn = @test.eval(context)
-        return nil if test_fn.nil?
-        test_fn.call(left_val)
+        results = @tests.map { |test| test.eval(context).call(left_val) }
+        return true if results.include?(true)
+        return nil if results.any?(&:nil?)
+        false
       end
     end
 

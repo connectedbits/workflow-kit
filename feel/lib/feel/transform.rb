@@ -78,13 +78,13 @@ module FEEL
 
     # In expression
     rule(in_left: simple(:left), in_test: simple(:test)) {
-      AST::InExpression.new(left, test)
+      AST::InExpression.new(left, [test])
     }
     rule(in_left: simple(:left), in_tests: simple(:test)) {
-      AST::InExpression.new(left, AST::SimpleUnaryTests.new([test]))
+      AST::InExpression.new(left, [test])
     }
     rule(in_left: simple(:left), in_tests: subtree(:tests)) {
-      AST::InExpression.new(left, AST::SimpleUnaryTests.new(Array.wrap(tests)))
+      AST::InExpression.new(left, Array.wrap(tests))
     }
 
     # Boolean
