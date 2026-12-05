@@ -190,6 +190,79 @@ module FEEL
       end
     end
 
+    # Type-checked arithmetic. DMN 1.5 Tables 57 and 59: "if input values are
+    # not of the listed types, the result is null." Each operator only runs on
+    # the operand type pairs those tables list and returns nil for any other.
+    module Arithmetic
+      module_function
+
+      # The FEEL type of a Ruby value, as far as arithmetic cares. Duration is
+      # checked before Numeric because ActiveSupport::Duration claims to be a
+      # Numeric through is_a?, and DateTime before Date since it's a subclass.
+      def type_of(value)
+        case value
+        when ActiveSupport::Duration then :duration
+        when Numeric then :number
+        when String then :string
+        when DateTime then :date_time
+        when Date then :date
+        when Time then :time
+        end
+      end
+
+      def add(left, right)
+        case [type_of(left), type_of(right)]
+        when [:number, :number], [:string, :string], [:duration, :duration],
+             [:date, :duration], [:date_time, :duration], [:time, :duration]
+          left + right
+        when [:duration, :date], [:duration, :date_time], [:duration, :time]
+          # Table 57: addition is commutative for these.
+          right + left
+        end
+      end
+
+      def subtract(left, right)
+        case [type_of(left), type_of(right)]
+        when [:number, :number], [:duration, :duration],
+             [:date, :duration], [:date_time, :duration], [:time, :duration],
+             [:date, :date], [:date, :date_time], [:date_time, :date], [:date_time, :date_time],
+             [:time, :time]
+          left - right
+        end
+      end
+
+      def multiply(left, right)
+        case [type_of(left), type_of(right)]
+        when [:number, :number], [:duration, :number], [:number, :duration]
+          left * right
+        end
+      end
+
+      def divide(left, right)
+        case [type_of(left), type_of(right)]
+        when [:number, :number], [:duration, :number], [:duration, :duration]
+          # Table 59: dividing by zero is null.
+          left / right unless right.zero?
+        end
+      end
+
+      # DMN 1.5 Table 60: the base is a number and the exponent a number in
+      # [-999,999,999..999,999,999].
+      def power(base, exponent)
+        return unless type_of(base) == :number && type_of(exponent) == :number
+        return unless exponent.between?(-999_999_999, 999_999_999)
+        # Ruby raises ZeroDivisionError for 0 ** -1; the result has no value.
+        return if base.zero? && exponent.negative?
+
+        base**exponent
+      end
+
+      # DMN 1.5 Table 62: -e is e * -1, so it applies to numbers and durations.
+      def negate(value)
+        -value if %i[number duration].include?(type_of(value))
+      end
+    end
+
     class AdditiveOperation < Node
       attr_reader :head, :ops
 
@@ -206,13 +279,8 @@ module FEEL
         result = @head.eval(context)
         @ops.each do |op, operand_node|
           operand = operand_node.eval(context)
-          if op == "+"
-            return nil if result.nil? || operand.nil?
-            result = result + operand
-          else
-            return nil if result.nil? || operand.nil?
-            result = result - operand
-          end
+          result = op == "+" ? Arithmetic.add(result, operand) : Arithmetic.subtract(result, operand)
+          return nil if result.nil?
         end
         result
       end
@@ -234,13 +302,8 @@ module FEEL
         result = @head.eval(context)
         @ops.each do |op, operand_node|
           operand = operand_node.eval(context)
-          if op.start_with?("*")
-            return nil if result.nil? || operand.nil?
-            result = result * operand
-          else
-            return nil if result.nil? || operand.nil?
-            result = result / operand
-          end
+          result = op.start_with?("*") ? Arithmetic.multiply(result, operand) : Arithmetic.divide(result, operand)
+          return nil if result.nil?
         end
         result
       end
@@ -259,10 +322,7 @@ module FEEL
       end
 
       def eval(context = {})
-        base_val = @base.eval(context)
-        exp_val = @exponent.eval(context)
-        return nil if base_val.nil? || exp_val.nil?
-        base_val ** exp_val
+        Arithmetic.power(@base.eval(context), @exponent.eval(context))
       end
     end
 
@@ -278,9 +338,7 @@ module FEEL
       end
 
       def eval(context = {})
-        val = @expression.eval(context)
-        return nil if val.nil?
-        -val
+        Arithmetic.negate(@expression.eval(context))
       end
     end
 

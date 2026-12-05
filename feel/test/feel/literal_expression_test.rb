@@ -266,6 +266,118 @@ module FEEL
         _(LiteralExpression.new(text: "a - b").evaluate).must_be_nil
       end
 
+      # DMN 1.5 Tables 57 and 59: "if input values are not of the listed types,
+      # the result is null."
+      describe "mismatched types" do
+        let(:variables) do
+          {
+            s:         "a",
+            b:         true,
+            n:         2,
+            date:      Date.new(2020, 1, 31),
+            date_time: DateTime.new(2020, 1, 31, 10, 0, 0),
+            time:      Time.new(2020, 1, 31, 10, 0, 0),
+            dur:       ActiveSupport::Duration.parse("P1D"),
+            list:      [1],
+            ctx:       { a: 1 },
+          }
+        end
+
+        def evaluate(text)
+          LiteralExpression.new(text: text).evaluate(variables)
+        end
+
+        it "should return null for invalid addition" do
+          ['1 + "a"', '"a" + 1', "1 + true", "true + 1", "true + true", "n + date", "date + n", "time + n",
+           "date + date", "date_time + date_time", "time + time", "n + dur", "dur + n", "s + dur", "list + list",
+           "ctx + n", '1 + "a" + 2'].each do |text|
+            _(evaluate(text)).must_be_nil text
+          end
+        end
+
+        it "should return null for invalid subtraction" do
+          ["1 - s", "s - 1", '"a" - "a"', "1 - b", "b - b", "date - n", "time - n", "n - dur", "dur - n",
+           "dur - date", "dur - time", "date - time", "time - date", "time - date_time", "date_time - time",
+           "list - list"].each do |text|
+            _(evaluate(text)).must_be_nil text
+          end
+        end
+
+        it "should return null for invalid multiplication" do
+          ['2 * "a"', '"a" * 2', "b * 2", "2 * b", "dur * dur", "date * 2", "time * 2", "s * dur", "list * 2"].each do |text|
+            _(evaluate(text)).must_be_nil text
+          end
+        end
+
+        it "should return null for invalid division" do
+          ['2 / "a"', '"a" / 2', "b / 2", "2 / b", "2 / dur", "date / 2", "dur / date", "list / 2"].each do |text|
+            _(evaluate(text)).must_be_nil text
+          end
+        end
+
+        it "should return null for invalid exponentiation" do
+          ['2 ** "a"', '"a" ** 2', "b ** 2", "2 ** b", "dur ** 2", "2 ** dur", "date ** 2"].each do |text|
+            _(evaluate(text)).must_be_nil text
+          end
+        end
+
+        it "should return null for an exponent outside [-999,999,999..999,999,999]" do
+          _(evaluate("2 ** 1000000000")).must_be_nil
+          _(evaluate("2 ** -1000000000")).must_be_nil
+        end
+
+        it "should return null for zero to a negative power" do
+          _(evaluate("0 ** -1")).must_be_nil
+        end
+
+        it "should return null for invalid negation" do
+          ["-(s)", "-(b)", "-(date)", "-(time)", "-(list)"].each do |text|
+            _(evaluate(text)).must_be_nil text
+          end
+        end
+      end
+
+      describe "division by zero" do
+        it "should return null" do
+          _(LiteralExpression.new(text: "1 / 0").evaluate).must_be_nil
+          _(LiteralExpression.new(text: "1.5 / 0").evaluate).must_be_nil
+          _(LiteralExpression.new(text: 'duration("P1D") / 0').evaluate).must_be_nil
+          _(LiteralExpression.new(text: 'duration("P1D") / duration("PT0S")').evaluate).must_be_nil
+        end
+      end
+
+      describe "temporal operands" do
+        it "should add a duration to a date and time on either side" do
+          expected = DateTime.new(2020, 1, 31, 11, 0, 0)
+          _(LiteralExpression.new(text: 'date and time("2020-01-31T10:00:00") + duration("PT1H")').evaluate).must_equal expected
+          _(LiteralExpression.new(text: 'duration("PT1H") + date and time("2020-01-31T10:00:00")').evaluate).must_equal expected
+        end
+
+        it "should add a years and months duration to a date on either side" do
+          _(LiteralExpression.new(text: 'date("2020-01-31") + duration("P1M")').evaluate).must_equal Date.new(2020, 2, 29)
+          _(LiteralExpression.new(text: 'duration("P1M") + date("2020-01-31")').evaluate).must_equal Date.new(2020, 2, 29)
+        end
+
+        it "should subtract a duration from a date" do
+          _(LiteralExpression.new(text: 'date("2020-03-01") - duration("P1D")').evaluate).must_equal Date.new(2020, 2, 29)
+        end
+
+        it "should multiply and divide durations by numbers" do
+          _(LiteralExpression.new(text: 'duration("P1D") * 2').evaluate).must_equal 2.days
+          _(LiteralExpression.new(text: '2 * duration("P1D")').evaluate).must_equal 2.days
+          _(LiteralExpression.new(text: 'duration("P2D") / 2').evaluate).must_equal 1.day
+          _(LiteralExpression.new(text: 'duration("P2D") / duration("P1D")').evaluate).must_equal 2
+        end
+
+        it "should negate a duration" do
+          _(LiteralExpression.new(text: '-(duration("P1D"))').evaluate).must_equal(-1.day)
+        end
+
+        it "should concatenate strings" do
+          _(LiteralExpression.new(text: '"a" + "b"').evaluate).must_equal "ab"
+        end
+      end
+
       describe "order of operations" do
         it "should evaluate multiplication before addition" do
           _(LiteralExpression.new(text: "2 * 3 + 4").evaluate).must_equal 10

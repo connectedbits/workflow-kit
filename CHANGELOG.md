@@ -54,6 +54,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: extra whitespace inside multi-word names, e.g. `order  total`.
 - FEEL: `named_variables` leaves out names an expression defines itself, like
   `for` variables and context keys.
+- FEEL: arithmetic on mismatched types, e.g. `1 + "a"` or `true * 2`, and
+  division by zero return null instead of raising. A duration can be added
+  on either side of a date, e.g. `duration("P1D") + date("2020-01-01")`.
 - BPMN: starting a process no longer requires `Time.zone` to be set.
 - DMN: `as_json` no longer raises for a decision without a variable, decision
   table or literal expression.
