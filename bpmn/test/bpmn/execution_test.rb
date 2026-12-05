@@ -119,7 +119,7 @@ module BPMN
         it "must serialize the execution tree" do
           _(json).wont_be_nil
           parsed_json = JSON.parse(json)
-          _(parsed_json["variables"]).must_equal("foo" => "bar")
+          _(parsed_json["variables"]).must_equal({ "foo" => "bar" })
         end
 
         describe :deserialize do
