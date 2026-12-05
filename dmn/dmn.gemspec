@@ -33,6 +33,7 @@ Gem::Specification.new do |spec|
   spec.add_development_dependency "minitest-focus"
   spec.add_development_dependency "rubocop"
   spec.add_development_dependency "rubocop-performance"
+  spec.add_development_dependency "rubocop-minitest"
   spec.add_development_dependency "solargraph"
   spec.add_development_dependency "pry"
   spec.add_development_dependency "pry-byebug"

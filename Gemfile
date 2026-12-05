@@ -9,3 +9,6 @@ gem "json", "< 3" if rails_version && !Gem::Requirement.new(rails_version).satis
 gemspec path: "feel"
 gemspec path: "dmn"
 gemspec path: "bpmn"
+
+# rubocop's AllCops/UseProjectIndex; rubydex needs Ruby 3.2+.
+gem "rubydex", require: false if RUBY_VERSION >= "3.2"

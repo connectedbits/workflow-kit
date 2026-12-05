@@ -1,52 +1,38 @@
-require:
-  - rubocop-performance
-
 inherit_mode:
   merge:
-    - Include
     - Exclude
+
+plugins:
+  - rubocop-minitest
+  - rubocop-performance
 
 ### Everything
 
 AllCops:
   NewCops: disable
+  UseProjectIndex: true
   DisabledByDefault: true
   Exclude:
     - bin/*
 
-### Style Department
 
-# Style:
-#   Enabled: true
+### Style Department
 
 Style/StringLiterals:
   EnforcedStyle: double_quotes
 
 Style/TrailingCommaInArguments:
-  EnforcedStyleForMultiline: consistent_comma
+  EnforcedStyleForMultiline: diff_comma
 
 Style/TrailingCommaInArrayLiteral:
-  EnforcedStyleForMultiline: consistent_comma
+  EnforcedStyleForMultiline: diff_comma
 
 Style/TrailingCommaInHashLiteral:
-  EnforcedStyleForMultiline: consistent_comma
-
-Style/RedundantCapitalW:
-  Enabled: false
-
-Style/BlockComments:
-  Enabled: false
+  EnforcedStyleForMultiline: diff_comma
 
 Style/FrozenStringLiteralComment:
   Enabled: true
-  Exclude:
-    - Rakefile
-    - Gemfile
-    - "**/*.gemspec"
-    - bin/*
 
-Style/RegexpLiteral:
-  Enabled: false
 
 ### Layout Department
 
@@ -86,7 +72,7 @@ Layout/ArrayAlignment:
   Enabled: true
 
 Layout/HashAlignment:
-  Enabled: false
+  Enabled: true
   EnforcedHashRocketStyle: table
   EnforcedColonStyle: table
 
@@ -96,9 +82,6 @@ Layout/ParameterAlignment:
 
 Layout/MultilineAssignmentLayout:
   EnforcedStyle: same_line
-
-Lint/AssignmentInCondition:
-  Enabled: false
 
 Layout/ElseAlignment:
   Enabled: true
@@ -128,8 +111,15 @@ Layout/FirstHashElementIndentation:
   Enabled: true
   EnforcedStyle: consistent
 
-Layout/RescueEnsureAlignment:
-  Enabled: false
+Layout/SpaceAfterColon:
+  Enabled: true
+
+Layout/SpaceAroundEqualsInParameterDefault:
+  Enabled: true
+
+Layout/SpaceAroundKeyword:
+  Enabled: true
+
 
 ### Performance Department
 
@@ -139,17 +129,49 @@ Performance:
 Performance/RedundantMerge:
   MaxKeyValuePairs: 1
 
+
 ### Security Department
 
 Security:
   Enabled: true
+
+# Pending in rubocop 1.x; File.read avoids IO.read's "| cmd" pipe execution.
+Security/IoMethods:
+  Enabled: true
+
 
 ### Bundler Department
 
 Bundler:
   Enabled: true
 
+
+### Minitest Department
+
+# Our tests are spec-style, so most Minitest cops (which look inside
+# Minitest::Test classes) never fire. minitest 6 removed `foo.must_equal`,
+# while Ruby < 3.2 gets minitest 5 where it only warns.
+Minitest/GlobalExpectations:
+  Enabled: true
+
+
 ### Lint Department
 
 Lint:
   Enabled: true
+
+Lint/AssignmentInCondition:
+  Enabled: false
+
+Lint/AmbiguousOperator:
+  Enabled: false
+
+Lint/MissingCopEnableDirective:
+  Enabled: false
+
+# Pending in 1.89; needs AllCops/UseProjectIndex to see cross-file references.
+Lint/DeprecatedReference:
+  Enabled: true
+
+Lint/UnusedMethodArgument:
+  AllowUnusedKeywordArguments: true
