@@ -49,6 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: `named_variables` leaves out names an expression defines itself, like
   `for` variables and context keys.
 - BPMN: starting a process no longer requires `Time.zone` to be set.
+- DMN: `as_json` no longer raises for a decision without a variable, decision
+  table or literal expression.
 
 ## [0.5.0] - 2026-05-13
 

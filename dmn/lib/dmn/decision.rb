@@ -40,9 +40,9 @@ module DMN
       {
         id:                       id,
         name:                     name,
-        decision_table:           decision_table.as_json,
-        variable:                 variable.as_json,
-        literal_expression:       literal_expression.as_json,
+        decision_table:           decision_table&.as_json,
+        variable:                 variable&.as_json,
+        literal_expression:       literal_expression&.as_json,
         information_requirements: information_requirements&.map(&:as_json),
       }
     end
