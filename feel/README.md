@@ -164,7 +164,7 @@ $ bin/guard
 
 ## Development
 
-[Treetop Doumentation](https://cjheath.github.io/treetop/syntactic_recognition.html) is a good place to start learning about Treetop.
+The grammar is written with [Parslet](https://kschiess.github.io/parslet/): rules in `lib/feel/parser.rb`, the transform to AST nodes in `lib/feel/transform.rb`, and node evaluation in `lib/feel/ast.rb`. The [Parslet getting started guide](https://kschiess.github.io/parslet/get-started.html) is a good place to start.
 
 ## License
 
