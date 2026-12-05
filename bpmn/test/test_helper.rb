@@ -7,7 +7,8 @@ require "simplecov"
 SimpleCov.start do
   enable_coverage :branch
 
-  skip %r{^/test/}
+  # simplecov 1.x renamed add_filter to skip, but Ruby < 3.2 can only install 0.22.
+  SimpleCov.respond_to?(:skip) ? skip(%r{^/test/}) : add_filter(%r{^/test/})
 end
 
 require "minitest/autorun"
