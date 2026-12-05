@@ -362,6 +362,30 @@ module FEEL
           _(LiteralExpression.new(text: 'date("2020-03-01") - duration("P1D")').evaluate).must_equal Date.new(2020, 2, 29)
         end
 
+        it "should subtract dates and dates and times to a duration" do
+          _(LiteralExpression.new(text: 'date("2020-01-02") - date("2020-01-01")').evaluate).must_equal 1.day
+          _(LiteralExpression.new(text: 'date and time("2020-01-01T06:30:00") - date("2020-01-01")').evaluate).must_equal 6.hours + 30.minutes
+          _(LiteralExpression.new(text: 'date("2020-01-01") - date and time("2020-01-01T06:00:00Z")').evaluate).must_equal(-6.hours)
+          _(LiteralExpression.new(text: '(date("2020-01-02") - date("2020-01-01")) + duration("P1D")').evaluate).must_equal 2.days
+        end
+
+        it "should subtract times to a duration" do
+          _(LiteralExpression.new(text: 'time("10:00:00") - time("09:00:00")').evaluate).must_equal 1.hour
+          _(LiteralExpression.new(text: 'time("10:00:00.5") - time("10:00:00")').evaluate).must_equal 0.5.seconds
+        end
+
+        it "should treat a TimeWithZone as a date and time on either side" do
+          timestamp = Time.zone.parse("2020-01-01T01:00:00Z")
+          variables = { ts: timestamp }
+          _(LiteralExpression.new(text: 'ts - date and time("2020-01-01T00:00:00Z")').evaluate(variables)).must_equal 1.hour
+          _(LiteralExpression.new(text: 'date and time("2020-01-01T00:00:00Z") - ts').evaluate(variables)).must_equal(-1.hour)
+          _(LiteralExpression.new(text: 'ts - date("2020-01-01")').evaluate(variables)).must_equal 1.hour
+        end
+
+        it "should subtract from a date plus a time duration" do
+          _(LiteralExpression.new(text: '(date("2020-01-01") + duration("PT1H")) - date("2020-01-01")').evaluate).must_equal 1.hour
+        end
+
         it "should multiply and divide durations by numbers" do
           _(LiteralExpression.new(text: 'duration("P1D") * 2').evaluate).must_equal 2.days
           _(LiteralExpression.new(text: '2 * duration("P1D")').evaluate).must_equal 2.days

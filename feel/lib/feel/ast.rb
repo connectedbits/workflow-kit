@@ -199,12 +199,14 @@ module FEEL
       # The FEEL type of a Ruby value, as far as arithmetic cares. Duration is
       # checked before Numeric because ActiveSupport::Duration claims to be a
       # Numeric through is_a?, and DateTime before Date since it's a subclass.
+      # A TimeWithZone (a Rails timestamp, or a date plus a time duration) is an
+      # instant, so it counts as a date and time; time("10:00") is a plain Time.
       def type_of(value)
         case value
         when ActiveSupport::Duration then :duration
         when Numeric then :number
         when String then :string
-        when DateTime then :date_time
+        when DateTime, ActiveSupport::TimeWithZone then :date_time
         when Date then :date
         when Time then :time
         end
@@ -224,11 +226,22 @@ module FEEL
       def subtract(left, right)
         case [type_of(left), type_of(right)]
         when [:number, :number], [:duration, :duration],
-             [:date, :duration], [:date_time, :duration], [:time, :duration],
-             [:date, :date], [:date, :date_time], [:date_time, :date], [:date_time, :date_time],
-             [:time, :time]
+             [:date, :duration], [:date_time, :duration], [:time, :duration]
           left - right
+        when [:date, :date], [:date, :date_time], [:date_time, :date], [:date_time, :date_time]
+          # Table 57: a date counts as midnight UTC on that day.
+          seconds_between(left.to_datetime, right.to_datetime)
+        when [:time, :time]
+          seconds_between(left, right)
         end
+      end
+
+      # The days and time duration from right to left. DateTime differences
+      # are Rational days and Time differences Float seconds.
+      def seconds_between(left, right)
+        difference = left - right
+        seconds = left.is_a?(DateTime) ? difference * 86_400 : difference
+        ActiveSupport::Duration.build(seconds == seconds.to_i ? seconds.to_i : seconds.to_f)
       end
 
       def multiply(left, right)

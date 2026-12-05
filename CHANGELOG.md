@@ -43,6 +43,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   says, instead of a `Time`, which FEEL treats as a time of day. Results
   built from it, such as `now() + duration("PT8H")`, are now `DateTime`s too,
   and `now().year` works. Check anything that stores or compares them.
+- FEEL: subtracting two dates, dates and times or times returns a duration, as
+  DMN 1.5 Table 57 says, instead of a number of days or seconds. So
+  `date("2020-01-02") - date("2020-01-01")` is `duration("P1D")`, not `1`.
+- FEEL: a Rails `TimeWithZone` counts as a date and time, not a time of day,
+  so it subtracts from and with dates and dates and times on either side.
 
 ### Fixed
 
