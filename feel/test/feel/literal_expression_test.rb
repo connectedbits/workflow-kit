@@ -512,6 +512,12 @@ module FEEL
           _(LiteralExpression.new(text: "salt and spice").evaluate(salt: true, spice: false)).must_equal false
           _(LiteralExpression.new(text: "a and b").evaluate(a: true, b: false)).must_equal false
         end
+
+        it "should only match the function name when it is called" do
+          FEEL.config.functions = { "a or b" => proc { 1 } }
+          _(LiteralExpression.new(text: "a or b").evaluate(a: true, b: false)).must_equal true
+          _(LiteralExpression.new(text: "a or b()").evaluate).must_equal 1
+        end
       end
 
       describe :missing_functions do

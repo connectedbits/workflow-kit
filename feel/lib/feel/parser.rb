@@ -33,13 +33,14 @@ module FEEL
     rule(:name_part)  { name_part_char.repeat(1) }
 
     # Function names that contain a keyword (`get or else`), matched whole
-    # before the keyword rule can cut them short. Longest first, so a name
-    # isn't cut short by another name that starts the same way.
+    # before the keyword rule can cut them short, but only when called, so a
+    # function named `a or b` doesn't change what `a or b` means. Longest
+    # first, so a name isn't cut short by another name that starts the same way.
     rule(:keyword_name) {
       names = @keyword_names.sort_by { |n| -n.length }.map do |n|
         n.split.map { |word| str(word) }.reduce { |acc, word| acc >> space.repeat(1) >> word }
       end
-      names.empty? ? str('').absent? : names.reduce(:|) >> name_part_char.absent?
+      names.empty? ? str('').absent? : names.reduce(:|) >> name_part_char.absent? >> (spaces >> str('(')).present?
     }
 
     rule(:regular_name) {

@@ -59,7 +59,7 @@ cd bpmn && bundle install
 - Key files: `lib/feel/literal_expression.rb`, `lib/feel/unary_tests.rb`
 - Grammar definition: `lib/feel/parser.rb` (Parslet rules)
 - Parse tree to AST: `lib/feel/transform.rb` (Parslet transform) builds nodes from `lib/feel/ast.rb`, which evaluate themselves
-- Multi-word names (`order total`) end at keywords (`and`, `or`, `in`, `return`, ...); function names that contain a keyword (built-in `get or else`, or any in `FEEL.config.functions`) are matched whole by the `keyword_name` rule. Variable names containing a keyword need backticks
+- Multi-word names (`order total`) end at keywords (`and`, `or`, `in`, `return`, ...); function names that contain a keyword (built-in `get or else`, or any in `FEEL.config.functions`) are matched whole by the `keyword_name` rule, only when followed by `(`. Variable names containing a keyword need backticks
 
 ### DMN (dmn/)
 
