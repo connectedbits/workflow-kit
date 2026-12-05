@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="Definitions_ConditionalScope" targetNamespace="http://bpmn.io/schema/bpmn">
+  <!-- Branches end without end events: an end event ends the whole process. -->
+  <bpmn:process id="ConditionalScopeTest" isExecutable="true">
+    <bpmn:startEvent id="Start">
+      <bpmn:outgoing>Flow_Fork</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_Fork" sourceRef="Start" targetRef="Fork" />
+    <bpmn:parallelGateway id="Fork">
+      <bpmn:incoming>Flow_Fork</bpmn:incoming>
+      <bpmn:outgoing>Flow_SetFlag</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Sub</bpmn:outgoing>
+      <bpmn:outgoing>Flow_CatchA</bpmn:outgoing>
+      <bpmn:outgoing>Flow_CatchB</bpmn:outgoing>
+    </bpmn:parallelGateway>
+
+    <bpmn:sequenceFlow id="Flow_SetFlag" sourceRef="Fork" targetRef="SetFlag" />
+    <bpmn:userTask id="SetFlag">
+      <bpmn:extensionElements>
+        <zeebe:ioMapping>
+          <zeebe:output source="=true" target="approved" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_SetFlag</bpmn:incoming>
+    </bpmn:userTask>
+
+    <bpmn:sequenceFlow id="Flow_Sub" sourceRef="Fork" targetRef="Sub" />
+    <bpmn:subProcess id="Sub">
+      <bpmn:incoming>Flow_Sub</bpmn:incoming>
+      <bpmn:startEvent id="SubStart">
+        <bpmn:outgoing>Flow_SubCatch</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:sequenceFlow id="Flow_SubCatch" sourceRef="SubStart" targetRef="SubCatch" />
+      <bpmn:intermediateCatchEvent id="SubCatch">
+        <bpmn:incoming>Flow_SubCatch</bpmn:incoming>
+        <bpmn:outgoing>Flow_SubTask</bpmn:outgoing>
+        <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_SubCatch">
+          <bpmn:condition xsi:type="bpmn:tFormalExpression">=approved = true</bpmn:condition>
+        </bpmn:conditionalEventDefinition>
+      </bpmn:intermediateCatchEvent>
+      <bpmn:sequenceFlow id="Flow_SubTask" sourceRef="SubCatch" targetRef="SubTask" />
+      <bpmn:userTask id="SubTask">
+        <bpmn:incoming>Flow_SubTask</bpmn:incoming>
+        <bpmn:outgoing>Flow_SubTask2</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:sequenceFlow id="Flow_SubTask2" sourceRef="SubTask" targetRef="SubTask2" />
+      <bpmn:userTask id="SubTask2">
+        <bpmn:incoming>Flow_SubTask2</bpmn:incoming>
+        <bpmn:outgoing>Flow_SubEnd</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:sequenceFlow id="Flow_SubEnd" sourceRef="SubTask2" targetRef="SubEnd" />
+      <bpmn:endEvent id="SubEnd">
+        <bpmn:incoming>Flow_SubEnd</bpmn:incoming>
+      </bpmn:endEvent>
+    </bpmn:subProcess>
+    <bpmn:boundaryEvent id="SubBoundary" attachedToRef="Sub" cancelActivity="false">
+      <bpmn:outgoing>Flow_Escalated</bpmn:outgoing>
+      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_SubBoundary">
+        <bpmn:condition xsi:type="bpmn:tFormalExpression">=escalate = true</bpmn:condition>
+      </bpmn:conditionalEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="Flow_Escalated" sourceRef="SubBoundary" targetRef="Escalated" />
+    <bpmn:userTask id="Escalated">
+      <bpmn:incoming>Flow_Escalated</bpmn:incoming>
+    </bpmn:userTask>
+
+    <bpmn:sequenceFlow id="Flow_CatchA" sourceRef="Fork" targetRef="CatchA" />
+    <bpmn:intermediateCatchEvent id="CatchA">
+      <bpmn:extensionElements>
+        <zeebe:ioMapping>
+          <zeebe:output source="=true" target="b" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_CatchA</bpmn:incoming>
+      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_CatchA">
+        <bpmn:condition xsi:type="bpmn:tFormalExpression">=a = true</bpmn:condition>
+      </bpmn:conditionalEventDefinition>
+    </bpmn:intermediateCatchEvent>
+
+    <bpmn:sequenceFlow id="Flow_CatchB" sourceRef="Fork" targetRef="CatchB" />
+    <bpmn:intermediateCatchEvent id="CatchB">
+      <bpmn:incoming>Flow_CatchB</bpmn:incoming>
+      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_CatchB">
+        <bpmn:condition xsi:type="bpmn:tFormalExpression">=b = true</bpmn:condition>
+      </bpmn:conditionalEventDefinition>
+    </bpmn:intermediateCatchEvent>
+  </bpmn:process>
+</bpmn:definitions>

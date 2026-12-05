@@ -4,15 +4,318 @@ require "test_helper"
 
 module BPMN
   describe ConditionalEventDefinition do
-    let(:sources) { fixture_source("conditional_event_defintion_test.bpmn") }
+    let(:sources) { fixture_source("conditional_event_definition_test.bpmn") }
     let(:context) { BPMN.new(sources) }
 
     describe :definitions do
       let(:process) { context.process_by_id("ConditionalEventDefinitionTest") }
-      let(:start_event) { process.element_by_id("Start") }
+      let(:catch_event) { process.element_by_id("Catch") }
+      let(:boundary_event) { process.element_by_id("Boundary") }
 
-      it "should parse the terminate end event" do
-        _(process).wont_be_nil
+      it "should parse the conditions" do
+        _(catch_event.is_conditional?).must_equal true
+        _(catch_event.conditional_event_definition.condition).must_equal "=shall_pass = true"
+        _(boundary_event.is_conditional?).must_equal true
+        _(boundary_event.conditional_event_definition.condition).must_equal "=interrupt = true"
+      end
+
+      it "should parse the variable name and events" do
+        _(catch_event.conditional_event_definition.variable_name).must_equal "shall_pass"
+        _(catch_event.conditional_event_definition.variable_events).must_equal "create, update"
+      end
+    end
+
+    describe :execution do
+      before { @execution = context.start(variables: variables) }
+
+      let(:variables) { {} }
+      let(:execution) { @execution }
+      let(:catch_event) { execution.child_by_step_id("Catch") }
+      let(:host_task) { execution.child_by_step_id("HostTask") }
+      let(:boundary_event) { execution.child_by_step_id("Boundary") }
+      let(:update_a) { execution.child_by_step_id("UpdateA") }
+      let(:update_b) { execution.child_by_step_id("UpdateB") }
+      let(:end_event) { execution.child_by_step_id("End") }
+      let(:end_interrupted_event) { execution.child_by_step_id("EndInterrupted") }
+
+      it "should wait while the condition is false" do
+        _(catch_event.waiting?).must_equal true
+        _(update_a.waiting?).must_equal true
+        _(host_task).must_be_nil
+      end
+
+      describe :signal_false do
+        before { update_a.signal(shall_pass: false) }
+
+        it "should keep waiting" do
+          _(catch_event.waiting?).must_equal true
+          _(host_task).must_be_nil
+        end
+      end
+
+      describe :signal_true do
+        before { update_a.signal(shall_pass: true) }
+
+        it "should continue past the catch event" do
+          _(catch_event.completed?).must_equal true
+          _(host_task.waiting?).must_equal true
+          _(boundary_event.waiting?).must_equal true
+          _(update_b.waiting?).must_equal true
+        end
+
+        describe :interrupt do
+          before { update_b.signal(interrupt: true) }
+
+          it "should fire the boundary event and terminate the host task" do
+            _(boundary_event.ended?).must_equal true
+            _(host_task.terminated?).must_equal true
+            _(end_interrupted_event.completed?).must_equal true
+            _(end_event).must_be_nil
+            _(execution.ended?).must_equal true
+          end
+        end
+
+        describe :happy_path do
+          before { host_task.signal }
+
+          it "should complete normally and terminate the boundary event" do
+            _(host_task.completed?).must_equal true
+            _(boundary_event.terminated?).must_equal true
+            _(end_event.completed?).must_equal true
+            _(end_interrupted_event).must_be_nil
+          end
+        end
+      end
+
+      describe :check_conditions do
+        before do
+          execution.variables[:shall_pass] = true
+          execution.check_conditions
+        end
+
+        it "should continue past the catch event" do
+          _(catch_event.completed?).must_equal true
+          _(host_task.waiting?).must_equal true
+        end
+      end
+
+      describe :already_true do
+        let(:variables) { { shall_pass: true } }
+
+        it "should not wait at the catch event" do
+          _(catch_event.completed?).must_equal true
+          _(host_task.waiting?).must_equal true
+          _(boundary_event.waiting?).must_equal true
+        end
+      end
+
+      describe :boundary_already_true do
+        let(:variables) { { shall_pass: true, interrupt: true } }
+
+        it "should interrupt the host task as soon as it starts" do
+          _(host_task.terminated?).must_equal true
+          _(boundary_event.ended?).must_equal true
+          _(end_interrupted_event.completed?).must_equal true
+          _(end_event).must_be_nil
+          _(execution.ended?).must_equal true
+        end
+      end
+
+      describe :restored do
+        let(:restored) { BPMN.new(sources).restore(execution.serialize) }
+
+        before { restored.child_by_step_id("UpdateA").signal(shall_pass: true) }
+
+        it "should check conditions after restore" do
+          _(restored.child_by_step_id("Catch").completed?).must_equal true
+          _(restored.child_by_step_id("HostTask").waiting?).must_equal true
+          _(catch_event.waiting?).must_equal true
+        end
+      end
+    end
+
+    describe :start do
+      let(:sources) { fixture_source("conditional_start_event_test.bpmn") }
+
+      it "should not start from a conditional start event without a condition check" do
+        error = _ { context.start(process_id: "ConditionalStartEventTest") }.must_raise ExecutionError
+        _(error.message).must_match(/ConditionalStartEventTest has no start event without an event definition/)
+      end
+
+      it "should not call a process whose only start event is conditional" do
+        error = _ { context.start(process_id: "ConditionalStartCallerTest") }.must_raise ExecutionError
+        _(error.message).must_match(/Called process ConditionalStartEventTest has no start event/)
+      end
+
+      it "should start processes whose start condition is true" do
+        executions = context.start_with_conditions(variables: { start_me_up: true })
+        _(executions.length).must_equal 1
+        _(executions.first.child_by_step_id("Start").completed?).must_equal true
+        _(executions.first.child_by_step_id("StartedTask").waiting?).must_equal true
+      end
+
+      it "should not start processes whose start condition is false" do
+        _(context.start_with_conditions(variables: { start_me_up: false })).must_be_empty
+        _(context.start_with_conditions).must_be_empty
+      end
+
+      it "should say when the given start event doesn't exist" do
+        error = _ { context.start(process_id: "ConditionalStartCallerTest", start_event_id: "Typo") }.must_raise ExecutionError
+        _(error.message).must_equal "Start event Typo not found in process ConditionalStartCallerTest."
+      end
+
+      describe :broken_condition do
+        let(:definition) { context.process_by_id("ConditionalStartEventTest").start_events.first.conditional_event_definition }
+        let(:condition_failures) { @events.select { |type, _| type == :condition_failed }.map(&:last) }
+
+        before do
+          @events = []
+          @listener = BPMN.config.listener
+          BPMN.config.listener = ->(args) { @events << args }
+        end
+
+        after { BPMN.config.listener = @listener }
+
+        it "should not start and tell the listener when the condition fails to evaluate" do
+          definition.condition = "=start_me_up ="
+          _(context.start_with_conditions(variables: { start_me_up: true })).must_be_empty
+          _(condition_failures.length).must_equal 1
+          _(condition_failures.first[:start_event].id).must_equal "Start"
+          _(condition_failures.first[:error]).must_be_kind_of DMN::SyntaxError
+        end
+
+        it "should not start and tell the listener when the condition is not FEEL" do
+          definition.condition = "${ start_me_up }"
+          _(context.start_with_conditions(variables: { start_me_up: true })).must_be_empty
+          _(condition_failures.first[:error].message).must_match(/not a FEEL expression/)
+        end
+      end
+    end
+
+    describe :call_activity do
+      let(:sources) { fixture_source("conditional_call_test.bpmn") }
+      let(:execution) { @execution }
+      let(:call) { execution.child_by_step_id("Call") }
+      let(:variables) { { approved: true } }
+
+      before { @execution = context.start(process_id: "ConditionalCallerTest", variables: variables) }
+
+      it "should not see the caller's variables from inside the called process" do
+        _(call.child_by_step_id("CalledCatch").waiting?).must_equal true
+      end
+
+      it "should see the call activity's variables from inside the called process" do
+        call.variables[:approved] = true
+        execution.check_conditions
+        _(call.child_by_step_id("CalledCatch").completed?).must_equal true
+      end
+
+      describe :boundary do
+        let(:variables) { { escalate: true } }
+
+        it "should see the caller's variables from a boundary event on the call activity" do
+          _(execution.children_by_step_id("CallBoundary").first.completed?).must_equal true
+          _(execution.child_by_step_id("Escalated").waiting?).must_equal true
+        end
+      end
+    end
+
+    describe :scope do
+      let(:sources) { fixture_source("conditional_scope_test.bpmn") }
+      let(:execution) { @execution }
+      let(:sub) { execution.child_by_step_id("Sub") }
+
+      before { @execution = context.start }
+
+      it "should see process variables from inside a subprocess" do
+        execution.child_by_step_id("SetFlag").signal
+        _(sub.child_by_step_id("SubCatch").completed?).must_equal true
+        _(sub.child_by_step_id("SubTask").waiting?).must_equal true
+      end
+
+      it "should check conditions after output mappings without a signal result" do
+        execution.child_by_step_id("SetFlag").signal
+        _(execution.variables[:approved]).must_equal true
+        _(sub.child_by_step_id("SubCatch").completed?).must_equal true
+      end
+
+      it "should see variables set inside the subprocess it is attached to" do
+        execution.child_by_step_id("SetFlag").signal
+        sub.child_by_step_id("SubTask").signal(escalate: true)
+        _(execution.children_by_step_id("SubBoundary").first.completed?).must_equal true
+        _(execution.child_by_step_id("Escalated").waiting?).must_equal true
+      end
+
+      it "should fire a non-interrupting boundary event each time its condition turns true" do
+        execution.child_by_step_id("SetFlag").signal
+        sub.child_by_step_id("SubTask").signal(escalate: true)
+        _(execution.children_by_step_id("SubBoundary").map(&:status)).must_equal %w[completed waiting]
+        _(execution.child_by_step_id("Escalated").waiting?).must_equal true
+
+        # Still true: the re-armed boundary waits for the condition to turn false first.
+        restored = BPMN.new(sources).restore(execution.serialize)
+        restored_sub = restored.child_by_step_id("Sub")
+        restored.check_conditions
+        _(restored.children_by_step_id("SubBoundary").map(&:status)).must_equal %w[completed waiting]
+
+        restored_sub.variables[:escalate] = false
+        restored.check_conditions
+        restored_sub.variables[:escalate] = true
+        restored.check_conditions
+        _(restored.children_by_step_id("SubBoundary").map(&:status)).must_equal %w[completed completed waiting]
+
+        restored_sub.child_by_step_id("SubTask2").signal
+        _(restored.children_by_step_id("SubBoundary").last.terminated?).must_equal true
+      end
+
+      describe :broken_condition do
+        before do
+          @events = []
+          @listener = BPMN.config.listener
+          BPMN.config.listener = ->(args) { @events << args }
+          execution.child_by_step_id("CatchB").condition = "=b ="
+        end
+
+        after { BPMN.config.listener = @listener }
+
+        it "should treat the condition as not met and tell the listener" do
+          execution.child_by_step_id("SetFlag").signal(a: true)
+          _(execution.child_by_step_id("CatchA").completed?).must_equal true
+          _(sub.child_by_step_id("SubCatch").completed?).must_equal true
+          _(execution.child_by_step_id("CatchB").waiting?).must_equal true
+
+          failure = @events.find { |type, _| type == :condition_failed }
+          _(failure[1][:execution].step.id).must_equal "CatchB"
+          _(failure[1][:error]).must_be_kind_of DMN::SyntaxError
+        end
+      end
+
+      describe :not_feel_condition do
+        before do
+          @events = []
+          @listener = BPMN.config.listener
+          BPMN.config.listener = ->(args) { @events << args }
+          context.element_by_id("CatchB").conditional_event_definition.condition = "${ b }"
+          @execution = context.start
+        end
+
+        after { BPMN.config.listener = @listener }
+
+        it "should tell the listener once, when the event starts waiting" do
+          execution.child_by_step_id("SetFlag").signal(a: true)
+          _(execution.child_by_step_id("CatchB").waiting?).must_equal true
+
+          failures = @events.select { |type, _| type == :condition_failed }.map(&:last)
+          _(failures.length).must_equal 1
+          _(failures.first[:execution].step.id).must_equal "CatchB"
+          _(failures.first[:error].message).must_match(/"\$\{ b \}" is not a FEEL expression/)
+        end
+      end
+
+      it "should continue events whose condition another conditional event made true" do
+        execution.child_by_step_id("SetFlag").signal(a: true)
+        _(execution.child_by_step_id("CatchA").completed?).must_equal true
+        _(execution.child_by_step_id("CatchB").completed?).must_equal true
       end
     end
   end

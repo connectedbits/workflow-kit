@@ -5,9 +5,13 @@ module BPMN
     attr_accessor :event_definitions
 
     def initialize(attributes = {})
-      super(attributes.except(:message_event_definition, :signal_event_definition, :error_event_definition, :escalation_event_definition, :terminate_event_definition, :timer_event_definition))
+      super(attributes.except(:conditional_event_definition, :message_event_definition, :signal_event_definition, :error_event_definition, :escalation_event_definition, :terminate_event_definition, :timer_event_definition))
 
       @event_definitions = []
+
+      Array.wrap(attributes[:conditional_event_definition]).each do |ced|
+        @event_definitions.push ConditionalEventDefinition.new(ced)
+      end if attributes[:conditional_event_definition].present?
 
       Array.wrap(attributes[:message_event_definition]).each do |med|
         @event_definitions.push MessageEventDefinition.new(med)
@@ -152,6 +156,7 @@ module BPMN
     def execute(execution)
       super
       execution.wait
+      execution.check_conditions if is_conditional?
     end
 
     def signal(execution)
@@ -179,11 +184,27 @@ module BPMN
     def execute(execution)
       super
       execution.wait
+      execution.check_conditions if is_conditional?
     end
 
     def signal(execution)
       execution.attached_to.terminate if cancel_activity
       leave(execution)
+      rearm(execution) if is_conditional? && !cancel_activity
+    end
+
+    private
+
+    # A non-interrupting conditional boundary event fires again each time its
+    # condition turns from false to true while its host is active. The fresh
+    # execution starts disarmed: it arms once the condition is false.
+    def rearm(execution)
+      host = execution.attached_to
+      return if host.nil? || host.ended?
+
+      execution.parent.execute_step(self, attached_to: host)
+      rearmed = execution.parent.children.reverse.find { |child| child.step.id == id && child.waiting? }
+      rearmed.condition_disarmed = true if rearmed
     end
   end
 

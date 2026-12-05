@@ -12,9 +12,36 @@ module BPMN
     def initialize(attributes = {})
       super(attributes.except(:variable_name, :variable_events, :condition))
 
-      @variable_name = moddle[:variable_name] # "var1"
-      @variable_events = moddle[:variable_events] # "create, update"
-      @condition = moddle[:condition] # var1 = 1
+      @variable_name = attributes[:variable_name]
+      @variable_events = attributes[:variable_events]
+      @condition = attributes[:condition]
+    end
+
+    def execute(execution)
+      return unless execution.step.is_catching?
+
+      execution.condition = condition
+      # Reported once, as the event starts waiting: such a condition is never met.
+      unless feel? || execution.step.is_a?(StartEvent)
+        execution.context.notify_listener(:condition_failed, execution: execution, error: not_feel_error)
+      end
+    end
+
+    # Raises when the condition can't be evaluated.
+    def met?(variables)
+      raise not_feel_error unless feel?
+
+      DMN.evaluate(condition.delete_prefix("="), variables: variables) == true
+    end
+
+    def feel?
+      condition.to_s.start_with?("=")
+    end
+
+    private
+
+    def not_feel_error
+      ExecutionError.new("Condition #{condition.inspect} is not a FEEL expression starting with \"=\", so it is never met.")
     end
   end
 

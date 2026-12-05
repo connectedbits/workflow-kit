@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" id="Definitions_1u0dz18" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="ConditionalEventDefinitionTest" isExecutable="true">
+    <bpmn:startEvent id="Start">
+      <bpmn:outgoing>Flow_ToFork</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:parallelGateway id="Fork">
+      <bpmn:incoming>Flow_ToFork</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToCatch</bpmn:outgoing>
+      <bpmn:outgoing>Flow_ToUpdateA</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:intermediateCatchEvent id="Catch">
+      <bpmn:incoming>Flow_ToCatch</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToHostTask</bpmn:outgoing>
+      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_Catch" camunda:variableName="shall_pass" camunda:variableEvents="create, update">
+        <bpmn:condition xsi:type="bpmn:tFormalExpression">=shall_pass = true</bpmn:condition>
+      </bpmn:conditionalEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="HostTask" name="Host Task">
+      <bpmn:incoming>Flow_ToHostTask</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToEnd</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:boundaryEvent id="Boundary" attachedToRef="HostTask">
+      <bpmn:outgoing>Flow_ToEndInterrupted</bpmn:outgoing>
+      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_Boundary">
+        <bpmn:condition xsi:type="bpmn:tFormalExpression">=interrupt = true</bpmn:condition>
+      </bpmn:conditionalEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:endEvent id="End">
+      <bpmn:incoming>Flow_ToEnd</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndInterrupted">
+      <bpmn:incoming>Flow_ToEndInterrupted</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="UpdateA" name="Update A">
+      <bpmn:incoming>Flow_ToUpdateA</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToUpdateB</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="UpdateB" name="Update B">
+      <bpmn:incoming>Flow_ToUpdateB</bpmn:incoming>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_ToFork" sourceRef="Start" targetRef="Fork" />
+    <bpmn:sequenceFlow id="Flow_ToCatch" sourceRef="Fork" targetRef="Catch" />
+    <bpmn:sequenceFlow id="Flow_ToUpdateA" sourceRef="Fork" targetRef="UpdateA" />
+    <bpmn:sequenceFlow id="Flow_ToHostTask" sourceRef="Catch" targetRef="HostTask" />
+    <bpmn:sequenceFlow id="Flow_ToEnd" sourceRef="HostTask" targetRef="End" />
+    <bpmn:sequenceFlow id="Flow_ToEndInterrupted" sourceRef="Boundary" targetRef="EndInterrupted" />
+    <bpmn:sequenceFlow id="Flow_ToUpdateB" sourceRef="UpdateA" targetRef="UpdateB" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="ConditionalEventDefinitionTest">
+      <bpmndi:BPMNEdge id="Flow_ToFork_di" bpmnElement="Flow_ToFork">
+        <di:waypoint x="215" y="120" />
+        <di:waypoint x="265" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToCatch_di" bpmnElement="Flow_ToCatch">
+        <di:waypoint x="315" y="120" />
+        <di:waypoint x="362" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToUpdateA_di" bpmnElement="Flow_ToUpdateA">
+        <di:waypoint x="290" y="145" />
+        <di:waypoint x="290" y="320" />
+        <di:waypoint x="340" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToHostTask_di" bpmnElement="Flow_ToHostTask">
+        <di:waypoint x="398" y="120" />
+        <di:waypoint x="450" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToEnd_di" bpmnElement="Flow_ToEnd">
+        <di:waypoint x="550" y="120" />
+        <di:waypoint x="612" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToEndInterrupted_di" bpmnElement="Flow_ToEndInterrupted">
+        <di:waypoint x="500" y="178" />
+        <di:waypoint x="500" y="240" />
+        <di:waypoint x="612" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToUpdateB_di" bpmnElement="Flow_ToUpdateB">
+        <di:waypoint x="440" y="320" />
+        <di:waypoint x="490" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="179" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fork_di" bpmnElement="Fork">
+        <dc:Bounds x="265" y="95" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_di" bpmnElement="Catch">
+        <dc:Bounds x="362" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HostTask_di" bpmnElement="HostTask">
+        <dc:Bounds x="450" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_di" bpmnElement="End">
+        <dc:Bounds x="612" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndInterrupted_di" bpmnElement="EndInterrupted">
+        <dc:Bounds x="612" y="222" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UpdateA_di" bpmnElement="UpdateA">
+        <dc:Bounds x="340" y="280" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UpdateB_di" bpmnElement="UpdateB">
+        <dc:Bounds x="490" y="280" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Boundary_di" bpmnElement="Boundary">
+        <dc:Bounds x="482" y="142" width="36" height="36" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

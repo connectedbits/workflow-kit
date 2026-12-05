@@ -2,7 +2,7 @@
 
 module BPMN
   class Execution
-    attr_accessor :id, :status, :started_at, :ended_at, :variables, :tokens_in, :tokens_out, :start_event_id, :timer_expires_at, :message_names, :signal_names, :error_names, :escalation_names, :condition
+    attr_accessor :id, :status, :started_at, :ended_at, :variables, :tokens_in, :tokens_out, :start_event_id, :timer_expires_at, :message_names, :signal_names, :error_names, :escalation_names, :condition, :condition_disarmed
     attr_accessor :step, :parent, :children, :context, :attached_to_id
 
     delegate :print, to: :printer
@@ -10,7 +10,7 @@ module BPMN
     def self.start(context:, process:, variables: {}, start_event_id: nil, parent: nil)
       Execution.new(context: context, step: process, variables: variables, start_event_id: start_event_id, parent: parent).tap do |execution|
         context.executions.push execution
-        execution.start
+        execution.with_condition_checks { execution.start }
       end
     end
 
@@ -23,14 +23,19 @@ module BPMN
       Execution.from_json(attributes, context: context)
     end
 
-    def self.from_json(attributes, context:)
+    def self.from_json(attributes, context:, parent_step: nil)
       step_id = attributes.delete("step_id")
       step_type = attributes.delete("step_type")
-      step = step_type == "Process" ? context.process_by_id(step_id) : context.element_by_id(step_id)
+      step = if step_type == "Process"
+        context.process_by_id(step_id)
+      else
+        # Steps inside a subprocess are only found through it.
+        (parent_step.element_by_id(step_id) if parent_step.is_a?(SubProcess)) || context.element_by_id(step_id)
+      end
       child_attributes = attributes.delete("children")
       Execution.new(attributes.merge(step: step, context: context)).tap do |execution|
         execution.children = child_attributes.map do |ca|
-          Execution.from_json(ca, context: context).tap { |child| child.parent = execution }
+          Execution.from_json(ca, context: context, parent_step: step).tap { |child| child.parent = execution }
         end if child_attributes
       end
     end
@@ -99,8 +104,8 @@ module BPMN
       @started_at = Time.current
       map_input_variables if step&.input_mappings.present?
       context.notify_listener(:execution_started, execution: self)
-      step.attachments.each { |attachment| parent.execute_step(attachment, attached_to: self) } if step.is_a?(BPMN::Activity)
-      continue
+      step.attachments.each { |attachment| parent.execute_step(attachment, attached_to: self) unless ended? } if step.is_a?(BPMN::Activity) || step.is_a?(BPMN::SubProcess)
+      continue unless ended? # an interrupting boundary event may already have fired
     end
 
     def continue
@@ -141,9 +146,11 @@ module BPMN
     end
 
     def signal(result = nil)
-      @variables.merge!(result_to_variables(result)) if result.present?
-      raise ExecutionError.new("Cannot signal a step execution that has ended.") if ended?
-      step.signal(self)
+      with_condition_checks do
+        @variables.merge!(result_to_variables(result)) if result.present?
+        raise ExecutionError.new("Cannot signal a step execution that has ended.") if ended?
+        step.signal(self)
+      end
     end
 
     def throw_message(message_name, variables: {})
@@ -218,8 +225,83 @@ module BPMN
       times.min
     end
 
-    def evaluate_condition(condition)
-      evaluate_expression(condition) == true
+    # A condition that fails to evaluate counts as not met, so one broken
+    # condition can't make signals elsewhere in the process raise; the
+    # listener gets :condition_failed with the error.
+    def condition_met?
+      return false unless waiting? && condition.present?
+
+      met = evaluate_condition(condition, variables: condition_variables)
+      if condition_disarmed
+        self.condition_disarmed = nil unless met
+        return false
+      end
+      met
+    rescue StandardError => e
+      context.notify_listener(:condition_failed, execution: self, error: e)
+      false
+    end
+
+    # Continues any waiting conditional events in the process whose condition
+    # is now true. Runs automatically after the process starts and after every
+    # signal; call it yourself after changing variables some other way.
+    def check_conditions
+      with_condition_checks {}
+    end
+
+    # Runs the block, then continues conditional events until none is met.
+    # Nested calls (a signal made while another is running) leave the checks
+    # to the outermost one, so conditions are never checked mid-flow.
+    def with_condition_checks
+      process = root
+      return yield if process.checking_conditions
+
+      begin
+        process.checking_conditions = true
+        result = yield
+        nil while process.signal_first_met_condition
+        result
+      ensure
+        process.checking_conditions = false
+      end
+    end
+
+    # The variables a condition sees: those of every execution from the root
+    # down to the event's scope, nearer ones winning. A boundary event's scope
+    # is the activity it is attached to. A called process stops at its call
+    # activity: it sees what was mapped into the call, not the caller's
+    # variables.
+    def condition_variables
+      scope = attached_to || parent
+      chain = []
+      while scope
+        chain.unshift(scope)
+        break if scope.step.is_a?(CallActivity) && !scope.equal?(attached_to)
+
+        scope = scope.parent
+      end
+      chain.each_with_object({}.with_indifferent_access) { |execution, variables| variables.merge!(execution.variables) }
+    end
+
+    protected
+
+    attr_accessor :checking_conditions
+
+    def signal_first_met_condition
+      children.dup.each do |child|
+        if child.condition_met?
+          child.signal
+          return true
+        end
+        return true if child.signal_first_met_condition
+      end
+      false
+    end
+
+    public
+
+    def evaluate_condition(condition, variables: parent&.variables || {}.with_indifferent_access)
+      evaluate_expression(condition, variables: variables) == true
     end
 
     def evaluate_expression(expression, variables: parent&.variables || {}.with_indifferent_access)
@@ -311,23 +393,24 @@ module BPMN
 
     def as_json(_options = {})
       {
-        id:               id,
-        step_id:          step&.id,
-        step_type:        step&.class&.name&.demodulize,
-        attached_to_id:   attached_to_id,
-        status:           status,
-        started_at:       started_at,
-        ended_at:         ended_at,
-        variables:        variables.as_json,
-        tokens_in:        tokens_in,
-        tokens_out:       tokens_out,
-        message_names:    message_names,
-        signal_names:     signal_names,
-        error_names:      error_names,
-        escalation_names: escalation_names,
-        timer_expires_at: timer_expires_at,
-        condition:        condition,
-        children:         children.map { |child| child.as_json },
+        id:                 id,
+        step_id:            step&.id,
+        step_type:          step&.class&.name&.demodulize,
+        attached_to_id:     attached_to_id,
+        status:             status,
+        started_at:         started_at,
+        ended_at:           ended_at,
+        variables:          variables.as_json,
+        tokens_in:          tokens_in,
+        tokens_out:         tokens_out,
+        message_names:      message_names,
+        signal_names:       signal_names,
+        error_names:        error_names,
+        escalation_names:   escalation_names,
+        timer_expires_at:   timer_expires_at,
+        condition:          condition,
+        condition_disarmed: condition_disarmed,
+        children:           children.map { |child| child.as_json },
       }.transform_values(&:presence).compact
     end
 
@@ -348,6 +431,7 @@ module BPMN
       parts << "@escalation_names=#{escalation_names.inspect}" if escalation_names.present?
       parts << "@timer_expires_at=#{timer_expires_at.inspect}" if timer_expires_at
       parts << "@condition=#{condition.inspect}" if condition
+      parts << "@condition_disarmed=true" if condition_disarmed
       parts << "@children=#{children.inspect}" if children.present?
       parts.join(" ") + ">"
     end

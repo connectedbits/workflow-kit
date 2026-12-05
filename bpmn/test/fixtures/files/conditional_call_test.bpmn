@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="Definitions_ConditionalCall" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="ConditionalCallerTest" isExecutable="true">
+    <bpmn:startEvent id="CallerStart">
+      <bpmn:outgoing>Flow_Call</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_Call" sourceRef="CallerStart" targetRef="Call" />
+    <bpmn:callActivity id="Call">
+      <bpmn:extensionElements>
+        <zeebe:calledElement processId="ConditionalCalledTest" propagateAllChildVariables="false" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Call</bpmn:incoming>
+    </bpmn:callActivity>
+    <bpmn:boundaryEvent id="CallBoundary" attachedToRef="Call" cancelActivity="false">
+      <bpmn:outgoing>Flow_Escalated</bpmn:outgoing>
+      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_CallBoundary">
+        <bpmn:condition xsi:type="bpmn:tFormalExpression">=escalate = true</bpmn:condition>
+      </bpmn:conditionalEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="Flow_Escalated" sourceRef="CallBoundary" targetRef="Escalated" />
+    <bpmn:userTask id="Escalated">
+      <bpmn:incoming>Flow_Escalated</bpmn:incoming>
+    </bpmn:userTask>
+  </bpmn:process>
+  <bpmn:process id="ConditionalCalledTest" isExecutable="true">
+    <bpmn:startEvent id="CalledStart">
+      <bpmn:outgoing>Flow_CalledCatch</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_CalledCatch" sourceRef="CalledStart" targetRef="CalledCatch" />
+    <bpmn:intermediateCatchEvent id="CalledCatch">
+      <bpmn:incoming>Flow_CalledCatch</bpmn:incoming>
+      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_CalledCatch">
+        <bpmn:condition xsi:type="bpmn:tFormalExpression">=approved = true</bpmn:condition>
+      </bpmn:conditionalEventDefinition>
+    </bpmn:intermediateCatchEvent>
+  </bpmn:process>
+</bpmn:definitions>

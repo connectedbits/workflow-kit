@@ -119,8 +119,13 @@ module BPMN
     end
 
     def execute(execution)
-      start_event = execution.start_event_id ? element_by_id(execution.start_event_id) : default_start_event
-      raise ExecutionErrorNew.new("Process must have at least one start event.") if start_event.blank?
+      if execution.start_event_id
+        start_event = element_by_id(execution.start_event_id)
+        raise ExecutionError.new("Start event #{execution.start_event_id} not found in process #{id}.") unless start_event.is_a?(StartEvent)
+      else
+        start_event = default_start_event
+        raise ExecutionError.new("Process #{id} has no start event without an event definition; start it by message, signal or condition.") if start_event.blank?
+      end
       execution.execute_step(start_event)
     end
 
@@ -141,14 +146,15 @@ module BPMN
   end
 
   class SubProcess < Process
-    attr_accessor :triggered_by_event
+    attr_accessor :triggered_by_event, :attachments
 
     def initialize(attributes = {})
-      super(attributes.except(:triggered_by_event))
+      super(attributes.except(:triggered_by_event, :attachments))
 
       @is_executable = false
       @sub_processes = []
       @triggered_by_event = attributes[:triggered_by_event]
+      @attachments = []
     end
 
     def execution_ended(execution)
@@ -172,7 +178,12 @@ module BPMN
       execution.wait
 
       process = execution.context.process_by_id(@process_id) if @process_id
-      execution.execute_step(process.default_start_event) if process
+      return unless process
+
+      start_event = process.default_start_event
+      raise ExecutionError.new("Called process #{process.id} has no start event without an event definition.") if start_event.blank?
+
+      execution.execute_step(start_event)
     end
   end
 end

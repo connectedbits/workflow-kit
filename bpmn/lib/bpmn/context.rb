@@ -60,6 +60,21 @@ module BPMN
       end
     end
 
+    # Starts every process at each conditional start event whose condition
+    # is true for the given variables. A condition that fails to evaluate
+    # counts as false and is reported to the listener as :condition_failed.
+    def start_with_conditions(variables: {})
+      [].tap do |executions|
+        processes.each do |process|
+          process.start_events.each do |start_event|
+            if start_event.is_conditional? && start_condition_met?(start_event, variables.with_indifferent_access)
+              Execution.start(context: self, process: process, variables: variables, start_event_id: start_event.id).tap { |execution| executions.push execution }
+            end
+          end
+        end
+      end
+    end
+
     def restore(execution_state)
       Execution.deserialize(execution_state, context: self).tap do |execution|
         executions << execution
@@ -115,6 +130,15 @@ module BPMN
       parts << "@decisions=#{decisions.inspect}" if decisions.present?
       parts << "@executions=#{executions.inspect}" if executions.present?
       parts.join(" ") + ">"
+    end
+
+    private
+
+    def start_condition_met?(start_event, variables)
+      start_event.conditional_event_definition.met?(variables)
+    rescue StandardError => e
+      notify_listener(:condition_failed, start_event: start_event, error: e)
+      false
     end
   end
 end

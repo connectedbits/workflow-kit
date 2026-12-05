@@ -31,6 +31,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   triggers every event waiting for it in the process and its subprocesses.
   `context.start_with_signal(signal_name: "Go")` starts processes with a
   signal start event.
+- BPMN: conditional intermediate catch and boundary events, e.g. `=approved = true`.
+  They continue once the condition is true, checked after the process starts
+  and after every signal until no more fire; call `execution.check_conditions`
+  after changing variables another way. A condition sees the variables of the
+  process and every enclosing subprocess, and a boundary event's condition
+  also sees those of the activity it is attached to; in a called process it
+  sees the call activity's variables, not the caller's. A non-interrupting
+  boundary event fires again each time its condition turns true. A condition
+  that fails to evaluate counts as false and is reported to the listener as
+  `:condition_failed`, as is, once, a condition that isn't FEEL (no leading
+  `=`, e.g. Camunda 7's `${...}`). `context.start_with_conditions(variables:)`
+  starts processes whose conditional start event's condition is true.
+  `variableName` and `variableEvents` are read but not yet used.
 
 ### Changed
 
@@ -81,6 +94,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   division by zero return null instead of raising. A duration can be added
   on either side of a date, e.g. `duration("P1D") + date("2020-01-01")`.
 - BPMN: starting a process no longer requires `Time.zone` to be set.
+- BPMN: starting, or calling from a call activity, a process with no start
+  event lacking an event definition raises `BPMN::ExecutionError` instead of
+  a `NameError` or `NoMethodError`. A `start_event_id` that names no start
+  event in the process raises `BPMN::ExecutionError` saying so.
+- BPMN: a process with a boundary event on a subprocess no longer fails to
+  load, and the boundary event starts with the subprocess.
+- BPMN: restoring an execution keeps the steps of executions inside a
+  subprocess, which came back as `nil`.
 - DMN: `as_json` no longer raises for a decision without a variable, decision
   table or literal expression.
 - DMN: `DMN.decide(..., definitions_json:)` and `DMN.definitions_from_json`
