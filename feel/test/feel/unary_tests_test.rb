@@ -78,6 +78,23 @@ module FEEL
       end
     end
 
+    describe :expression do
+      it "should match list literals by membership" do
+        _(UnaryTests.new(text: "[1, 2]").test(2)).must_equal true
+        _(UnaryTests.new(text: "[1, 2]").test(5)).must_equal false
+      end
+
+      it "should compare other values with the input" do
+        _(UnaryTests.new(text: "{a: 1}").test(5)).must_equal false
+        _(UnaryTests.new(text: "{a: 1}").test({ "a" => 1 })).must_equal true
+      end
+
+      it "should use a boolean result as the test" do
+        _(UnaryTests.new(text: "x > 5 and x < 10").test(nil, x: 7)).must_equal true
+        _(UnaryTests.new(text: "x > 5 and x < 10").test(nil, x: 1)).must_equal false
+      end
+    end
+
     describe :negation do
       it "should test negation" do
         _(UnaryTests.new(text: 'not("valid")').test("valid")).must_equal false

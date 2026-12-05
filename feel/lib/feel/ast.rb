@@ -7,6 +7,11 @@ module FEEL
         []
       end
 
+      # Whether this node, or any node under it, refers to the unary test input `?`.
+      def references_input?
+        children.any? { |child| child.is_a?(Node) && child.references_input? }
+      end
+
       def qualified_names_in_context(hash = {}, prefix = "", qualified_names = Set.new)
         hash.each do |key, value|
           new_prefix = prefix.empty? ? "#{key}" : "#{prefix}.#{key}"
@@ -148,6 +153,10 @@ module FEEL
       def initialize(names, text)
         @names = names
         @text = text
+      end
+
+      def references_input?
+        @names == ["?"]
       end
 
       def eval(context = {})
@@ -656,7 +665,7 @@ module FEEL
       end
 
       def eval(context = {})
-        if @operator.nil? && contains_input_placeholder?
+        if @operator.nil? && @endpoint.references_input?
           return ->(input) { @endpoint.eval(context.merge("?" => input)) }
         end
 
@@ -677,16 +686,6 @@ module FEEL
         end
       end
 
-      def contains_input_placeholder?
-        check_placeholder(@endpoint)
-      end
-
-      private
-
-      def check_placeholder(node)
-        return true if node.is_a?(QualifiedName) && node.names == ["?"]
-        node.children.any? { |child| check_placeholder(child) }
-      end
     end
 
     class ExpressionUnaryTest < Node
@@ -700,8 +699,20 @@ module FEEL
         [expression]
       end
 
+      # With `?`, the expression is the test. Without it, a boolean result is the
+      # test (`x > 5`), and any other value is compared with the input, a list
+      # matching any of its members (`[1, 2]`).
       def eval(context = {})
-        ->(input) { @expression.eval(context.merge("?" => input)) }
+        return ->(input) { @expression.eval(context.merge("?" => input)) } if @expression.references_input?
+
+        value = @expression.eval(context)
+        ->(input) {
+          if value == true || value == false
+            value
+          else
+            input == value || (value.is_a?(Array) && value.include?(input))
+          end
+        }
       end
     end
 
