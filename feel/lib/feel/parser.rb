@@ -21,9 +21,21 @@ module FEEL
     rule(:name_start_char) { str('?') | match['A-Za-z_'] | name_start_unicode_char }
     rule(:name_part_char)  { name_start_char | digit | name_part_unicode_char | str("'") }
 
+    # Keywords that end a multi-word name (and can't start one), so that
+    # `a and b`, `x in y` and `for i in xs return i` don't read as one name.
+    rule(:keyword) {
+      (str('and') | str('or') | str('in') | str('instance') | str('return') |
+       str('satisfies') | str('if') | str('then') | str('else') |
+       str('for') | str('some') | str('every')) >> name_part_char.absent?
+    }
+
     rule(:name_start) { name_start_char >> name_part_char.repeat }
-    rule(:name_part)  { name_part_char >> (spaces >> name_part_char).repeat }
-    rule(:regular_name) { (name_start >> (spaces >> name_part).repeat).as(:name) }
+    rule(:name_part)  { name_part_char.repeat(1) }
+    # Built-in names that contain a keyword, matched whole before the keyword rule applies.
+    rule(:keyword_name) { str('get or else') >> name_part_char.absent? }
+    rule(:regular_name) {
+      (keyword_name | keyword.absent? >> name_start >> (spaces >> keyword.absent? >> name_part).repeat).as(:name)
+    }
     rule(:backtick_name) {
       str('`') >> (str('`').absent? >> any).repeat.as(:backtick) >> str('`')
     }
@@ -168,40 +180,15 @@ module FEEL
       expression.as(:if_false)
     }
 
-    rule(:simple_qualified_name) {
-      simple_name.as(:qn_head) >> (spaces >> str('.') >> spaces >> simple_name).repeat.as(:qn_tail)
-    }
-
-    # Arithmetic chain that won't consume multi-word names across keywords
-    rule(:simple_function_invocation) {
-      (reserved_word.absent? >> simple_qualified_name).as(:fn_name) >> spaces >>
-      str('(') >> spaces >>
-      positional_parameters.maybe.as(:fn_params) >>
-      spaces >> str(')') >>
-      (spaces >> str('.') >> spaces >> name).repeat(0, 1).as(:fn_property)
-    }
-
-    rule(:simple_atom) {
-      arithmetic_negation |
-      str('(') >> spaces >> additive_expression >> spaces >> str(')') |
-      literal | simple_function_invocation | simple_qualified_name
-    }
-    rule(:simple_exponential)     { (simple_atom.as(:exp_base) >> spaces >> str('**') >> spaces >> simple_exponential.as(:exp_power)) | simple_atom }
-    rule(:simple_multiplicative)  { simple_exponential.as(:mul_head) >> (spaces >> (str('*') >> str('*').absent? | str('/')).as(:mul_op) >> spaces >> simple_exponential.as(:mul_operand)).repeat(1).as(:mul_tail) | simple_exponential }
-    rule(:simple_additive)        { simple_multiplicative.as(:add_head) >> (spaces >> match['\\+\\-'].as(:add_op) >> spaces >> simple_multiplicative.as(:add_operand)).repeat(1).as(:add_tail) | simple_multiplicative }
-    rule(:iteration_endpoint)     { simple_additive }
-
     rule(:iteration_context) {
-      (iteration_endpoint.as(:range_start) >> spaces >> str('..') >> spaces >> iteration_endpoint.as(:range_end)) |
+      (additive_expression.as(:range_start) >> spaces >> str('..') >> spaces >> additive_expression.as(:range_end)) |
       boxed_expression |
       function_invocation |
-      simple_qualified_name
+      qualified_name
     }
 
-    rule(:simple_name) { name_start.as(:name) }
-
     rule(:for_iterator) {
-      simple_name.as(:iter_var) >> spaces >> str('in') >> spaces >> iteration_context.as(:iter_list)
+      name.as(:iter_var) >> spaces >> str('in') >> spaces >> iteration_context.as(:iter_list)
     }
 
     rule(:for_expression) {
@@ -221,8 +208,8 @@ module FEEL
     # In expression
     rule(:in_positive_unary_test) {
       interval |
-      (unary_operator.as(:ut_op) >> spaces >> simple_additive.as(:ut_endpoint)) |
-      (simple_additive.as(:ut_endpoint) >> (spaces >> comparison_operator).absent?)
+      (unary_operator.as(:ut_op) >> spaces >> additive_expression.as(:ut_endpoint)) |
+      (additive_expression.as(:ut_endpoint) >> (spaces >> comparison_operator).absent?)
     }
 
     rule(:in_positive_unary_tests) {
@@ -231,7 +218,7 @@ module FEEL
     }
 
     rule(:in_expression) {
-      simple_additive.as(:in_left) >> spaces >> str('in') >> name_part_char.absent? >> spaces >>
+      additive_expression.as(:in_left) >> spaces >> str('in') >> name_part_char.absent? >> spaces >>
       (
         in_positive_unary_test.as(:in_test) |
         str('(') >> spaces >> in_positive_unary_tests.as(:in_tests) >> spaces >> str(')')

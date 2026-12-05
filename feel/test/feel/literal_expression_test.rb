@@ -524,8 +524,12 @@ module FEEL
       it "should parse if expressions" do
         _(LiteralExpression.new(text: 'if age >= 18 then "adult" else "minor"').evaluate(age: 18)).must_equal("adult")
         _(LiteralExpression.new(text: 'if true then "Eric" else "Eli"').evaluate).must_equal("Eric")
-        # TODO: Why is this parsing as an invalid expression?
-        #_(LiteralExpression.new(text: 'if condition then "Eric" else "Eli"').evaluate(condition: true)).must_equal("Eric")
+        _(LiteralExpression.new(text: 'if condition then "Eric" else "Eli"').evaluate(condition: true)).must_equal("Eric")
+      end
+
+      it "should end variable names at keywords" do
+        _(LiteralExpression.new(text: "if a and b then 1 else 2").evaluate(a: true, b: true)).must_equal 1
+        _(LiteralExpression.new(text: "if a and b then 1 else 2").evaluate(a: true, b: false)).must_equal 2
       end
     end
 
@@ -575,6 +579,11 @@ module FEEL
       it "should provide partial accumulator" do
         _(LiteralExpression.new(text: "for i in [1,2,3,4] return i + count(partial)").evaluate(count: ->(l) { l.length })).must_equal [1, 3, 5, 7]
       end
+
+      it "should allow multi-word names" do
+        _(LiteralExpression.new(text: "for i in 1..max count return i").evaluate("max count": 2)).must_equal [1, 2]
+        _(LiteralExpression.new(text: "for line item in items return line item * 2").evaluate(items: [1, 2])).must_equal [2, 4]
+      end
     end
 
     describe :quantified_expression do
@@ -621,6 +630,10 @@ module FEEL
 
       it "should return nil for non-list scalar input" do
         _(LiteralExpression.new(text: "some x in items satisfies x > 0").evaluate(items: 2)).must_be_nil
+      end
+
+      it "should allow multi-word names" do
+        _(LiteralExpression.new(text: "some x in order items satisfies x > 2").evaluate("order items": [1, 3])).must_equal true
       end
     end
 
@@ -678,6 +691,10 @@ module FEEL
       # feel-scala: https://github.com/camunda/feel-scala/blob/main/src/test/scala/org/camunda/feel/impl/interpreter/InterpreterNumberExpressionTest.scala
       it "should return nil for null left side" do
         _(LiteralExpression.new(text: "x in [1..10]").evaluate(x: nil)).must_be_nil
+      end
+
+      it "should allow multi-word names" do
+        _(LiteralExpression.new(text: "order total in [1..10]").evaluate("order total": 5)).must_equal true
       end
     end
 
@@ -741,6 +758,22 @@ module FEEL
 
       it "should allow parenthesized boolean expressions in comparisons" do
         _(LiteralExpression.new(text: "x = (true or false)").evaluate(x: true)).must_equal true
+      end
+
+      it "should work with variable operands" do
+        _(LiteralExpression.new(text: "x and y").evaluate(x: true, y: false)).must_equal false
+        _(LiteralExpression.new(text: "a or b").evaluate(a: false, b: true)).must_equal true
+        _(LiteralExpression.new(text: "a > b or c").evaluate(a: 1, b: 2, c: true)).must_equal true
+        _(LiteralExpression.new(text: "a > b and c < d").evaluate(a: 2, b: 1, c: 1, d: 2)).must_equal true
+        _(LiteralExpression.new(text: "a = b and c = d").evaluate(a: 1, b: 1, c: 2, d: 3)).must_equal false
+      end
+
+      it "should work with multi-word variable operands" do
+        _(LiteralExpression.new(text: "is member and order total > 10").evaluate("is member": true, "order total": 20)).must_equal true
+      end
+
+      it "should still allow keywords inside built-in function names" do
+        _(LiteralExpression.new(text: 'get or else(x, "default")').evaluate(x: nil)).must_equal "default"
       end
     end
 

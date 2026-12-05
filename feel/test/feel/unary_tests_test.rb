@@ -86,6 +86,8 @@ module FEEL
         _(UnaryTests.new(text: "? > 10").test(5)).must_equal false
         _(UnaryTests.new(text: "? = 5").test(5)).must_equal true
         _(UnaryTests.new(text: "? = 5").test(3)).must_equal false
+        _(UnaryTests.new(text: "? > a and ? < b").test(5, a: 1, b: 10)).must_equal true
+        _(UnaryTests.new(text: "? > a and ? < b").test(15, a: 1, b: 10)).must_equal false
         _(UnaryTests.new(text: "? != 5").test(3)).must_equal true
       end
 
