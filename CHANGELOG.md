@@ -21,8 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: `//` and `/* */` comments (#27).
 - FEEL: `LiteralExpression#validate!`, which raises
   `FEEL::LiteralExpression::Invalid` with the parser's message.
-- FEEL: `instance of`, with named types and `list<T>`, `range<T>` and
-  `context<k: T>`, e.g. `x instance of list<number>`.
+- FEEL: `instance of`, with named types and `list<T>`, `range<T>`,
+  `context<k: T>` and `function<T>->T`, e.g. `x instance of list<number>`.
 
 ### Changed
 
@@ -48,12 +48,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: subtracting two dates, dates and times or times returns a duration, as
   DMN 1.5 Table 57 says, instead of a number of days or seconds. So
   `date("2020-01-02") - date("2020-01-01")` is `duration("P1D")`, not `1`.
+  The duration is in days, hours, minutes and seconds, never weeks, months
+  or years, so a 60-day difference is `duration("P60D")`.
 - FEEL: a Rails `TimeWithZone` counts as a date and time, not a time of day,
   so it subtracts from and with dates and dates and times on either side.
 
 ### Fixed
 
 - FEEL: an `if` whose condition is a bare variable, e.g. `if x then 1 else 2`.
+- FEEL: dividing a duration by a number keeps its type and doesn't truncate,
+  so `duration("P1Y") / 2` is `duration("P6M")` and `duration("PT1S") / 2`
+  is `duration("PT0.5S")`.
 - FEEL: context entries can refer to earlier entries, e.g. `{a: 1, b: a + 1}`.
 - FEEL: a list unary test like `[1, 2]` no longer matches every input.
 - FEEL: names that start with `not`, like `notes`, in unary tests.

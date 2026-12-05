@@ -240,8 +240,56 @@ module FEEL
       # are Rational days and Time differences Float seconds.
       def seconds_between(left, right)
         difference = left - right
-        seconds = left.is_a?(DateTime) ? difference * 86_400 : difference
-        ActiveSupport::Duration.build(seconds == seconds.to_i ? seconds.to_i : seconds.to_f)
+        days_and_time(left.is_a?(DateTime) ? difference * 86_400 : difference)
+      end
+
+      # Which of FEEL's two duration types a duration is, by the parts it
+      # holds: :years_and_months, :days_and_time, or nil for a value that
+      # isn't a duration or mixes the two. A duration with no parts is a
+      # plain count of seconds.
+      def duration_kind(value)
+        return unless value.is_a?(ActiveSupport::Duration)
+
+        keys = value.parts.keys
+        if keys.any? && (keys - %i[years months]).empty?
+          :years_and_months
+        elsif (keys - %i[weeks days hours minutes seconds]).empty?
+          :days_and_time
+        end
+      end
+
+      # A days and time duration of the given seconds, split into days, hours,
+      # minutes and seconds. ActiveSupport::Duration.build would split long
+      # spans into months and years, which makes them years and months.
+      def days_and_time(seconds)
+        sign = seconds.negative? ? -1 : 1
+        days, rest = seconds.abs.divmod(86_400)
+        hours, rest = rest.divmod(3600)
+        minutes, rest = rest.divmod(60)
+        parts = { days: days, hours: hours, minutes: minutes, seconds: rest }
+        duration(seconds, parts, sign, :seconds)
+      end
+
+      # A years and months duration of the given months.
+      def years_and_months(months)
+        sign = months.negative? ? -1 : 1
+        years, rest = months.abs.divmod(12)
+        seconds = (years * ActiveSupport::Duration::SECONDS_PER_YEAR) +
+                  (rest * ActiveSupport::Duration::SECONDS_PER_MONTH)
+        duration(sign * seconds, { years: years, months: rest }, sign, :months)
+      end
+
+      # Builds a duration from non-negative parts, dropping the zero ones but
+      # keeping the smallest when all are zero.
+      def duration(value, parts, sign, smallest)
+        parts = parts.reject { |_, amount| amount.zero? }.transform_values { |amount| sign * whole(amount) }
+        parts = { smallest => 0 } if parts.empty?
+        ActiveSupport::Duration.new(whole(value), parts)
+      end
+
+      # An Integer when the number is whole, otherwise a Float.
+      def whole(number)
+        number == number.to_i ? number.to_i : number.to_f
       end
 
       def multiply(left, right)
@@ -252,10 +300,27 @@ module FEEL
       end
 
       def divide(left, right)
+        # Table 59: dividing by zero is null.
+        return if right.respond_to?(:zero?) && right.zero?
+
         case [type_of(left), type_of(right)]
-        when [:number, :number], [:duration, :number], [:duration, :duration]
-          # Table 59: dividing by zero is null.
-          left / right unless right.zero?
+        when [:number, :number], [:duration, :duration]
+          left / right
+        when [:duration, :number]
+          divide_duration(left, right)
+        end
+      end
+
+      # ActiveSupport drops a duration's parts when dividing it, and divides
+      # integers with truncation, so rebuild it as the same type of duration.
+      def divide_duration(duration, number)
+        case duration_kind(duration)
+        when :years_and_months
+          years_and_months(((duration.parts[:years] || 0) * 12 + (duration.parts[:months] || 0)).to_r / number)
+        when :days_and_time
+          days_and_time(duration.value.to_r / number)
+        else
+          duration / number
         end
       end
 
@@ -892,27 +957,21 @@ module FEEL
     # every type conforms to Any, and list, range and context types conform by
     # their parameters.
     class TypeExpression
-      DAYS_AND_TIME_PARTS = [:weeks, :days, :hours, :minutes, :seconds].freeze
-      YEARS_AND_MONTHS_PARTS = [:years, :months].freeze
-
-      # FEEL time is a Ruby Time and FEEL date and time a DateTime, the same
-      # split the rest of FEEL uses (see Node#access_property).
+      # Numbers, strings and temporal values are classified the way arithmetic
+      # classifies them (see Arithmetic.type_of), so a duration isn't a number
+      # and a Rails timestamp is a date and time.
       NAMED = {
         "Any"                       => ->(_value) { true },
         "Null"                      => ->(_value) { false },
-        "number"                    => ->(value) { value.is_a?(Numeric) },
-        "string"                    => ->(value) { value.is_a?(String) },
+        "number"                    => ->(value) { Arithmetic.type_of(value) == :number },
+        "string"                    => ->(value) { Arithmetic.type_of(value) == :string },
         "boolean"                   => ->(value) { value == true || value == false },
-        "date"                      => ->(value) { value.is_a?(Date) && !value.is_a?(DateTime) },
-        "time"                      => ->(value) { value.is_a?(Time) },
-        "date and time"             => ->(value) { value.is_a?(DateTime) },
-        "days and time duration"    => ->(value) { duration_of?(value, DAYS_AND_TIME_PARTS) },
-        "years and months duration" => ->(value) { duration_of?(value, YEARS_AND_MONTHS_PARTS) },
+        "date"                      => ->(value) { Arithmetic.type_of(value) == :date },
+        "time"                      => ->(value) { Arithmetic.type_of(value) == :time },
+        "date and time"             => ->(value) { Arithmetic.type_of(value) == :date_time },
+        "days and time duration"    => ->(value) { Arithmetic.duration_kind(value) == :days_and_time },
+        "years and months duration" => ->(value) { Arithmetic.duration_kind(value) == :years_and_months },
       }.freeze
-
-      def self.duration_of?(value, parts)
-        value.is_a?(ActiveSupport::Duration) && (value.parts.keys - parts).empty?
-      end
 
       # A name the lattice doesn't have, such as an item definition FEEL
       # can't see, or `list` without its parameter.
@@ -935,6 +994,14 @@ module FEEL
         new("range<#{point_type.name}>") do |value|
           value.is_a?(Range) && point_type.accepts?(value.begin) && point_type.accepts?(value.end)
         end
+      end
+
+      # FEEL has no function values of its own, so this only matches a Ruby
+      # Proc passed in as a variable, and can't check its parameter or
+      # return types.
+      def self.function(parameter_types, return_type)
+        name = "function<#{parameter_types.map(&:name).join(', ')}>->#{return_type.name}"
+        new(name) { |value| value.is_a?(Proc) }
       end
 
       def self.context(entries)

@@ -138,6 +138,9 @@ module FEEL
     rule(type_kind: simple(:kind), type_param: simple(:param)) {
       AST::TypeExpression.public_send(kind.to_s, param)
     }
+    rule(function_params: subtree(:params), function_return: simple(:return_type)) {
+      AST::TypeExpression.function(Array.wrap(params), return_type)
+    }
     rule(type_key: simple(:key), type_value: simple(:type)) { [key.to_s, type] }
     rule(type_entries: subtree(:entries)) {
       items = Array.wrap(entries)

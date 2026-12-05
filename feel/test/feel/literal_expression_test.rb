@@ -965,16 +965,43 @@ module FEEL
         _(instance_of('time("10:00:00") instance of time')).must_equal true
       end
 
+      it "should not count durations as numbers" do
+        _(instance_of('duration("P1D") instance of number')).must_equal false
+        _(instance_of('[duration("P1D")] instance of list<number>')).must_equal false
+        _(instance_of("x instance of number", x: 5.minutes)).must_equal false
+      end
+
       it "should keep date and date and time apart" do
         _(instance_of('@"2024-01-02T10:00:00" instance of date and time')).must_equal true
         _(instance_of('@"2024-01-02T10:00:00" instance of date')).must_equal false
         _(instance_of('date("2024-01-02") instance of date and time')).must_equal false
       end
 
+      it "should count a Rails timestamp as a date and time" do
+        timestamp = Time.utc(2024, 1, 2, 10).in_time_zone("UTC")
+        _(instance_of("x instance of date and time", x: timestamp)).must_equal true
+        _(instance_of("x instance of time", x: timestamp)).must_equal false
+      end
+
       it "should tell the two duration types apart" do
         _(instance_of('duration("P1Y2M") instance of years and months duration')).must_equal true
         _(instance_of('duration("P1DT2H") instance of days and time duration')).must_equal true
         _(instance_of('duration("P1Y") instance of days and time duration')).must_equal false
+      end
+
+      it "should count a long date difference as a days and time duration" do
+        difference = '(date("2024-03-01") - date("2024-01-01"))'
+        _(instance_of("#{difference} instance of days and time duration")).must_equal true
+        _(instance_of("#{difference} instance of years and months duration")).must_equal false
+        _(instance_of("#{difference} = duration(\"P60D\")")).must_equal true
+      end
+
+      it "should keep a divided duration's type" do
+        _(instance_of('(duration("P1Y") / 2) instance of years and months duration')).must_equal true
+        _(instance_of('(duration("P1Y") / 2) instance of days and time duration')).must_equal false
+        _(instance_of('(duration("P1D") / 2) instance of days and time duration')).must_equal true
+        _(instance_of('duration("P1Y") / 2 = duration("P6M")')).must_equal true
+        _(instance_of('duration("PT1S") / 2 = duration("PT0.5S")')).must_equal true
       end
 
       it "should only count null as an instance of Null" do
@@ -1005,6 +1032,20 @@ module FEEL
       it "should check range endpoints" do
         _(instance_of("r instance of range<number>", r: (1..10))).must_equal true
         _(instance_of("r instance of range<string>", r: (1..10))).must_equal false
+      end
+
+      # FEEL has no function values, so only a Ruby Proc conforms, whatever
+      # the signature.
+      it "should check function types" do
+        _(instance_of("f instance of function<number>->number", f: ->(n) { n })).must_equal true
+        _(instance_of("f instance of function<>->Any", f: -> {})).must_equal true
+        _(instance_of("1 instance of function<number, string>->number")).must_equal false
+      end
+
+      # DMN 1.5 grammar rule 2: instance of (2.f) binds tighter than arithmetic
+      # negation (2.e), and negating a boolean is null.
+      it "should bind tighter than negation" do
+        _(instance_of("-(1) instance of number")).must_be_nil
       end
 
       it "should combine with other operators" do

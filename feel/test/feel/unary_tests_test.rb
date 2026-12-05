@@ -93,6 +93,14 @@ module FEEL
         _(UnaryTests.new(text: "x > 5 and x < 10").test(nil, x: 7)).must_equal true
         _(UnaryTests.new(text: "x > 5 and x < 10").test(nil, x: 1)).must_equal false
       end
+
+      it "should use an instance of as the test" do
+        _(UnaryTests.new(text: "x instance of number").test(5, x: 1)).must_equal true
+        _(UnaryTests.new(text: "x instance of string").test(5, x: 1)).must_equal false
+        _(UnaryTests.new(text: '"x" instance of string').test("x")).must_equal true
+        _(UnaryTests.new(text: "? instance of number").test(5)).must_equal true
+        _(UnaryTests.new(text: "? instance of number").test("5")).must_equal false
+      end
     end
 
     describe :negation do

@@ -137,8 +137,11 @@ module FEEL
       simple_value
     }
 
+    # `instance of` binds tighter than negation (DMN 1.5 grammar rule 2.f is
+    # above 2.e), so `-(1) instance of number` negates the instance of.
     rule(:arithmetic_negation) {
-      str("-") >> spaces >> str("(") >> spaces >> expression.as(:negation) >> spaces >> str(")")
+      (str("-") >> spaces >> instance_of.as(:negation)) |
+      (str("-") >> spaces >> str("(") >> spaces >> expression.as(:negation) >> spaces >> str(")"))
     }
 
     rule(:exponential_expression) {
@@ -291,6 +294,9 @@ module FEEL
       (multi_word.reduce(:|) >> name_part_char.absent?) | qualified_name
     }
     rule(:parameterized_type) {
+      (str("function") >> spaces >> str("<") >> spaces >>
+       (type >> (spaces >> str(",") >> spaces >> type).repeat).maybe.as(:function_params) >>
+       spaces >> str(">") >> spaces >> str("->") >> spaces >> type.as(:function_return)) |
       ((str("list") | str("range")).as(:type_kind) >> spaces >> str("<") >> spaces >>
        type.as(:type_param) >> spaces >> str(">")) |
       (str("context") >> spaces >> str("<") >> spaces >> context_type_entries.as(:type_entries) >>
@@ -343,9 +349,11 @@ module FEEL
     rule(:unary_operator) { str("<=") | str(">=") | str("<") | str(">") }
     rule(:endpoint) { arithmetic_expression | simple_value }
 
+    # An `instance of` is a boolean expression, so like a comparison it's
+    # left to ut_expression, where a boolean result is the test.
     rule(:simple_positive_unary_test) {
       (((unary_operator.as(:ut_op) >> spaces) | (str("not").as(:ut_op) >> name_part_char.absent? >> spaces)).maybe >>
-        endpoint.as(:ut_endpoint) >> (spaces >> comparison_operator).absent?) |
+        instance_of.absent? >> endpoint.as(:ut_endpoint) >> (spaces >> comparison_operator).absent?) |
       interval
     }
 
