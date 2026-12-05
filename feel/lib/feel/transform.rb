@@ -3,7 +3,8 @@
 module FEEL
   class FEELTransform < Parslet::Transform
     # Names
-    rule(name: simple(:n)) { n.to_s.strip }
+    # Whitespace inside a name is collapsed, so `order  total` is `order total`.
+    rule(name: simple(:n)) { n.to_s.strip.gsub(/\s+/, " ") }
     rule(backtick: simple(:b)) { b.to_s }
 
     # Literals

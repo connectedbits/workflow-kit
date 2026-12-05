@@ -865,6 +865,11 @@ module FEEL
 
       it "should still allow keywords inside built-in function names" do
         _(LiteralExpression.new(text: 'get or else(x, "default")').evaluate(x: nil)).must_equal "default"
+        _(LiteralExpression.new(text: "get  or\telse(null, 3)").evaluate).must_equal 3
+      end
+
+      it "should collapse whitespace inside names" do
+        _(LiteralExpression.new(text: "order   total").evaluate("order total": 5)).must_equal 5
       end
     end
 
