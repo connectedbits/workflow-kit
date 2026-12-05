@@ -667,7 +667,8 @@ module FEEL
         when ">="
           ->(input) { input.nil? || endpoint_val.nil? ? nil : input >= endpoint_val }
         else
-          ->(input) { input == endpoint_val }
+          # A list endpoint also matches any of its members (`x in [1, 2]`).
+          ->(input) { input == endpoint_val || (endpoint_val.is_a?(Array) && endpoint_val.include?(input)) }
         end
       end
 

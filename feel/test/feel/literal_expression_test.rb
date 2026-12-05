@@ -698,6 +698,13 @@ module FEEL
         _(LiteralExpression.new(text: "x in [1..10]").evaluate(x: nil)).must_be_nil
       end
 
+      it "should test list membership" do
+        _(LiteralExpression.new(text: "x in [1, 2, 3]").evaluate(x: 2)).must_equal true
+        _(LiteralExpression.new(text: "x in [1, 2, 3]").evaluate(x: 4)).must_equal false
+        _(LiteralExpression.new(text: "x in y").evaluate(x: 2, y: [1, 2])).must_equal true
+        _(LiteralExpression.new(text: "x in y").evaluate(x: 3, y: [1, 2])).must_equal false
+      end
+
       it "should allow multi-word names" do
         _(LiteralExpression.new(text: "order total in [1..10]").evaluate("order total": 5)).must_equal true
       end

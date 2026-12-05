@@ -209,6 +209,7 @@ module FEEL
     rule(:in_positive_unary_test) {
       interval |
       (unary_operator.as(:ut_op) >> spaces >> additive_expression.as(:ut_endpoint)) |
+      list.as(:ut_endpoint) |
       (additive_expression.as(:ut_endpoint) >> (spaces >> comparison_operator).absent?)
     }
 
