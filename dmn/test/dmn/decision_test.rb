@@ -14,6 +14,14 @@ module DMN
         result = decision.evaluate(variables)
         _(result).must_equal({ "age_classification" => "minor" })
       end
+
+      it "should raise for a blank literal expression instead of returning nil" do
+        decision = Decision.new(
+          id: "blank", name: "Blank", decision_table: nil, variable: nil,
+          literal_expression: FEEL::LiteralExpression.new(text: ""), information_requirements: nil,
+        )
+        _(-> { decision.evaluate({}) }).must_raise FEEL::SyntaxError
+      end
     end
 
     it "should evaluate decision tables" do

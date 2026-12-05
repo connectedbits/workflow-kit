@@ -22,7 +22,9 @@ module DMN
     end
 
     def evaluate(variables = {})
-      if literal_expression.present?
+      # A nil check, not `present?`: LiteralExpression#present? means "has text",
+      # and a blank expression should raise rather than be skipped.
+      if !literal_expression.nil?
         result = literal_expression.evaluate(variables)
         variable.present? ? { variable.name => result } : result
       elsif decision_table.present?
