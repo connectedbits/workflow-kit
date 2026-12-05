@@ -628,6 +628,14 @@ module FEEL
         _(LiteralExpression.new(text: "for i in [1,2,3,4] return i + count(partial)").evaluate(count: ->(l) { l.length })).must_equal [1, 3, 5, 7]
       end
 
+      it "should accumulate partial across all iterators" do
+        _(LiteralExpression.new(text: "for i in [1,2], j in [1,2] return count(partial)").evaluate(count: ->(l) { l.length })).must_equal [0, 1, 2, 3]
+      end
+
+      it "should return nil when an inner list is null" do
+        _(LiteralExpression.new(text: "for i in [1,2], j in ys return j").evaluate(ys: nil)).must_be_nil
+      end
+
       it "should treat a single value as a one-item list" do
         _(LiteralExpression.new(text: "for x in n return x").evaluate(n: 3)).must_equal [3]
       end

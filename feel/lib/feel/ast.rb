@@ -421,32 +421,28 @@ module FEEL
       end
 
       def eval(context = {})
-        iterate(context, @iterators, 0)
+        results = []
+        iterate(context, 0, results) && results
       end
 
       private
 
-      def iterate(context, iterators, index)
-        var_name, list_expr = iterators[index]
+      # Appends each result to `results`, which is shared across all iterators,
+      # so `partial` holds every result so far, not just the innermost loop's.
+      # Returns nil if any iterated list is null.
+      def iterate(context, index, results)
+        var_name, list_expr = @iterators[index]
         values = list_expr.eval(context)
         return nil if values.nil?
         values = [values] unless values.is_a?(Array) # a single value is a one-item list
 
-        if index < iterators.length - 1
-          results = values.flat_map do |value|
-            inner_ctx = context.merge(var_name => value, var_name.to_sym => value)
-            result = iterate(inner_ctx, iterators, index + 1)
-            return nil if result.nil?
-            result
-          end
-          results
-        else
-          partial = []
-          values.map do |value|
-            inner_ctx = context.merge(var_name => value, var_name.to_sym => value, partial: partial, "partial" => partial)
-            result = @return_expr.eval(inner_ctx)
-            partial = partial + [result]
-            result
+        values.each do |value|
+          inner_ctx = context.merge(var_name => value, var_name.to_sym => value)
+          if index < @iterators.length - 1
+            return nil if iterate(inner_ctx, index + 1, results).nil?
+          else
+            partial = results.dup
+            results << @return_expr.eval(inner_ctx.merge(partial: partial, "partial" => partial))
           end
         end
       end
