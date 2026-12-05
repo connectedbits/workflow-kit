@@ -310,7 +310,7 @@ module FEEL
     rule(:endpoint) { arithmetic_expression | simple_value }
 
     rule(:simple_positive_unary_test) {
-      (((unary_operator | str('not')).as(:ut_op) >> spaces).maybe >>
+      (((unary_operator.as(:ut_op) >> spaces) | (str('not').as(:ut_op) >> name_part_char.absent? >> spaces)).maybe >>
         endpoint.as(:ut_endpoint) >> (spaces >> comparison_operator).absent?) |
       interval
     }

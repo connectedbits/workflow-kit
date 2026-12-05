@@ -100,6 +100,16 @@ module FEEL
         _(UnaryTests.new(text: 'not("valid")').test("valid")).must_equal false
         _(UnaryTests.new(text: "not(2,3)").test(1)).must_equal true
       end
+
+      it "should negate a bare not" do
+        _(UnaryTests.new(text: "not 1").test(1)).must_equal false
+        _(UnaryTests.new(text: "not 1").test(2)).must_equal true
+      end
+
+      it "should not split names that start with not" do
+        _(UnaryTests.new(text: "notes").test(1, notes: 1)).must_equal true
+        _(UnaryTests.new(text: "notes").test(2, notes: 1)).must_equal false
+      end
     end
 
     describe :input_value_placeholder do

@@ -680,10 +680,18 @@ module FEEL
           ->(input) { input.nil? || endpoint_val.nil? ? nil : input > endpoint_val }
         when ">="
           ->(input) { input.nil? || endpoint_val.nil? ? nil : input >= endpoint_val }
+        when "not"
+          ->(input) { !equals_endpoint?(input, endpoint_val) }
         else
-          # A list endpoint also matches any of its members (`x in [1, 2]`).
-          ->(input) { input == endpoint_val || (endpoint_val.is_a?(Array) && endpoint_val.include?(input)) }
+          ->(input) { equals_endpoint?(input, endpoint_val) }
         end
+      end
+
+      private
+
+      # A list endpoint also matches any of its members (`x in [1, 2]`).
+      def equals_endpoint?(input, endpoint_val)
+        input == endpoint_val || (endpoint_val.is_a?(Array) && endpoint_val.include?(input))
       end
 
     end
