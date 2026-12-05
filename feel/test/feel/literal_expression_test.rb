@@ -194,6 +194,11 @@ module FEEL
         it "should handle null keys" do
           _(LiteralExpression.new(text: "{ null: 1 }").evaluate).must_equal({ nil => 1 })
         end
+
+        it "should use name keys as text" do
+          _(LiteralExpression.new(text: "{a: 1, b: a + 1}").evaluate).must_equal({ "a" => 1, "b" => 2 })
+          _(LiteralExpression.new(text: "{a: x > 1}").evaluate(x: 5)).must_equal({ "a" => true })
+        end
       end
     end
 

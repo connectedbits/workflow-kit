@@ -634,14 +634,15 @@ module FEEL
       end
 
       def children
-        entries.flatten
+        entries.map(&:last)
       end
 
+      # Keys are a name (a plain string), a string literal or null. Later entries
+      # can refer to earlier keys.
       def eval(context = {})
-        @entries.inject({}) do |hash, entry|
-          key_val = entry[0].eval(context.merge(hash))
-          value_val = entry[1].eval(context.merge(hash))
-          hash.merge(key_val => value_val)
+        @entries.inject({}) do |hash, (key, value)|
+          key = key.eval if key.is_a?(Node)
+          hash.merge(key => value.eval(context.merge(hash)))
         end
       end
     end

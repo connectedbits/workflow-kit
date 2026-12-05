@@ -269,7 +269,7 @@ module FEEL
       context_entry >> (spaces >> str(',') >> spaces >> context_entry).repeat >> (str(',')).maybe
     }
     rule(:context_entry) {
-      expression.as(:ctx_key) >> spaces >> str(':') >> spaces >> expression.as(:ctx_value)
+      (null_literal | name | string_literal).as(:ctx_key) >> spaces >> str(':') >> spaces >> expression.as(:ctx_value)
     }
 
     rule(:boxed_expression) { list | context }
