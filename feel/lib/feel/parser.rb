@@ -6,7 +6,11 @@ module FEEL
   class Parser < Parslet::Parser
     # Whitespace
     rule(:space)  { match['\ \t\n\r'] }
-    rule(:spaces) { space.repeat }
+    # Comments count as whitespace: Java-style `//` to end of line and `/* ... */`
+    # (DMN 1.2+ spec, Section 10.3.1.2, "Additional syntax rules").
+    rule(:line_comment)  { str('//') >> (match['\n\r'].absent? >> any).repeat }
+    rule(:block_comment) { str('/*') >> (str('*/').absent? >> any).repeat >> str('*/') }
+    rule(:spaces) { (space | line_comment | block_comment).repeat }
 
     # Character classes
     rule(:digit)  { match['0-9'] }
@@ -51,7 +55,7 @@ module FEEL
     }
 
     rule(:regular_name) {
-      (keyword_name | keyword.absent? >> name_start >> (spaces >> keyword.absent? >> name_part).repeat).as(:name)
+      (keyword_name | keyword.absent? >> name_start >> (space.repeat >> keyword.absent? >> name_part).repeat).as(:name)
     }
     rule(:backtick_name) {
       str('`') >> (str('`').absent? >> any).repeat(1).as(:backtick) >> str('`')

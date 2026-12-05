@@ -912,6 +912,41 @@ module FEEL
       end
     end
 
+    # DMN 1.2+ spec, Section 10.3.1.2: "Java-style comments can be used,
+    # i.e. '//' to end of line and /* ... */."
+    describe :comments do
+      it "should ignore a comment to end of line" do
+        _(LiteralExpression.new(text: "1 + 2 // three").evaluate).must_equal 3
+        _(LiteralExpression.new(text: "1 +\n// note\n2").evaluate).must_equal 3
+      end
+
+      it "should ignore a block comment" do
+        _(LiteralExpression.new(text: "/* lead */ 1 /* one */ + 2").evaluate).must_equal 3
+        _(LiteralExpression.new(text: "{a: 1, /* first */\n b: 2}").evaluate).must_equal({ "a" => 1, "b" => 2 })
+        _(LiteralExpression.new(text: "for x in [1, 2] /* each */ return x").evaluate).must_equal [1, 2]
+      end
+
+      it "should still divide" do
+        _(LiteralExpression.new(text: "6/2").evaluate).must_equal 3
+        _(LiteralExpression.new(text: "6 / /* by */ 2").evaluate).must_equal 3
+      end
+
+      it "should keep comment markers inside strings and backtick names" do
+        _(LiteralExpression.new(text: '"a // b /* c */"').evaluate).must_equal "a // b /* c */"
+        _(LiteralExpression.new(text: "`a // b`").evaluate("a // b": 3)).must_equal 3
+      end
+
+      it "should not allow a comment inside a multi-word name" do
+        _(LiteralExpression.new(text: "order total // c").evaluate("order total": 1)).must_equal 1
+        _(LiteralExpression.new(text: "order /* c */ total").valid?).must_equal false
+      end
+
+      it "should not parse an unterminated or comment-only expression" do
+        _(LiteralExpression.new(text: "1 /* never closed").valid?).must_equal false
+        _(LiteralExpression.new(text: "// nothing else").valid?).must_equal false
+      end
+    end
+
     describe :string_concatenation do
       it "should eval string concatenation" do
         _(LiteralExpression.new(text: '"Hello " + "World"').evaluate).must_equal "Hello World"

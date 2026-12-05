@@ -162,6 +162,15 @@ module FEEL
       end
     end
 
+    describe :comments do
+      it "should ignore comments in unary tests" do
+        _(UnaryTests.new(text: "> 3 // more than three").test(5)).must_equal true
+        _(UnaryTests.new(text: "1, 2 /* or two */").test(2)).must_equal true
+        _(UnaryTests.new(text: "/* anything */ -").test(5)).must_equal true
+        _(UnaryTests.new(text: "? > 3 // full expression").test(5)).must_equal true
+      end
+    end
+
     describe :null_handling do
       it "should not match null input in comparisons" do
         _(UnaryTests.new(text: "< 4").test(nil)).must_equal false
