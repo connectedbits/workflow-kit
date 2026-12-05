@@ -368,6 +368,20 @@ module FEEL
       end
     end
 
+    describe :validity do
+      it "should know when invalid and raise error instead of evaluating" do
+        expression = LiteralExpression.new(text: nil)
+        _(expression).wont_be :valid?
+        _(-> { expression.validate! }).must_raise FEEL::LiteralExpression::Invalid
+        _(-> { expression.evaluate }).must_raise FEEL::LiteralExpression::Invalid
+      end
+
+      it "should raise a FEEL::SyntaxError with the parse message for unparseable text" do
+        error = _(-> { LiteralExpression.new(text: "foo +").evaluate }).must_raise FEEL::SyntaxError
+        _(error.message).must_equal 'Invalid expression: "foo +"'
+      end
+    end
+
     describe :qualified_name do
       it "should evaluate an identifier from the context" do
         _(LiteralExpression.new(text: "name").evaluate(name: "John")).must_equal("John")

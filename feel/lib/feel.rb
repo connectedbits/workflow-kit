@@ -9,6 +9,11 @@ require "active_support/core_ext/hash"
 
 require "parslet"
 
+module FEEL
+  class SyntaxError < StandardError; end
+  class EvaluationError < StandardError; end
+end
+
 require "feel/configuration"
 require "feel/ast"
 require "feel/transform"
@@ -18,9 +23,6 @@ require "feel/literal_expression"
 require "feel/unary_tests"
 
 module FEEL
-  class SyntaxError < StandardError; end
-  class EvaluationError < StandardError; end
-
   def self.evaluate(expression_text, variables: {})
     literal_expression = FEEL::LiteralExpression.new(text: expression_text)
     raise SyntaxError, "Expression is not valid" unless literal_expression.valid?

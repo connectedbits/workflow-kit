@@ -2,6 +2,8 @@
 
 module FEEL
   class LiteralExpression
+    class Invalid < FEEL::SyntaxError; end
+
     attr_reader :id, :text
 
     def self.from_json(json)
@@ -13,18 +15,40 @@ module FEEL
       @text = text&.strip
     end
 
+    def to_s
+      @text
+    end
+
     def tree
       @tree ||= FEEL::Parser.parse(text)
     end
 
     def valid?
-      return false if text.blank?
+      return false if blank?
       tree.present?
     rescue SyntaxError
       false
     end
 
+    def validate!
+      raise Invalid, "Cannot parse: #{@text.inspect}" if blank?
+      begin
+        tree
+      rescue SyntaxError => e
+        raise Invalid, e.message
+      end
+    end
+
+    def blank?
+      text.blank?
+    end
+
+    def present?
+      !blank?
+    end
+
     def evaluate(variables = {})
+      validate!
       tree.eval(functions.merge(variables))
     end
 
