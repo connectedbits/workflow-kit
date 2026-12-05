@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: invalid expressions raise `FEEL::LiteralExpression::Invalid`, a
   subclass of `FEEL::SyntaxError`.
 - FEEL: `LiteralExpression#present?` and `#blank?` mean "has text".
+- DMN: `DMN.config` and `DMN.configure` are deprecated and warn. They never
+  had any effect; configure functions and strict mode with `FEEL.config`.
 
 ### Fixed
 

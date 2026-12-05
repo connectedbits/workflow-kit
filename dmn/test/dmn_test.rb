@@ -67,4 +67,16 @@ module DMN
       _(decision[:literal_expression]).must_be_nil
     end
   end
+
+  describe :config do
+    it "should warn that DMN.config is deprecated" do
+      _ { _(DMN.config).must_be_kind_of DMN::Configuration }.must_output nil, /DMN.config and DMN.configure are deprecated/
+    end
+
+    it "should warn that DMN.configure is deprecated and still yield the config" do
+      yielded = nil
+      _ { DMN.configure { |config| yielded = config } }.must_output nil, /deprecated.*use FEEL.config instead/
+      _(yielded).must_be_kind_of DMN::Configuration
+    end
+  end
 end
