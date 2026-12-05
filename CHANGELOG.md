@@ -8,6 +8,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- FEEL: `and` and `or`, with three-valued logic: a non-boolean operand counts
+  as null, so `5 and true` is null.
+- FEEL: `for` expressions over lists and ranges, counting up or down and over
+  dates, with several iterators and `partial`.
+- FEEL: `some` and `every` quantified expressions.
+- FEEL: `in` with intervals, comparisons, lists and parenthesized test lists
+  (e.g. `x in [1..10]`, `x in > 3`, `x in (1, 2, 5)`).
+- FEEL: half-open intervals, e.g. `[1..10)` and `]1..10]`.
+- FEEL: `//` and `/* */` comments (#27).
+- FEEL: `LiteralExpression#validate!`, which raises
+  `FEEL::LiteralExpression::Invalid` with the parser's message.
+
+### Changed
+
+- FEEL: the parser is now Parslet instead of Treetop, with parsing separate
+  from evaluation.
+- FEEL: multi-word names end at a keyword (`and`, `or`, `in`, `instance`,
+  `return`, `satisfies`, `if`, `then`, `else`, `for`, `some`, `every`), so a
+  variable like `order and shipping` must now be written in backticks.
+  Built-in and configured function names that contain a keyword, such as
+  `get or else`, still work when called.
+- FEEL: a bare `not` in a unary test negates, so `not 1` no longer matches 1.
+- FEEL: a unary test whose value is a list matches its members, so a variable
+  holding `[1, 2]` matches 1.
+- FEEL: invalid expressions raise `FEEL::LiteralExpression::Invalid`, a
+  subclass of `FEEL::SyntaxError`.
+- FEEL: `LiteralExpression#present?` and `#blank?` mean "has text".
+
+### Fixed
+
+- FEEL: an `if` whose condition is a bare variable, e.g. `if x then 1 else 2`.
+- FEEL: context entries can refer to earlier entries, e.g. `{a: 1, b: a + 1}`.
+- FEEL: a list unary test like `[1, 2]` no longer matches every input.
+- FEEL: names that start with `not`, like `notes`, in unary tests.
+- FEEL: property access on a value that is already a date, e.g. `date(x).year`.
+- FEEL: extra whitespace inside multi-word names, e.g. `order  total`.
+- FEEL: `named_variables` leaves out names an expression defines itself, like
+  `for` variables and context keys.
+
 ## [0.5.0] - 2026-05-13
 
 ### Added
