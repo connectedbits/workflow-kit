@@ -2,6 +2,14 @@
 
 GEM_ROOT = File.join(File.dirname(__FILE__), "..")
 
+# SimpleCov must start before the library is loaded, or it sees no files.
+require "simplecov"
+SimpleCov.start do
+  enable_coverage :branch
+
+  skip %r{^/test/}
+end
+
 require "minitest/autorun"
 require "minitest/reporters"
 require "minitest/spec"
@@ -9,18 +17,6 @@ require "minitest/focus"
 require "pry"
 require_relative "../lib/bpmn"
 require "active_support/testing/time_helpers"
-
-require "simplecov"
-SimpleCov.start do
-  enable_coverage :branch
-
-  add_filter %r{^/test/}
-
-  add_group "Spot Flow",                  ["bpmn/"]
-  add_group "Spot Flow Services",         ["bpmn/services/"]
-  add_group "Spot Flow BPMN",             ["bpmn/bpmn/"]
-  add_group "Spot Flow Zeebe Extensions", ["bpmn/zeebe/"]
-end
 
 Time.zone_default = Time.find_zone!("UTC")
 
