@@ -633,11 +633,12 @@ module FEEL
         _(LiteralExpression.new(text: "for i in items return i").evaluate(items: nil)).must_be_nil
       end
 
-      # DMN 1.2 RTF issue DMN12-223; Camunda docs: https://docs.camunda.io/docs/components/modeler/feel/language-guide/feel-control-flow/
+      # DMN 1.2+ spec, Section 10.3.2.14; Camunda docs: https://docs.camunda.io/docs/components/modeler/feel/language-guide/feel-control-flow/
       it "should provide partial accumulator" do
         _(LiteralExpression.new(text: "for i in [1,2,3,4] return i + count(partial)").evaluate(count: ->(l) { l.length })).must_equal [1, 3, 5, 7]
       end
 
+      # DMN 1.2+ spec, Section 10.3.2.14: with two iterators, r4 sees partial [r1, r2, r3].
       it "should accumulate partial across all iterators" do
         _(LiteralExpression.new(text: "for i in [1,2], j in [1,2] return count(partial)").evaluate(count: ->(l) { l.length })).must_equal [0, 1, 2, 3]
       end
@@ -699,7 +700,8 @@ module FEEL
         _(LiteralExpression.new(text: "some x in [1,2,3], y in [2,3,4] satisfies x + y = 3").evaluate).must_equal true
       end
 
-      # DMN 1.2 spec Table 45: some is chained or, every is chained and — three-valued logic applies
+      # DMN 1.2 spec, Table 44 rule 48: some is chained or, every is chained and.
+      # Table 45 (Table 50 in 1.3+): or/and use three-valued logic.
       it "should propagate null with some (three-valued or)" do
         _(LiteralExpression.new(text: "some x in [1, null, 5] satisfies x > 3").evaluate).must_equal true
         _(LiteralExpression.new(text: "some x in [1, null, 2] satisfies x > 3").evaluate).must_be_nil
@@ -838,7 +840,8 @@ module FEEL
     end
 
     describe :conjunction_disjunction_precedence do
-      # DMN spec, FEEL "Semantics of conjunction and disjunction" table: a non-boolean operand is treated like null.
+      # DMN 1.3+ spec, Table 50 (Table 45 in 1.2), "Semantics of conjunction and disjunction":
+      # an operand that isn't true or false ("otherwise") is treated like null.
       it "should treat non-boolean operands as null" do
         _(LiteralExpression.new(text: "5 and true").evaluate).must_be_nil
         _(LiteralExpression.new(text: "5 and false").evaluate).must_equal false
