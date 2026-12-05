@@ -28,8 +28,13 @@ module FEEL
     rule(:keyword) {
       # The boundary check sits inside each alternative so `in` failing on
       # "instance" still lets `instance` be tried.
-      KEYWORDS.map { |k| str(k) >> name_part_char.absent? }.reduce(:|)
+      KEYWORDS.map { |k| kw(k) }.reduce(:|)
     }
+
+    # A keyword as a whole word, so `ifx` or `andy` isn't read as `if x` or `and y`.
+    def kw(word)
+      str(word) >> name_part_char.absent?
+    end
 
     rule(:name_start) { name_start_char >> name_part_char.repeat }
     rule(:name_part)  { name_part_char.repeat(1) }
@@ -184,11 +189,11 @@ module FEEL
 
     # Control flow
     rule(:if_expression) {
-      str('if') >> spaces >>
+      kw('if') >> spaces >>
       expression.as(:if_cond) >> spaces >>
-      str('then') >> spaces >>
+      kw('then') >> spaces >>
       expression.as(:if_true) >> spaces >>
-      str('else') >> spaces >>
+      kw('else') >> spaces >>
       expression.as(:if_false)
     }
 
@@ -200,20 +205,20 @@ module FEEL
     }
 
     rule(:for_iterator) {
-      name.as(:iter_var) >> spaces >> str('in') >> spaces >> iteration_context.as(:iter_list)
+      name.as(:iter_var) >> spaces >> kw('in') >> spaces >> iteration_context.as(:iter_list)
     }
 
     rule(:for_expression) {
-      str('for') >> spaces >>
+      kw('for') >> spaces >>
       (for_iterator >> (spaces >> str(',') >> spaces >> for_iterator).repeat).as(:for_iterators) >>
-      spaces >> str('return') >> spaces >>
+      spaces >> kw('return') >> spaces >>
       expression.as(:for_return)
     }
 
     rule(:quantified_expression) {
-      (str('some') | str('every')).as(:quantifier) >> spaces >>
+      (str('some') | str('every')).as(:quantifier) >> name_part_char.absent? >> spaces >>
       (for_iterator >> (spaces >> str(',') >> spaces >> for_iterator).repeat).as(:quant_iterators) >>
-      spaces >> str('satisfies') >> spaces >>
+      spaces >> kw('satisfies') >> spaces >>
       expression.as(:quant_expr)
     }
 
@@ -231,7 +236,7 @@ module FEEL
     }
 
     rule(:in_expression) {
-      additive_expression.as(:in_left) >> spaces >> str('in') >> name_part_char.absent? >> spaces >>
+      additive_expression.as(:in_left) >> spaces >> kw('in') >> spaces >>
       (
         in_positive_unary_test.as(:in_test) |
         str('(') >> spaces >> in_positive_unary_tests.as(:in_tests) >> spaces >> str(')')
@@ -246,7 +251,7 @@ module FEEL
 
     rule(:conjunction) {
       expression_no_bool.as(:and_head) >>
-      (spaces >> str('and') >> spaces >> expression_no_bool).repeat(1).as(:and_tail)
+      (spaces >> kw('and') >> spaces >> expression_no_bool).repeat(1).as(:and_tail)
     }
 
     rule(:conjunction_or_expression_no_bool) {
@@ -255,12 +260,12 @@ module FEEL
 
     rule(:disjunction) {
       conjunction_or_expression_no_bool.as(:or_head) >>
-      (spaces >> str('or') >> spaces >> conjunction_or_expression_no_bool).repeat(1).as(:or_tail)
+      (spaces >> kw('or') >> spaces >> conjunction_or_expression_no_bool).repeat(1).as(:or_tail)
     }
 
     # Instance of
     rule(:instance_of) {
-      expression.as(:iof_expr) >> spaces >> str('instance') >> spaces >> str('of') >> spaces >>
+      expression.as(:iof_expr) >> spaces >> kw('instance') >> spaces >> kw('of') >> spaces >>
       qualified_name.as(:iof_type)
     }
 

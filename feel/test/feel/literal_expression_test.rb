@@ -844,6 +844,13 @@ module FEEL
         _(LiteralExpression.new(text: "is member and order total > 10").evaluate("is member": true, "order total": 20)).must_equal true
       end
 
+      it "should only match keywords as whole words" do
+        _(LiteralExpression.new(text: "ifx then 1 else 2")).wont_be :valid?
+        _(LiteralExpression.new(text: "everyone in xs satisfies true")).wont_be :valid?
+        _(LiteralExpression.new(text: "(a) andy")).wont_be :valid?
+        _(LiteralExpression.new(text: "if x then 1 else 2").evaluate(x: true)).must_equal 1
+      end
+
       it "should end names at instance" do
         _(LiteralExpression.new(text: "a instance b")).wont_be :valid?
       end
