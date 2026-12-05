@@ -646,8 +646,21 @@ module FEEL
         _(LiteralExpression.new(text: "for i in [1,2], j in ys return j").evaluate(ys: nil)).must_be_nil
       end
 
-      it "should treat a single value as a one-item list" do
-        _(LiteralExpression.new(text: "for x in n return x").evaluate(n: 3)).must_equal [3]
+      # DMN 1.5 spec, Section 10.3.2.9.4 lists where a value converts to a singleton
+      # list, and a for iteration context isn't one.
+      # feelin: https://github.com/nikku/feelin/blob/main/test/interpreter-spec.js
+      # feel-scala: https://github.com/camunda/feel-scala/blob/main/src/test/scala/org/camunda/feel/impl/interpreter/InterpreterListExpressionTest.scala
+      it "should return nil for a single value instead of a list" do
+        _(LiteralExpression.new(text: "for x in n return x").evaluate(n: 3)).must_be_nil
+      end
+
+      # DMN 1.5 spec, Section 10.3.2.14: ranges of dates step by one day, up or down.
+      it "should iterate date ranges" do
+        _(LiteralExpression.new(text: "for d in a..b return d").evaluate(a: Date.new(2021, 1, 30), b: Date.new(2021, 2, 1)))
+          .must_equal [Date.new(2021, 1, 30), Date.new(2021, 1, 31), Date.new(2021, 2, 1)]
+        _(LiteralExpression.new(text: "for d in b..a return d").evaluate(a: Date.new(2021, 1, 31), b: Date.new(2021, 2, 1)))
+          .must_equal [Date.new(2021, 2, 1), Date.new(2021, 1, 31)]
+        _(LiteralExpression.new(text: "for d in a..3 return d").evaluate(a: Date.new(2021, 1, 31))).must_be_nil
       end
 
       it "should return nil for a range with non-integer endpoints" do

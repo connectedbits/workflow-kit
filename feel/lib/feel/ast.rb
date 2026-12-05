@@ -397,12 +397,15 @@ module FEEL
         [start_expr, end_expr]
       end
 
+      # Steps by 1, or by 1 day for dates (DMN 1.5), up or down depending on
+      # which endpoint is larger.
       def eval(context = {})
-        start_val = whole_number(@start_expr.eval(context))
-        end_val = whole_number(@end_expr.eval(context))
+        start_val = endpoint(@start_expr.eval(context))
+        end_val = endpoint(@end_expr.eval(context))
         return nil if start_val.nil? || end_val.nil?
+        return nil unless start_val.is_a?(Date) == end_val.is_a?(Date)
         if start_val <= end_val
-          (start_val..end_val).to_a
+          start_val.upto(end_val).to_a
         else
           start_val.downto(end_val).to_a
         end
@@ -410,9 +413,9 @@ module FEEL
 
       private
 
-      # Range endpoints must be whole numbers; anything else makes the range null.
-      def whole_number(value)
-        return value if value.is_a?(Integer)
+      # Range endpoints must be whole numbers or dates; anything else makes the range null.
+      def endpoint(value)
+        return value if value.is_a?(Integer) || value.is_a?(Date)
         value.to_i if value.is_a?(Numeric) && value.finite? && value == value.to_i
       end
     end
@@ -438,12 +441,13 @@ module FEEL
 
       # Appends each result to `results`, which is shared across all iterators,
       # so `partial` holds every result so far, not just the innermost loop's.
-      # Returns nil if any iterated list is null.
+      # Returns nil if any iteration context isn't a list. The spec doesn't
+      # convert a single value to a one-item list here, and feelin and
+      # feel-scala both return null for `for x in 1 return x`.
       def iterate(context, index, results)
         var_name, list_expr = @iterators[index]
         values = list_expr.eval(context)
-        return nil if values.nil?
-        values = [values] unless values.is_a?(Array) # a single value is a one-item list
+        return nil unless values.is_a?(Array)
 
         values.each do |value|
           inner_ctx = context.merge(var_name => value, var_name.to_sym => value)
