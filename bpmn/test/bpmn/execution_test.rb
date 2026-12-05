@@ -91,6 +91,25 @@ module BPMN
       end
     end
 
+    describe "without Time.zone" do
+      around_zone = lambda do |&block|
+        zone_default = Time.zone_default
+        Time.zone_default = nil
+        Time.use_zone(nil) { block.call }
+      ensure
+        Time.zone_default = zone_default
+      end
+
+      it "should start and stamp times, as outside Rails" do
+        around_zone.call do
+          _(Time.zone).must_be_nil
+          execution = context.start
+          _(execution.started?).must_equal true
+          _(execution.started_at).must_be_kind_of Time
+        end
+      end
+    end
+
     describe :serialization do
       before { @execution = context.start(variables: { "foo": "bar" }) }
 

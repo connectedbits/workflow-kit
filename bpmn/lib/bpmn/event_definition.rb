@@ -147,9 +147,9 @@ module BPMN
       if time_date
         return Date.parse(time_date)
       elsif time_duration
-        return Time.zone.now + ActiveSupport::Duration.parse(time_duration)
+        return Time.current + ActiveSupport::Duration.parse(time_duration)
       else
-        return Time.zone.now # time_cycle not yet implemented
+        return Time.current # time_cycle not yet implemented
       end
     end
   end

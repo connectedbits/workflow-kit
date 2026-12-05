@@ -95,7 +95,7 @@ module BPMN
 
     def start
       @status = "started"
-      @started_at = Time.zone.now
+      @started_at = Time.current
       map_input_variables if step&.input_mappings.present?
       context.notify_listener(:execution_started, execution: self)
       step.attachments.each { |attachment| parent.execute_step(attachment, attached_to: self) } if step.is_a?(BPMN::Activity)
@@ -120,7 +120,7 @@ module BPMN
       @status = "completed" unless status == "terminated"
       map_output_variables if step&.output_mappings.present?
       parent.variables.merge!(variables) if parent && variables.present?
-      @ended_at = Time.zone.now
+      @ended_at = Time.current
       context.notify_listener(:execution_ended, execution: self)
       children.each { |child| child.terminate unless child.ended? }
       parent.children.each { |child| child.terminate if child.attached_to == self && child.waiting? } if parent
@@ -190,7 +190,7 @@ module BPMN
     end
 
     def timer_expired?
-      waiting? && timer_expires_at.present? && Time.zone.now > timer_expires_at
+      waiting? && timer_expires_at.present? && Time.current > timer_expires_at
     end
 
     def check_expired_timers
