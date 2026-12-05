@@ -148,6 +148,148 @@ module BPMN
     end
   end
 
+  describe SignalEventDefinition do
+    let(:sources) { fixture_source("signal_event_definition_test.bpmn") }
+    let(:context) { BPMN.new(sources) }
+
+    describe :definitions do
+      let(:process) { context.process_by_id("SignalEventDefinitionTest") }
+      let(:catch_event) { process.element_by_id("CatchA") }
+      let(:boundary_event) { process.element_by_id("Boundary") }
+      let(:throw_event) { process.element_by_id("Throw") }
+      let(:end_event) { context.process_by_id("SignalEndEventTest").element_by_id("EndSignal") }
+
+      it "should parse the signal event definitions and wire their signals" do
+        _(catch_event.is_signal?).must_equal true
+        _(catch_event.signal_event_definitions.first.signal_ref).must_equal "Signal_Go"
+        _(catch_event.signal_event_definitions.first.signal_id).must_equal "Signal_Go"
+        _(catch_event.signal_event_definitions.first.signal_name).must_equal "Go"
+        _(boundary_event.signal_event_definitions.first.signal_name).must_equal "Stop"
+        _(throw_event.signal_event_definitions.first.signal_name).must_equal "Stop"
+        _(end_event.signal_event_definitions.first.signal_name).must_equal "Done"
+      end
+    end
+
+    describe :execution do
+      before { @execution = context.start(process_id: "SignalEventDefinitionTest") }
+
+      let(:execution) { @execution }
+      let(:catch_a) { execution.child_by_step_id("CatchA") }
+      let(:catch_b) { execution.child_by_step_id("CatchB") }
+      let(:task_a) { execution.child_by_step_id("TaskA") }
+      let(:host_task) { execution.child_by_step_id("HostTask") }
+      let(:boundary_event) { execution.child_by_step_id("Boundary") }
+      let(:task_stopped) { execution.child_by_step_id("TaskStopped") }
+      let(:task_c) { execution.child_by_step_id("TaskC") }
+      let(:throw_event) { execution.child_by_step_id("Throw") }
+      let(:task_after_throw) { execution.child_by_step_id("TaskAfterThrow") }
+
+      it "should wait at both catch events and record the signal names" do
+        _(catch_a.waiting?).must_equal true
+        _(catch_b.waiting?).must_equal true
+        _(catch_a.signal_names).must_equal ["Go"]
+        _(task_c.waiting?).must_equal true
+      end
+
+      it "should serialize and restore the signal names" do
+        _(execution.as_json[:children].find { |child| child[:step_id] == "CatchA" }[:signal_names]).must_equal ["Go"]
+        restored = context.restore(execution.serialize)
+        _(restored.child_by_step_id("CatchA").signal_names).must_equal ["Go"]
+      end
+
+      describe :throw_signal do
+        before { execution.throw_signal("Go", variables: { "hello": "world" }) }
+
+        it "should trigger every waiting catch event for the signal" do
+          _(catch_a.completed?).must_equal true
+          _(catch_b.completed?).must_equal true
+          _(execution.variables["hello"]).must_equal "world"
+          _(task_a.waiting?).must_equal true
+          _(host_task.waiting?).must_equal true
+          _(boundary_event.waiting?).must_equal true
+        end
+
+        describe :intermediate_throw do
+          before { task_c.signal }
+
+          it "should be caught by the interrupting boundary event" do
+            _(throw_event.completed?).must_equal true
+            _(task_after_throw.waiting?).must_equal true
+            _(boundary_event.ended?).must_equal true
+            _(host_task.terminated?).must_equal true
+            _(task_stopped.waiting?).must_equal true
+            _(task_a.waiting?).must_equal true
+          end
+        end
+      end
+
+      describe :unmatched_signal do
+        before { execution.throw_signal("Unknown") }
+
+        it "should leave the catch events waiting" do
+          _(catch_a.waiting?).must_equal true
+          _(catch_b.waiting?).must_equal true
+        end
+      end
+
+      describe :throw_before_catch_is_reached do
+        before { task_c.signal }
+
+        it "should not trigger catch events for other signals" do
+          _(throw_event.completed?).must_equal true
+          _(catch_a.waiting?).must_equal true
+          _(catch_b.waiting?).must_equal true
+          _(host_task).must_be_nil
+        end
+      end
+    end
+
+    describe :end_event do
+      before { @execution = context.start(process_id: "SignalEndEventTest") }
+
+      let(:execution) { @execution }
+      let(:sub_process) { execution.child_by_step_id("SubProcess") }
+      let(:sub_catch) { sub_process.child_by_step_id("SubCatch") }
+      let(:work) { execution.child_by_step_id("Work") }
+
+      it "should wait at the catch event in the subprocess" do
+        _(sub_catch.waiting?).must_equal true
+        _(sub_catch.signal_names).must_equal ["Done"]
+      end
+
+      describe :throw do
+        before { work.signal }
+
+        it "should trigger the catch event in the subprocess before ending" do
+          _(sub_catch.completed?).must_equal true
+          _(sub_process.child_by_step_id("SubTask")).wont_be_nil
+          _(execution.completed?).must_equal true
+        end
+      end
+    end
+
+    describe :start do
+      before { @executions = context.start_with_signal(signal_name: signal_name) }
+
+      let(:executions) { @executions }
+      let(:signal_name) { "Go" }
+
+      it "should start each process with a matching signal start event" do
+        _(executions.length).must_equal 1
+        _(executions.first.step.id).must_equal "SignalStartEventTest"
+        _(executions.first.child_by_step_id("StartedTask").waiting?).must_equal true
+      end
+
+      describe :no_matches do
+        let(:signal_name) { "Unknown" }
+
+        it "should not start any executions" do
+          _(executions).must_be_empty
+        end
+      end
+    end
+  end
+
   describe EscalationEventDefinition do
     let(:sources) { fixture_source("escalation_event_definition_test.bpmn") }
     let(:context) { BPMN.new(sources) }

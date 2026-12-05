@@ -2,7 +2,7 @@
 
 module BPMN
   class Execution
-    attr_accessor :id, :status, :started_at, :ended_at, :variables, :tokens_in, :tokens_out, :start_event_id, :timer_expires_at, :message_names, :error_names, :escalation_names, :condition
+    attr_accessor :id, :status, :started_at, :ended_at, :variables, :tokens_in, :tokens_out, :start_event_id, :timer_expires_at, :message_names, :signal_names, :error_names, :escalation_names, :condition
     attr_accessor :step, :parent, :children, :context, :attached_to_id
 
     delegate :print, to: :printer
@@ -49,6 +49,7 @@ module BPMN
       @tokens_in ||= []
       @tokens_out ||= []
       @message_names ||= []
+      @signal_names ||= []
       @error_names ||= []
       @escalation_names ||= []
       @children ||= []
@@ -154,6 +155,15 @@ module BPMN
         end
       end
       context.notify_listener(:message_thrown, execution: self, message_name: message_name)
+    end
+
+    # A signal is a broadcast: unlike a message, it triggers every event
+    # waiting for it anywhere in the process, including in subprocesses,
+    # whichever execution it is thrown from.
+    def throw_signal(signal_name, variables: {})
+      catchers = root.waiting_signal_catchers(signal_name)
+      catchers.each { |child| child.signal(variables) if child.waiting? }
+      context.notify_listener(:signal_thrown, execution: self, signal_name: signal_name)
     end
 
     def throw_error(error_name, variables: {})
@@ -266,6 +276,18 @@ module BPMN
       children.filter { |child| child.waiting? }
     end
 
+    def root
+      parent ? parent.root : self
+    end
+
+    def waiting_signal_catchers(signal_name)
+      children.flat_map do |child|
+        step = child.step
+        catches = child.waiting? && step.is_a?(BPMN::Event) && step.signal_event_definitions.any? { |sed| sed.signal_name == signal_name }
+        (catches ? [child] : []) + child.waiting_signal_catchers(signal_name)
+      end
+    end
+
     def waiting_tasks
       waiting_children.select { |child| child.step.is_a?(BPMN::Task) }
     end
@@ -300,6 +322,7 @@ module BPMN
         tokens_in:        tokens_in,
         tokens_out:       tokens_out,
         message_names:    message_names,
+        signal_names:     signal_names,
         error_names:      error_names,
         escalation_names: escalation_names,
         timer_expires_at: timer_expires_at,
@@ -320,6 +343,7 @@ module BPMN
       # parts << "@tokens_in=#{tokens_in.inspect}" if tokens_in.present?
       # parts << "@tokens_out=#{tokens_out.inspect}" if tokens_out.present?
       parts << "@message_names=#{message_names.inspect}" if message_names.present?
+      parts << "@signal_names=#{signal_names.inspect}" if signal_names.present?
       parts << "@error_names=#{error_names.inspect}" if error_names.present?
       parts << "@escalation_names=#{escalation_names.inspect}" if escalation_names.present?
       parts << "@timer_expires_at=#{timer_expires_at.inspect}" if timer_expires_at

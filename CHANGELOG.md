@@ -26,6 +26,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: path expressions on any expression, e.g. `{a: 1}.a`, `(x).a.b`,
   `f(x).a.b` and `@"2020-03-04".month`. A path on a list of contexts maps
   over it, so `[{x: 1}, {x: 2}].x` is `[1, 2]`.
+- BPMN: signal events. A process with a signal event no longer fails to load.
+  Throwing a signal, from an event or with `execution.throw_signal("Go")`,
+  triggers every event waiting for it in the process and its subprocesses.
+  `context.start_with_signal(signal_name: "Go")` starts processes with a
+  signal start event.
 
 ### Changed
 

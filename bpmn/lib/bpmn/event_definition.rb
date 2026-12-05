@@ -105,7 +105,15 @@ module BPMN
     def initialize(attributes = {})
       super(attributes.except(:signal_ref))
 
-      @signal_ref = moddle[:signal_ref]
+      @signal_ref = attributes[:signal_ref]
+    end
+
+    def execute(execution)
+      if execution.step.is_throwing?
+        execution.throw_signal(signal_name)
+      else
+        execution.signal_names.push signal_name
+      end
     end
 
     def signal_id

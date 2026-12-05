@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="Definitions_SignalEventDefinitionTest" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="SignalEventDefinitionTest" isExecutable="true">
+    <bpmn:startEvent id="Start">
+      <bpmn:outgoing>Flow_Start_Split</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_Start_Split" sourceRef="Start" targetRef="Split" />
+    <bpmn:parallelGateway id="Split">
+      <bpmn:incoming>Flow_Start_Split</bpmn:incoming>
+      <bpmn:outgoing>Flow_Split_CatchA</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Split_CatchB</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Split_TaskC</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:sequenceFlow id="Flow_Split_CatchA" sourceRef="Split" targetRef="CatchA" />
+    <bpmn:sequenceFlow id="Flow_Split_CatchB" sourceRef="Split" targetRef="CatchB" />
+    <bpmn:sequenceFlow id="Flow_Split_TaskC" sourceRef="Split" targetRef="TaskC" />
+    <bpmn:intermediateCatchEvent id="CatchA">
+      <bpmn:incoming>Flow_Split_CatchA</bpmn:incoming>
+      <bpmn:outgoing>Flow_CatchA_TaskA</bpmn:outgoing>
+      <bpmn:signalEventDefinition id="SignalEventDefinition_CatchA" signalRef="Signal_Go" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="Flow_CatchA_TaskA" sourceRef="CatchA" targetRef="TaskA" />
+    <bpmn:task id="TaskA">
+      <bpmn:incoming>Flow_CatchA_TaskA</bpmn:incoming>
+    </bpmn:task>
+    <bpmn:intermediateCatchEvent id="CatchB">
+      <bpmn:incoming>Flow_Split_CatchB</bpmn:incoming>
+      <bpmn:outgoing>Flow_CatchB_HostTask</bpmn:outgoing>
+      <bpmn:signalEventDefinition id="SignalEventDefinition_CatchB" signalRef="Signal_Go" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="Flow_CatchB_HostTask" sourceRef="CatchB" targetRef="HostTask" />
+    <bpmn:task id="HostTask">
+      <bpmn:incoming>Flow_CatchB_HostTask</bpmn:incoming>
+    </bpmn:task>
+    <bpmn:boundaryEvent id="Boundary" attachedToRef="HostTask">
+      <bpmn:outgoing>Flow_Boundary_TaskStopped</bpmn:outgoing>
+      <bpmn:signalEventDefinition id="SignalEventDefinition_Boundary" signalRef="Signal_Stop" />
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="Flow_Boundary_TaskStopped" sourceRef="Boundary" targetRef="TaskStopped" />
+    <bpmn:task id="TaskStopped">
+      <bpmn:incoming>Flow_Boundary_TaskStopped</bpmn:incoming>
+    </bpmn:task>
+    <bpmn:task id="TaskC">
+      <bpmn:incoming>Flow_Split_TaskC</bpmn:incoming>
+      <bpmn:outgoing>Flow_TaskC_Throw</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_TaskC_Throw" sourceRef="TaskC" targetRef="Throw" />
+    <bpmn:intermediateThrowEvent id="Throw">
+      <bpmn:incoming>Flow_TaskC_Throw</bpmn:incoming>
+      <bpmn:outgoing>Flow_Throw_TaskAfterThrow</bpmn:outgoing>
+      <bpmn:signalEventDefinition id="SignalEventDefinition_Throw" signalRef="Signal_Stop" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:sequenceFlow id="Flow_Throw_TaskAfterThrow" sourceRef="Throw" targetRef="TaskAfterThrow" />
+    <bpmn:task id="TaskAfterThrow">
+      <bpmn:incoming>Flow_Throw_TaskAfterThrow</bpmn:incoming>
+    </bpmn:task>
+  </bpmn:process>
+  <bpmn:process id="SignalEndEventTest" isExecutable="true">
+    <bpmn:startEvent id="EndTestStart">
+      <bpmn:outgoing>Flow_EndTestStart_EndTestSplit</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_EndTestStart_EndTestSplit" sourceRef="EndTestStart" targetRef="EndTestSplit" />
+    <bpmn:parallelGateway id="EndTestSplit">
+      <bpmn:incoming>Flow_EndTestStart_EndTestSplit</bpmn:incoming>
+      <bpmn:outgoing>Flow_EndTestSplit_SubProcess</bpmn:outgoing>
+      <bpmn:outgoing>Flow_EndTestSplit_Work</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:sequenceFlow id="Flow_EndTestSplit_SubProcess" sourceRef="EndTestSplit" targetRef="SubProcess" />
+    <bpmn:sequenceFlow id="Flow_EndTestSplit_Work" sourceRef="EndTestSplit" targetRef="Work" />
+    <bpmn:subProcess id="SubProcess">
+      <bpmn:incoming>Flow_EndTestSplit_SubProcess</bpmn:incoming>
+      <bpmn:startEvent id="SubStart">
+        <bpmn:outgoing>Flow_SubStart_SubCatch</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:sequenceFlow id="Flow_SubStart_SubCatch" sourceRef="SubStart" targetRef="SubCatch" />
+      <bpmn:intermediateCatchEvent id="SubCatch">
+        <bpmn:incoming>Flow_SubStart_SubCatch</bpmn:incoming>
+        <bpmn:outgoing>Flow_SubCatch_SubTask</bpmn:outgoing>
+        <bpmn:signalEventDefinition id="SignalEventDefinition_SubCatch" signalRef="Signal_Done" />
+      </bpmn:intermediateCatchEvent>
+      <bpmn:sequenceFlow id="Flow_SubCatch_SubTask" sourceRef="SubCatch" targetRef="SubTask" />
+      <bpmn:task id="SubTask">
+        <bpmn:incoming>Flow_SubCatch_SubTask</bpmn:incoming>
+      </bpmn:task>
+    </bpmn:subProcess>
+    <bpmn:task id="Work">
+      <bpmn:incoming>Flow_EndTestSplit_Work</bpmn:incoming>
+      <bpmn:outgoing>Flow_Work_EndSignal</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_Work_EndSignal" sourceRef="Work" targetRef="EndSignal" />
+    <bpmn:endEvent id="EndSignal">
+      <bpmn:incoming>Flow_Work_EndSignal</bpmn:incoming>
+      <bpmn:signalEventDefinition id="SignalEventDefinition_EndSignal" signalRef="Signal_Done" />
+    </bpmn:endEvent>
+  </bpmn:process>
+  <bpmn:process id="SignalStartEventTest" isExecutable="true">
+    <bpmn:startEvent id="SignalStart">
+      <bpmn:outgoing>Flow_SignalStart_StartedTask</bpmn:outgoing>
+      <bpmn:signalEventDefinition id="SignalEventDefinition_SignalStart" signalRef="Signal_Go" />
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_SignalStart_StartedTask" sourceRef="SignalStart" targetRef="StartedTask" />
+    <bpmn:task id="StartedTask">
+      <bpmn:incoming>Flow_SignalStart_StartedTask</bpmn:incoming>
+    </bpmn:task>
+  </bpmn:process>
+  <bpmn:signal id="Signal_Go" name="Go" />
+  <bpmn:signal id="Signal_Stop" name="Stop" />
+  <bpmn:signal id="Signal_Done" name="Done" />
+</bpmn:definitions>

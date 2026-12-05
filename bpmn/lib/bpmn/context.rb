@@ -48,6 +48,18 @@ module BPMN
       end
     end
 
+    def start_with_signal(signal_name:, variables: {})
+      [].tap do |executions|
+        processes.each do |process|
+          process.start_events.each do |start_event|
+            if start_event.signal_event_definitions.any? { |signal_event_definition| signal_event_definition.signal_name == signal_name }
+              Execution.start(context: self, process: process, variables: variables, start_event_id: start_event.id).tap { |execution| executions.push execution }
+            end
+          end
+        end
+      end
+    end
+
     def restore(execution_state)
       Execution.deserialize(execution_state, context: self).tap do |execution|
         executions << execution
