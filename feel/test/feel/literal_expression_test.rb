@@ -482,6 +482,38 @@ module FEEL
         _(LiteralExpression.new(text: "plus(1, 2)").evaluate(plus: proc { |x, y| x + y })).must_equal 3
       end
 
+      describe "with keywords in the name" do
+        after { FEEL.config.functions = {} }
+
+        it "should invoke a configured function whose name contains keywords" do
+          FEEL.config.functions = { "salt and pepper" => proc { |x| "#{x}!" } }
+          _(LiteralExpression.new(text: 'salt and pepper("hi")').evaluate).must_equal "hi!"
+          _(LiteralExpression.new(text: 'salt and pepper(x) = "a!" and y').evaluate(x: "a", y: true)).must_equal true
+        end
+
+        it "should prefer the longest matching name" do
+          FEEL.config.functions = {
+            "in or out" => proc { "short" },
+            "in or out of here" => proc { "long" },
+          }
+          _(LiteralExpression.new(text: "in or out of here()").evaluate).must_equal "long"
+          _(LiteralExpression.new(text: "in or out()").evaluate).must_equal "short"
+        end
+
+        it "should pick up functions configured after an earlier parse" do
+          # Unknown, it reads as `is it` in `stock()`.
+          _(LiteralExpression.new(text: "is it in stock()").evaluate).must_be_nil
+          FEEL.config.functions = { "is it in stock" => proc { true } }
+          _(LiteralExpression.new(text: "is it in stock()").evaluate).must_equal true
+        end
+
+        it "should keep ending other names at keywords" do
+          FEEL.config.functions = { "salt and pepper" => proc { |x| x } }
+          _(LiteralExpression.new(text: "salt and spice").evaluate(salt: true, spice: false)).must_equal false
+          _(LiteralExpression.new(text: "a and b").evaluate(a: true, b: false)).must_equal false
+        end
+      end
+
       describe :missing_functions do
         it "should invoke a function" do
           FEEL.config.functions = { "test" => proc { "Hi" } }

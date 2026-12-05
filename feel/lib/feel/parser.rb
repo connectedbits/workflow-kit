@@ -23,16 +23,25 @@ module FEEL
 
     # Keywords that end a multi-word name (and can't start one), so that
     # `a and b`, `x in y` and `for i in xs return i` don't read as one name.
+    KEYWORDS = %w[and or in instance return satisfies if then else for some every].freeze
+
     rule(:keyword) {
-      (str('and') | str('or') | str('in') | str('instance') | str('return') |
-       str('satisfies') | str('if') | str('then') | str('else') |
-       str('for') | str('some') | str('every')) >> name_part_char.absent?
+      KEYWORDS.map { |k| str(k) }.reduce(:|) >> name_part_char.absent?
     }
 
     rule(:name_start) { name_start_char >> name_part_char.repeat }
     rule(:name_part)  { name_part_char.repeat(1) }
-    # Built-in names that contain a keyword, matched whole before the keyword rule applies.
-    rule(:keyword_name) { str('get or else') >> name_part_char.absent? }
+
+    # Function names that contain a keyword (`get or else`), matched whole
+    # before the keyword rule can cut them short. Longest first, so a name
+    # isn't cut short by another name that starts the same way.
+    rule(:keyword_name) {
+      names = @keyword_names.sort_by { |n| -n.length }.map do |n|
+        n.split.map { |word| str(word) }.reduce { |acc, word| acc >> space.repeat(1) >> word }
+      end
+      names.empty? ? str('').absent? : names.reduce(:|) >> name_part_char.absent?
+    }
+
     rule(:regular_name) {
       (keyword_name | keyword.absent? >> name_start >> (spaces >> keyword.absent? >> name_part).repeat).as(:name)
     }
@@ -324,8 +333,26 @@ module FEEL
 
     root(:start)
 
+    def initialize(keyword_names = [])
+      super()
+      @keyword_names = keyword_names
+    end
+
+    # A parser that knows the current function names containing a keyword.
+    # Configured functions can change at any time, so one parser is cached
+    # per set of names.
     def self.parser
-      @parser ||= new
+      names = keyword_names(FEEL.config.functions&.keys || []) | builtin_keyword_names
+      @parsers ||= {}
+      @parsers[names.sort] ||= new(names)
+    end
+
+    def self.builtin_keyword_names
+      @builtin_keyword_names ||= keyword_names(LiteralExpression.builtin_functions.keys)
+    end
+
+    def self.keyword_names(names)
+      names.map(&:to_s).select { |name| name.split.any? { |word| KEYWORDS.include?(word) } }
     end
 
     def self.parse(expression, root: nil)
