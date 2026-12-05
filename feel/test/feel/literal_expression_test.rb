@@ -386,6 +386,11 @@ module FEEL
         _(-> { expression.evaluate }).must_raise FEEL::LiteralExpression::Invalid
       end
 
+      it "should reject an empty backtick name" do
+        _(LiteralExpression.new(text: "``")).wont_be :valid?
+        _(LiteralExpression.new(text: "`a b`").evaluate("a b": 1)).must_equal 1
+      end
+
       it "should raise a FEEL::SyntaxError with the parse message for unparseable text" do
         error = _(-> { LiteralExpression.new(text: "foo +").evaluate }).must_raise FEEL::SyntaxError
         _(error.message).must_equal 'Invalid expression: "foo +"'

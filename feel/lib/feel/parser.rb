@@ -54,7 +54,7 @@ module FEEL
       (keyword_name | keyword.absent? >> name_start >> (spaces >> keyword.absent? >> name_part).repeat).as(:name)
     }
     rule(:backtick_name) {
-      str('`') >> (str('`').absent? >> any).repeat.as(:backtick) >> str('`')
+      str('`') >> (str('`').absent? >> any).repeat(1).as(:backtick) >> str('`')
     }
     rule(:name) { backtick_name | regular_name }
 
