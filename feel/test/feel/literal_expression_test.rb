@@ -102,6 +102,11 @@ module FEEL
           _(LiteralExpression.new(text: 'date("1963-12-23")').evaluate).must_equal Date.new(1963, 12, 23)
         end
 
+        it "should access a property of a value that is already temporal" do
+          _(LiteralExpression.new(text: "date(x).year").evaluate(x: Date.new(2020, 1, 1))).must_equal 2020
+          _(LiteralExpression.new(text: 'date("2020-01-01").year').evaluate).must_equal 2020
+        end
+
         it "should eval times" do
           value = LiteralExpression.new(text: 'time("04:25:12")').evaluate
           _(value.class).must_equal Time

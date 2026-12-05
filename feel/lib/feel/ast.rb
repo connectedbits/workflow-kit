@@ -590,9 +590,9 @@ module FEEL
       def eval(context = {})
         head_val = @args.first.eval(context)
         return nil if head_val.nil?
-        return head_val if head_val.is_a?(ActiveSupport::Duration) || head_val.is_a?(DateTime) || head_val.is_a?(Date) || head_val.is_a?(Time)
+        already_temporal = head_val.is_a?(ActiveSupport::Duration) || head_val.is_a?(DateTime) || head_val.is_a?(Date) || head_val.is_a?(Time)
 
-        result = case @keyword
+        result = already_temporal ? head_val : case @keyword
         when "date and time"
           DateTime.parse(head_val)
         when "date"
