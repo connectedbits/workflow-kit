@@ -15,8 +15,12 @@ module DMN
       Definitions.from_json(json[:definitions])
     end
 
+    # Takes a parsed hash, not a JSON string. Reads both the shape as_json
+    # writes (e.g. `decisions:`) and the one from_xml passes in (XmlHasher's
+    # output inside `definitions:`, e.g. `decision:`), with string or symbol keys.
     def self.from_json(json)
-      decisions = Array.wrap(json[:decision]).map { |decision| Decision.from_json(decision) }
+      json = json.deep_symbolize_keys
+      decisions = Array.wrap(json[:decisions] || json[:decision]).map { |decision| Decision.from_json(decision) }
       Definitions.new(id: json[:id], name: json[:name], namespace: json[:namespace], exporter: json[:exporter], exporter_version: json[:exporter_version], execution_platform: json[:execution_platform], execution_platform_version: json[:execution_platform_version], decisions: decisions)
     end
 

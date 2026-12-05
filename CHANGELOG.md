@@ -53,6 +53,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - BPMN: starting a process no longer requires `Time.zone` to be set.
 - DMN: `as_json` no longer raises for a decision without a variable, decision
   table or literal expression.
+- DMN: `DMN.decide(..., definitions_json:)` and `DMN.definitions_from_json`
+  read the hash `Definitions#as_json` writes, including its string-keyed
+  form after `JSON.generate` and `JSON.parse`.
 
 ## [0.5.0] - 2026-05-13
 

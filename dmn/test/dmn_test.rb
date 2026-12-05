@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "active_support/core_ext/object/deep_dup"
 
 module DMN
 
@@ -58,6 +59,68 @@ module DMN
         definitions = DMN.definitions_from_xml(File.read(path))
         json = definitions.as_json
         _(json[:decisions].length).must_equal definitions.decisions.length, path
+      end
+    end
+
+    describe "round trip" do
+      # as_json output as is (symbol keys), and after real JSON (string keys).
+      def round_trips(definitions)
+        json = definitions.as_json
+        { "as_json" => json, "JSON" => JSON.parse(JSON.generate(json)) }
+      end
+
+      it "should read back what as_json writes, for every fixture" do
+        paths = Dir[File.join(GEM_ROOT, "test/fixtures/files/*.dmn")]
+        _(paths).wont_be_empty
+        paths.each do |path|
+          definitions = DMN.definitions_from_xml(File.read(path))
+          round_trips(definitions).each do |how, json|
+            restored = DMN.definitions_from_json(json)
+            _(restored.as_json).must_equal definitions.as_json, "#{File.basename(path)} via #{how}"
+          end
+        end
+      end
+
+      # Decisions with inputs used elsewhere in the tests. A nil decision id
+      # means the fixture's first decision.
+      [
+        ["fine.dmn", "fine_decision", { violation: { type: "speed", actual_speed: 100, speed_limit: 65 } }],
+        ["test.dmn", "primary_decision", { input: { category: "E", reference_date: Date.new(2018, 1, 4), test_date: Date.new(2018, 1, 3) } }],
+        ["test_literal_decision.dmn", nil, { age: 16 }],
+        ["test_unique.dmn", nil, { input: { category: "B" } }],
+        ["test_rule_order.dmn", nil, { input: { category: "A" } }],
+        ["test_no_inputs.dmn", nil, {}],
+        ["test_no_matching_rules.dmn", nil, { input: { input_1: 1, input_2: 2 } }],
+        ["test_input_placeholder.dmn", nil, { description: "A critical issue", priority: 4 }],
+      ].each do |fixture, decision_id, variables|
+        it "should decide #{fixture} the same as from XML" do
+          xml = fixture_source(fixture)
+          definitions = DMN.definitions_from_xml(xml)
+          decision_id ||= definitions.decisions.first.id
+          # evaluate merges required decisions' results into variables, so
+          # each call gets its own copy.
+          expected = DMN.decide(decision_id, definitions_xml: xml, variables: variables.deep_dup)
+
+          round_trips(definitions).each do |how, json|
+            result = DMN.decide(decision_id, definitions_json: json, variables: variables.deep_dup)
+            message = "#{fixture} via #{how}"
+            expected.nil? ? _(result).must_be_nil(message) : _(result).must_equal(expected, message)
+          end
+        end
+      end
+
+      it "should keep an input that has no input expression" do
+        json = Input.from_json({ id: "input_1", label: "Input" }).as_json
+        _(json[:input_expression]).must_be_nil
+        _(Input.from_json(json).as_json).must_equal json
+      end
+
+      it "should keep an empty input expression, which raises when evaluated" do
+        definitions = DMN.definitions_from_xml(fixture_source("test_empty_input_expression.dmn"))
+        round_trips(definitions).each_value do |json|
+          decision_table = DMN.definitions_from_json(json).decisions.first.decision_table
+          _ { decision_table.evaluate({}) }.must_raise DMN::SyntaxError
+        end
       end
     end
 

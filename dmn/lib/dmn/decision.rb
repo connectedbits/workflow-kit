@@ -5,7 +5,8 @@ module DMN
     attr_reader :id, :name, :decision_table, :variable, :literal_expression, :information_requirements
 
     def self.from_json(json)
-      information_requirements = Array.wrap(json[:information_requirement]).map { |ir| InformationRequirement.from_json(ir) } if json[:information_requirement]
+      information_requirements = json[:information_requirements] || json[:information_requirement]
+      information_requirements = Array.wrap(information_requirements).map { |ir| InformationRequirement.from_json(ir) } if information_requirements
       decision_table = DecisionTable.from_json(json[:decision_table]) if json[:decision_table]
       literal_expression = FEEL::LiteralExpression.from_json(json[:literal_expression]) if json[:literal_expression]
       variable = Variable.from_json(json[:variable]) if json[:variable]

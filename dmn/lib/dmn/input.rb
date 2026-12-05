@@ -5,8 +5,7 @@ module DMN
     attr_reader :id, :label, :input_expression
 
     def self.from_json(json)
-      input_expression = FEEL::
-      LiteralExpression.from_json(json[:input_expression]) if json[:input_expression]
+      input_expression = FEEL::LiteralExpression.from_json(json[:input_expression]) if json[:input_expression]
       Input.new(id: json[:id], label: json[:label], input_expression: input_expression)
     end
 
@@ -20,7 +19,7 @@ module DMN
       {
         id:               id,
         label:            label,
-        input_expression: input_expression.as_json,
+        input_expression: input_expression&.as_json,
       }
     end
   end
