@@ -167,7 +167,7 @@ module FEEL
     rule(:comparison) {
       comparison_operand.as(:cmp_left) >> spaces >>
       comparison_operator.as(:cmp_op) >> spaces >>
-      comparison_operand.as(:cmp_right)
+      (if_expression | for_expression | quantified_expression | comparison_operand).as(:cmp_right)
     }
 
     # Control flow

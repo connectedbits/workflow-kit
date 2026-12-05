@@ -531,6 +531,11 @@ module FEEL
         _(LiteralExpression.new(text: "if a and b then 1 else 2").evaluate(a: true, b: true)).must_equal 1
         _(LiteralExpression.new(text: "if a and b then 1 else 2").evaluate(a: true, b: false)).must_equal 2
       end
+
+      it "should be allowed on the right of a comparison" do
+        _(LiteralExpression.new(text: "x = if true then 1 else 2").evaluate(x: 1)).must_equal true
+        _(LiteralExpression.new(text: "x = if false then 1 else 2").evaluate(x: 1)).must_equal false
+      end
     end
 
     describe :for_expression do
