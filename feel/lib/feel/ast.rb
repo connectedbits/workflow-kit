@@ -389,14 +389,22 @@ module FEEL
       end
 
       def eval(context = {})
-        start_val = @start_expr.eval(context)
-        end_val = @end_expr.eval(context)
+        start_val = whole_number(@start_expr.eval(context))
+        end_val = whole_number(@end_expr.eval(context))
         return nil if start_val.nil? || end_val.nil?
         if start_val <= end_val
           (start_val..end_val).to_a
         else
           start_val.downto(end_val).to_a
         end
+      end
+
+      private
+
+      # Range endpoints must be whole numbers; anything else makes the range null.
+      def whole_number(value)
+        return value if value.is_a?(Integer)
+        value.to_i if value.is_a?(Numeric) && value.finite? && value == value.to_i
       end
     end
 
@@ -422,7 +430,7 @@ module FEEL
         var_name, list_expr = iterators[index]
         values = list_expr.eval(context)
         return nil if values.nil?
-        values = values.to_a unless values.is_a?(Array)
+        values = [values] unless values.is_a?(Array) # a single value is a one-item list
 
         if index < iterators.length - 1
           results = values.flat_map do |value|

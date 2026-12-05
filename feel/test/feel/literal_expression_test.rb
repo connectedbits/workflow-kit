@@ -585,6 +585,15 @@ module FEEL
         _(LiteralExpression.new(text: "for i in [1,2,3,4] return i + count(partial)").evaluate(count: ->(l) { l.length })).must_equal [1, 3, 5, 7]
       end
 
+      it "should treat a single value as a one-item list" do
+        _(LiteralExpression.new(text: "for x in n return x").evaluate(n: 3)).must_equal [3]
+      end
+
+      it "should return nil for a range with non-integer endpoints" do
+        _(LiteralExpression.new(text: "for x in 1.5..3 return x").evaluate).must_be_nil
+        _(LiteralExpression.new(text: "for x in 1.0..2 return x").evaluate).must_equal [1, 2]
+      end
+
       it "should allow multi-word names" do
         _(LiteralExpression.new(text: "for i in 1..max count return i").evaluate("max count": 2)).must_equal [1, 2]
         _(LiteralExpression.new(text: "for line item in items return line item * 2").evaluate(items: [1, 2])).must_equal [2, 4]
