@@ -25,7 +25,7 @@ module BPMN
       end
     end
 
-    def initialize(attributes={})
+    def initialize(attributes = {})
       super(attributes.slice(*MODEL_ATTRIBUTES))
 
       @messages = Array.wrap(attributes[:message]).map { |atts| Message.new(atts) }

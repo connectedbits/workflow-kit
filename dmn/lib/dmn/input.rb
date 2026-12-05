@@ -18,8 +18,8 @@ module DMN
 
     def as_json
       {
-        id: id,
-        label: label,
+        id:               id,
+        label:            label,
         input_expression: input_expression.as_json,
       }
     end

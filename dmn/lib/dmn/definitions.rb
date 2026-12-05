@@ -52,14 +52,14 @@ module DMN
 
     def as_json
       {
-        id: id,
-        name: name,
-        namespace: namespace,
-        exporter: exporter,
-        exporter_version: exporter_version,
-        execution_platform: execution_platform,
+        id:                         id,
+        name:                       name,
+        namespace:                  namespace,
+        exporter:                   exporter,
+        exporter_version:           exporter_version,
+        execution_platform:         execution_platform,
         execution_platform_version: execution_platform_version,
-        decisions: decisions.map(&:as_json),
+        decisions:                  decisions.map(&:as_json),
       }
     end
   end

@@ -166,7 +166,7 @@ module BPMN
     def execute(execution)
       @process_id = execution.evaluate_expression(
         extension_elements&.called_element&.process_id,
-        variables: execution.variables
+        variables: execution.variables,
       )
 
       execution.wait

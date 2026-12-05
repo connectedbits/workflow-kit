@@ -141,15 +141,15 @@ module FEEL
       result = +""
       i = 0
       while i < raw.length
-        if raw[i] == '\\'
+        if raw[i] == "\\"
           i += 1
           case raw[i]
-          when 'n' then result << "\n"
-          when 'r' then result << "\r"
-          when 't' then result << "\t"
+          when "n" then result << "\n"
+          when "r" then result << "\r"
+          when "t" then result << "\t"
           when '"' then result << '"'
           when "'" then result << "'"
-          when '\\' then result << '\\'
+          when "\\" then result << "\\"
           else result << raw[i].to_s
           end
         else

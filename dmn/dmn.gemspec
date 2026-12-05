@@ -1,3 +1,4 @@
+# frozen_string_literal: true
 require_relative "lib/dmn/version"
 
 Gem::Specification.new do |spec|

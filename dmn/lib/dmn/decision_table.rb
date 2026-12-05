@@ -41,11 +41,11 @@ module DMN
 
     def as_json
       {
-        id: id,
+        id:         id,
         hit_policy: hit_policy,
-        inputs: inputs.map(&:as_json),
-        outputs: outputs.map(&:as_json),
-        rules: rules.map(&:as_json),
+        inputs:     inputs.map(&:as_json),
+        outputs:    outputs.map(&:as_json),
+        rules:      rules.map(&:as_json),
       }
     end
   end

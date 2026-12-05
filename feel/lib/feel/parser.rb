@@ -8,12 +8,12 @@ module FEEL
     rule(:space)  { match['\ \t\n\r'] }
     # Comments count as whitespace: Java-style `//` to end of line and `/* ... */`
     # (DMN 1.2+ spec, Section 10.3.1.2, "Additional syntax rules").
-    rule(:line_comment)  { str('//') >> (match['\n\r'].absent? >> any).repeat }
-    rule(:block_comment) { str('/*') >> (str('*/').absent? >> any).repeat >> str('*/') }
+    rule(:line_comment)  { str("//") >> (match['\n\r'].absent? >> any).repeat }
+    rule(:block_comment) { str("/*") >> (str("*/").absent? >> any).repeat >> str("*/") }
     rule(:spaces) { (space | line_comment | block_comment).repeat }
 
     # Character classes
-    rule(:digit)  { match['0-9'] }
+    rule(:digit)  { match["0-9"] }
     rule(:digits) { digit.repeat(1) }
 
     rule(:name_start_unicode_char) {
@@ -22,7 +22,7 @@ module FEEL
     rule(:name_part_unicode_char) {
       match["\u0B70\u0300-\u036F\u203F-\u2040"]
     }
-    rule(:name_start_char) { str('?') | match['A-Za-z_'] | name_start_unicode_char }
+    rule(:name_start_char) { str("?") | match["A-Za-z_"] | name_start_unicode_char }
     rule(:name_part_char)  { name_start_char | digit | name_part_unicode_char | str("'") }
 
     # Keywords that end a multi-word name (and can't start one), so that
@@ -51,55 +51,55 @@ module FEEL
       names = @keyword_names.sort_by { |n| -n.length }.map do |n|
         n.split.map { |word| str(word) }.reduce { |acc, word| acc >> space.repeat(1) >> word }
       end
-      names.empty? ? str('').absent? : names.reduce(:|) >> name_part_char.absent? >> (spaces >> str('(')).present?
+      names.empty? ? str("").absent? : names.reduce(:|) >> name_part_char.absent? >> (spaces >> str("(")).present?
     }
 
     rule(:regular_name) {
       (keyword_name | keyword.absent? >> name_start >> (space.repeat >> keyword.absent? >> name_part).repeat).as(:name)
     }
     rule(:backtick_name) {
-      str('`') >> (str('`').absent? >> any).repeat(1).as(:backtick) >> str('`')
+      str("`") >> (str("`").absent? >> any).repeat(1).as(:backtick) >> str("`")
     }
     rule(:name) { backtick_name | regular_name }
 
     # Tokens
-    rule(:true_token)  { str('true') >> name_part_char.absent? }
-    rule(:false_token) { str('false') >> name_part_char.absent? }
-    rule(:null_token)  { str('null') >> name_part_char.absent? }
+    rule(:true_token)  { str("true") >> name_part_char.absent? }
+    rule(:false_token) { str("false") >> name_part_char.absent? }
+    rule(:null_token)  { str("null") >> name_part_char.absent? }
     rule(:date_time_keyword) {
-      str('date and time') | str('time') | str('date') | str('duration')
+      str("date and time") | str("time") | str("date") | str("duration")
     }
     rule(:reserved_word) {
       (true_token | false_token | null_token | date_time_keyword) >> name_part_char.absent?
     }
 
     # Literals
-    rule(:boolean_literal) { (str('true') | str('false')).as(:boolean) >> name_part_char.absent? }
-    rule(:null_literal)    { str('null').as(:null) >> name_part_char.absent? }
+    rule(:boolean_literal) { (str("true") | str("false")).as(:boolean) >> name_part_char.absent? }
+    rule(:null_literal)    { str("null").as(:null) >> name_part_char.absent? }
     rule(:numeric_literal) {
-      (str('-').maybe >> digits >> (str('.') >> digits).maybe).as(:number)
+      (str("-").maybe >> digits >> (str(".") >> digits).maybe).as(:number)
     }
 
     rule(:double_string_character) {
-      (str('"').absent? >> str('\\').absent? >> any) | (str('\\') >> any)
+      (str('"').absent? >> str("\\").absent? >> any) | (str("\\") >> any)
     }
     rule(:single_string_character) {
-      (str("'").absent? >> str('\\').absent? >> any) | (str('\\') >> any)
+      (str("'").absent? >> str("\\").absent? >> any) | (str("\\") >> any)
     }
     rule(:string_literal) {
       (str('"') >> double_string_character.repeat.as(:string) >> str('"')) |
       (str("'") >> single_string_character.repeat.as(:string) >> str("'"))
     }
 
-    rule(:at_literal) { str('@') >> string_literal.as(:at_literal) }
+    rule(:at_literal) { str("@") >> string_literal.as(:at_literal) }
 
     rule(:date_time_literal) {
       date_time_keyword.as(:dt_keyword) >> spaces >>
-      str('(') >> spaces >>
+      str("(") >> spaces >>
       expression.as(:dt_head) >>
-      (spaces >> str(',') >> spaces >> expression).repeat.as(:dt_tail) >>
-      spaces >> str(')') >>
-      (spaces >> str('.') >> spaces >> name).repeat(0, 1).as(:dt_property)
+      (spaces >> str(",") >> spaces >> expression).repeat.as(:dt_tail) >>
+      spaces >> str(")") >>
+      (spaces >> str(".") >> spaces >> name).repeat(0, 1).as(:dt_property)
     }
 
     rule(:simple_literal) {
@@ -110,19 +110,19 @@ module FEEL
     # Function invocation
     rule(:function_invocation) {
       (reserved_word.absent? >> qualified_name).as(:fn_name) >> spaces >>
-      str('(') >> spaces >>
+      str("(") >> spaces >>
       positional_parameters.maybe.as(:fn_params) >>
-      spaces >> str(')') >>
-      (spaces >> str('.') >> spaces >> name).repeat(0, 1).as(:fn_property)
+      spaces >> str(")") >>
+      (spaces >> str(".") >> spaces >> name).repeat(0, 1).as(:fn_property)
     }
 
     rule(:positional_parameters) {
-      expression >> (spaces >> str(',') >> spaces >> expression).repeat
+      expression >> (spaces >> str(",") >> spaces >> expression).repeat
     }
 
     # Qualified name
     rule(:qualified_name) {
-      name.as(:qn_head) >> (spaces >> str('.') >> spaces >> name).repeat.as(:qn_tail)
+      name.as(:qn_head) >> (spaces >> str(".") >> spaces >> name).repeat.as(:qn_tail)
     }
 
     rule(:simple_value) {
@@ -132,22 +132,22 @@ module FEEL
     # Arithmetic with precedence hierarchy
     rule(:arithmetic_atom) {
       arithmetic_negation |
-      str('(') >> spaces >> additive_expression >> spaces >> str(')') |
+      str("(") >> spaces >> additive_expression >> spaces >> str(")") |
       simple_value
     }
 
     rule(:arithmetic_negation) {
-      str('-') >> spaces >> str('(') >> spaces >> expression.as(:negation) >> spaces >> str(')')
+      str("-") >> spaces >> str("(") >> spaces >> expression.as(:negation) >> spaces >> str(")")
     }
 
     rule(:exponential_expression) {
-      (arithmetic_atom.as(:exp_base) >> spaces >> str('**') >> spaces >> exponential_expression.as(:exp_power)) |
+      (arithmetic_atom.as(:exp_base) >> spaces >> str("**") >> spaces >> exponential_expression.as(:exp_power)) |
       arithmetic_atom
     }
 
     rule(:multiplicative_operation) {
       exponential_expression.as(:mul_head) >>
-      (spaces >> (str('*') >> str('*').absent? | str('/')).as(:mul_op) >>
+      (spaces >> (str("*") >> str("*").absent? | str("/")).as(:mul_op) >>
        spaces >> exponential_expression.as(:mul_operand)).repeat(1).as(:mul_tail)
     }
 
@@ -170,18 +170,18 @@ module FEEL
       multiplicative_operation |
       exponential_expression |
       arithmetic_negation |
-      str('(') >> spaces >> arithmetic_expression >> spaces >> str(')')
+      str("(") >> spaces >> arithmetic_expression >> spaces >> str(")")
     }
 
     # Comparison
     rule(:comparison_operator) {
-      str('!=') | str('<=') | str('>=') | str('<') | str('>') | str('=')
+      str("!=") | str("<=") | str(">=") | str("<") | str(">") | str("=")
     }
 
     rule(:comparison_operand) {
       arithmetic_expression |
       boxed_expression |
-      str('(') >> spaces >> expression >> spaces >> str(')') |
+      str("(") >> spaces >> expression >> spaces >> str(")") |
       simple_value
     }
 
@@ -193,36 +193,36 @@ module FEEL
 
     # Control flow
     rule(:if_expression) {
-      kw('if') >> spaces >>
+      kw("if") >> spaces >>
       expression.as(:if_cond) >> spaces >>
-      kw('then') >> spaces >>
+      kw("then") >> spaces >>
       expression.as(:if_true) >> spaces >>
-      kw('else') >> spaces >>
+      kw("else") >> spaces >>
       expression.as(:if_false)
     }
 
     rule(:iteration_context) {
-      (additive_expression.as(:range_start) >> spaces >> str('..') >> spaces >> additive_expression.as(:range_end)) |
+      (additive_expression.as(:range_start) >> spaces >> str("..") >> spaces >> additive_expression.as(:range_end)) |
       boxed_expression |
       function_invocation |
       qualified_name
     }
 
     rule(:for_iterator) {
-      name.as(:iter_var) >> spaces >> kw('in') >> spaces >> iteration_context.as(:iter_list)
+      name.as(:iter_var) >> spaces >> kw("in") >> spaces >> iteration_context.as(:iter_list)
     }
 
     rule(:for_expression) {
-      kw('for') >> spaces >>
-      (for_iterator >> (spaces >> str(',') >> spaces >> for_iterator).repeat).as(:for_iterators) >>
-      spaces >> kw('return') >> spaces >>
+      kw("for") >> spaces >>
+      (for_iterator >> (spaces >> str(",") >> spaces >> for_iterator).repeat).as(:for_iterators) >>
+      spaces >> kw("return") >> spaces >>
       expression.as(:for_return)
     }
 
     rule(:quantified_expression) {
-      (str('some') | str('every')).as(:quantifier) >> name_part_char.absent? >> spaces >>
-      (for_iterator >> (spaces >> str(',') >> spaces >> for_iterator).repeat).as(:quant_iterators) >>
-      spaces >> kw('satisfies') >> spaces >>
+      (str("some") | str("every")).as(:quantifier) >> name_part_char.absent? >> spaces >>
+      (for_iterator >> (spaces >> str(",") >> spaces >> for_iterator).repeat).as(:quant_iterators) >>
+      spaces >> kw("satisfies") >> spaces >>
       expression.as(:quant_expr)
     }
 
@@ -236,26 +236,26 @@ module FEEL
 
     rule(:in_positive_unary_tests) {
       in_positive_unary_test >>
-      (spaces >> str(',') >> spaces >> in_positive_unary_test).repeat
+      (spaces >> str(",") >> spaces >> in_positive_unary_test).repeat
     }
 
     rule(:in_expression) {
-      additive_expression.as(:in_left) >> spaces >> kw('in') >> spaces >>
+      additive_expression.as(:in_left) >> spaces >> kw("in") >> spaces >>
       (
         in_positive_unary_test.as(:in_test) |
-        str('(') >> spaces >> in_positive_unary_tests.as(:in_tests) >> spaces >> str(')')
+        str("(") >> spaces >> in_positive_unary_tests.as(:in_tests) >> spaces >> str(")")
       )
     }
 
     # Boolean operators
     rule(:expression_no_bool) {
       in_expression | comparison | arithmetic_expression | simple_value |
-      str('(') >> spaces >> expression >> spaces >> str(')')
+      str("(") >> spaces >> expression >> spaces >> str(")")
     }
 
     rule(:conjunction) {
       expression_no_bool.as(:and_head) >>
-      (spaces >> kw('and') >> spaces >> expression_no_bool).repeat(1).as(:and_tail)
+      (spaces >> kw("and") >> spaces >> expression_no_bool).repeat(1).as(:and_tail)
     }
 
     rule(:conjunction_or_expression_no_bool) {
@@ -264,33 +264,33 @@ module FEEL
 
     rule(:disjunction) {
       conjunction_or_expression_no_bool.as(:or_head) >>
-      (spaces >> kw('or') >> spaces >> conjunction_or_expression_no_bool).repeat(1).as(:or_tail)
+      (spaces >> kw("or") >> spaces >> conjunction_or_expression_no_bool).repeat(1).as(:or_tail)
     }
 
     # Instance of
     rule(:instance_of) {
-      expression.as(:iof_expr) >> spaces >> kw('instance') >> spaces >> kw('of') >> spaces >>
+      expression.as(:iof_expr) >> spaces >> kw("instance") >> spaces >> kw("of") >> spaces >>
       qualified_name.as(:iof_type)
     }
 
     # Boxed expressions
     rule(:list) {
-      str('[]').as(:empty_list) |
-      (str('[') >> spaces >> list_entries.as(:list_entries) >> spaces >> str(']'))
+      str("[]").as(:empty_list) |
+      (str("[") >> spaces >> list_entries.as(:list_entries) >> spaces >> str("]"))
     }
     rule(:list_entries) {
-      expression >> (spaces >> str(',') >> spaces >> expression).repeat
+      expression >> (spaces >> str(",") >> spaces >> expression).repeat
     }
 
     rule(:context) {
-      str('{}').as(:empty_context) |
-      (str('{') >> spaces >> context_entry_list.as(:context_entries) >> spaces >> str('}'))
+      str("{}").as(:empty_context) |
+      (str("{") >> spaces >> context_entry_list.as(:context_entries) >> spaces >> str("}"))
     }
     rule(:context_entry_list) {
-      context_entry >> (spaces >> str(',') >> spaces >> context_entry).repeat >> (str(',')).maybe
+      context_entry >> (spaces >> str(",") >> spaces >> context_entry).repeat >> (str(",")).maybe
     }
     rule(:context_entry) {
-      (null_literal | name | string_literal).as(:ctx_key) >> spaces >> str(':') >> spaces >> expression.as(:ctx_value)
+      (null_literal | name | string_literal).as(:ctx_key) >> spaces >> str(":") >> spaces >> expression.as(:ctx_value)
     }
 
     rule(:boxed_expression) { list | context }
@@ -306,29 +306,29 @@ module FEEL
       arithmetic_expression |
       boxed_expression |
       simple_value |
-      str('(') >> spaces >> expression >> spaces >> str(')')
+      str("(") >> spaces >> expression >> spaces >> str(")")
     }
 
     # Unary test rules
-    rule(:unary_operator) { str('<=') | str('>=') | str('<') | str('>') }
+    rule(:unary_operator) { str("<=") | str(">=") | str("<") | str(">") }
     rule(:endpoint) { arithmetic_expression | simple_value }
 
     rule(:simple_positive_unary_test) {
-      (((unary_operator.as(:ut_op) >> spaces) | (str('not').as(:ut_op) >> name_part_char.absent? >> spaces)).maybe >>
+      (((unary_operator.as(:ut_op) >> spaces) | (str("not").as(:ut_op) >> name_part_char.absent? >> spaces)).maybe >>
         endpoint.as(:ut_endpoint) >> (spaces >> comparison_operator).absent?) |
       interval
     }
 
     rule(:interval) {
       match['\\(\\]\\['].as(:iv_start) >> spaces >>
-      endpoint.as(:iv_first) >> spaces >> str('..') >> spaces >>
+      endpoint.as(:iv_first) >> spaces >> str("..") >> spaces >>
       endpoint.as(:iv_second) >> spaces >>
       match['\\)\\[\\]'].as(:iv_end)
     }
 
     rule(:simple_positive_unary_tests) {
       simple_positive_unary_test >>
-      (spaces >> str(',') >> spaces >> simple_positive_unary_test).repeat
+      (spaces >> str(",") >> spaces >> simple_positive_unary_test).repeat
     }
 
     # Each simple form must use up the whole input; otherwise (`? in [1, 2]`,
@@ -336,10 +336,10 @@ module FEEL
     rule(:end_of_input) { spaces >> any.absent? }
 
     rule(:simple_unary_tests) {
-      (str('not') >> spaces >> str('(') >> spaces >>
-       simple_positive_unary_tests.as(:ut_not_tests) >> spaces >> str(')') >> end_of_input) |
+      (str("not") >> spaces >> str("(") >> spaces >>
+       simple_positive_unary_tests.as(:ut_not_tests) >> spaces >> str(")") >> end_of_input) |
       (simple_positive_unary_tests.as(:ut_tests) >> end_of_input) |
-      (str('-').as(:ut_dash) >> end_of_input) |
+      (str("-").as(:ut_dash) >> end_of_input) |
       expression.as(:ut_expression)
     }
 

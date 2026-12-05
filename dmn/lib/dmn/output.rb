@@ -17,9 +17,9 @@ module DMN
 
     def as_json
       {
-        id: id,
-        label: label,
-        name: name,
+        id:       id,
+        label:    label,
+        name:     name,
         type_ref: type_ref,
       }
     end

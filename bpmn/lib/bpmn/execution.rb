@@ -39,7 +39,7 @@ module BPMN
       rand(36**8).to_s(36)
     end
 
-    def initialize(attributes={})
+    def initialize(attributes = {})
       attributes.each do |k, v|
         send("#{k}=", v)
       end
@@ -289,22 +289,22 @@ module BPMN
 
     def as_json(_options = {})
       {
-        id: id,
-        step_id: step&.id,
-        step_type: step&.class&.name&.demodulize,
-        attached_to_id: attached_to_id,
-        status: status,
-        started_at: started_at,
-        ended_at: ended_at,
-        variables: variables.as_json,
-        tokens_in: tokens_in,
-        tokens_out: tokens_out,
-        message_names: message_names,
-        error_names: error_names,
+        id:               id,
+        step_id:          step&.id,
+        step_type:        step&.class&.name&.demodulize,
+        attached_to_id:   attached_to_id,
+        status:           status,
+        started_at:       started_at,
+        ended_at:         ended_at,
+        variables:        variables.as_json,
+        tokens_in:        tokens_in,
+        tokens_out:       tokens_out,
+        message_names:    message_names,
+        error_names:      error_names,
         escalation_names: escalation_names,
         timer_expires_at: timer_expires_at,
-        condition: condition,
-        children: children.map { |child| child.as_json },
+        condition:        condition,
+        children:         children.map { |child| child.as_json },
       }.transform_values(&:presence).compact
     end
 

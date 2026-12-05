@@ -18,9 +18,9 @@ module DMN
 
     def as_json
       {
-        id: id,
+        id:                   id,
         required_decision_id: required_decision_id,
-        required_input_id: required_input_id,
+        required_input_id:    required_input_id,
       }
     end
   end

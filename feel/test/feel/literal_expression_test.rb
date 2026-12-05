@@ -503,7 +503,7 @@ module FEEL
 
         it "should prefer the longest matching name" do
           FEEL.config.functions = {
-            "in or out" => proc { "short" },
+            "in or out"         => proc { "short" },
             "in or out of here" => proc { "long" },
           }
           _(LiteralExpression.new(text: "in or out of here()").evaluate).must_equal "long"
@@ -736,10 +736,10 @@ module FEEL
       end
 
       it "should test open interval boundaries" do
-        _(LiteralExpression.new(text: '1 in (1..10]').evaluate).must_equal false
-        _(LiteralExpression.new(text: '10 in [1..10)').evaluate).must_equal false
-        _(LiteralExpression.new(text: '2 in (1..10]').evaluate).must_equal true
-        _(LiteralExpression.new(text: '9 in [1..10)').evaluate).must_equal true
+        _(LiteralExpression.new(text: "1 in (1..10]").evaluate).must_equal false
+        _(LiteralExpression.new(text: "10 in [1..10)").evaluate).must_equal false
+        _(LiteralExpression.new(text: "2 in (1..10]").evaluate).must_equal true
+        _(LiteralExpression.new(text: "9 in [1..10)").evaluate).must_equal true
       end
 
       it "should test fully open interval" do

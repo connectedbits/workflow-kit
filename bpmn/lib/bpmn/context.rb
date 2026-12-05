@@ -5,7 +5,7 @@ module BPMN
     attr_reader :sources, :processes, :decisions, :services, :executions
     attr_reader :bpmn_definitions, :dmn_definitions
 
-    def initialize(sources = [], processes:[], decisions:[], services: {})
+    def initialize(sources = [], processes: [], decisions: [], services: {})
       @sources = Array.wrap(sources)
       @processes = Array.wrap(processes)
       @bpmn_definitions = []

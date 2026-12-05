@@ -29,7 +29,7 @@ module DMN
       decision = definitions.decisions.last
       variables = {
         input: {
-          category: "E",
+          category:       "E",
           reference_date: Date.new(2018, 01, 04),
         },
       }

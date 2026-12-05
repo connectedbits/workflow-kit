@@ -27,10 +27,10 @@ module DMN
 
     def as_json
       {
-        id: id,
-        input_entries: input_entries.map(&:as_json),
+        id:             id,
+        input_entries:  input_entries.map(&:as_json),
         output_entries: output_entries.map(&:as_json),
-        description: description,
+        description:    description,
       }
     end
 

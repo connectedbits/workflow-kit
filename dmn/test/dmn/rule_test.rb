@@ -23,8 +23,8 @@ module DMN
 
         let(:rule) {
           Rule.new(
-            id: "1",
-            input_entries: [
+            id:             "1",
+            input_entries:  [
               FEEL::UnaryTests.new(text: "fr"),
               FEEL::UnaryTests.new(text: "false"),
             ],

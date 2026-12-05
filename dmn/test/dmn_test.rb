@@ -14,9 +14,9 @@ module DMN
     it "should evaluate a decision" do
       variables = {
         violation: {
-          type: "speed",
+          type:         "speed",
           actual_speed: 100,
-          speed_limit: 65,
+          speed_limit:  65,
         },
       }
       _(DMN.decide("fine_decision", definitions_xml: fixture_source("fine.dmn"), variables: variables)).must_equal({ "amount" => 1000, "points" => 7 })

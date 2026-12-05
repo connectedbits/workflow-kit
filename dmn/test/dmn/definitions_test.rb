@@ -26,9 +26,9 @@ module DMN
         definitions = Definitions.from_xml(fixture_source("test.dmn"))
         variables = {
           input: {
-            category: "E",
+            category:       "E",
             reference_date: Date.new(2018, 01, 04),
-            test_date: Date.new(2018, 01, 03),
+            test_date:      Date.new(2018, 01, 03),
           },
         }
 
