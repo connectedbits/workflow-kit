@@ -26,6 +26,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "ostruct"
   spec.add_dependency "xmlhasher", "~> 1.0.7"
 
+  spec.add_development_dependency "nokogiri"
   spec.add_development_dependency "rake"
   spec.add_development_dependency "guard"
   spec.add_development_dependency "guard-minitest"

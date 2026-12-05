@@ -44,6 +44,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `=`, e.g. Camunda 7's `${...}`). `context.start_with_conditions(variables:)`
   starts processes whose conditional start event's condition is true.
   `variableName` and `variableEvents` are read but not yet used.
+- DMN: the [DMN TCK](https://github.com/dmn-tck/tck) test cases (compliance
+  levels 2 and 3), run through `DMN.decide` with `rake tck` in `dmn/`, against
+  a list of expected failures. 2304 of 3407 pass. Thanks to Dmitry Arkhipov
+  (@ekzobrain), whose fork's TCK setup this is adapted from.
 
 ### Changed
 
