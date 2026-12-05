@@ -815,6 +815,14 @@ module FEEL
     end
 
     describe :conjunction_disjunction_precedence do
+      # DMN spec, FEEL "Semantics of conjunction and disjunction" table: a non-boolean operand is treated like null.
+      it "should treat non-boolean operands as null" do
+        _(LiteralExpression.new(text: "5 and true").evaluate).must_be_nil
+        _(LiteralExpression.new(text: "5 and false").evaluate).must_equal false
+        _(LiteralExpression.new(text: '"x" or false').evaluate).must_be_nil
+        _(LiteralExpression.new(text: '"x" or true').evaluate).must_equal true
+      end
+
       it "should bind and tighter than or" do
         _(LiteralExpression.new(text: "true or false and false").evaluate).must_equal true
       end

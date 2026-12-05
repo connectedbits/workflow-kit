@@ -327,8 +327,8 @@ module FEEL
         return true if a == true
         b = @tail.eval(context)
         return true if b == true
-        return nil if a.nil? || b.nil?
-        false
+        # Anything that isn't a boolean (null, 5, "x") counts as null.
+        a == false && b == false ? false : nil
       end
     end
 
@@ -349,8 +349,8 @@ module FEEL
         return false if a == false
         b = @tail.eval(context)
         return false if b == false
-        return nil if a.nil? || b.nil?
-        true
+        # Anything that isn't a boolean (null, 5, "x") counts as null.
+        a == true && b == true ? true : nil
       end
     end
 
