@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - BPMN: a step no longer searches its siblings for a boundary event's
   host when it has none. As an instance's history grew, every step cost
   more: a loop of 400 steps took 24 s, and now takes 0.2 s.
+- BPMN: starting a process no longer requires `Time.zone` to be set.
 
 ## [1.0.0] - 2026-12-07
 
