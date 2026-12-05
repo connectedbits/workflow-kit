@@ -59,6 +59,16 @@ module FEEL
         _(UnaryTests.new(text: "[2..4]").test(2)).must_equal true
         _(UnaryTests.new(text: "[2..4]").test(1)).must_equal false
       end
+
+      it "should support reversed-bracket open intervals" do
+        _(UnaryTests.new(text: "]2..4[").test(3)).must_equal true
+        _(UnaryTests.new(text: "]2..4[").test(4)).must_equal false
+      end
+
+      it "should reject malformed brackets" do
+        _(UnaryTests.new(text: "(1..10(").valid?).must_equal false
+        _(UnaryTests.new(text: ")1..10)").valid?).must_equal false
+      end
     end
 
     describe :disjunction do
