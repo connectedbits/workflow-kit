@@ -320,11 +320,15 @@ module FEEL
       (spaces >> str(',') >> spaces >> simple_positive_unary_test).repeat
     }
 
+    # Each simple form must use up the whole input; otherwise (`? in [1, 2]`,
+    # `odd(?) and ? > 1`) fall back to reading it as a full expression.
+    rule(:end_of_input) { spaces >> any.absent? }
+
     rule(:simple_unary_tests) {
       (str('not') >> spaces >> str('(') >> spaces >>
-       simple_positive_unary_tests.as(:ut_not_tests) >> spaces >> str(')')) |
-      simple_positive_unary_tests.as(:ut_tests) |
-      str('-').as(:ut_dash) |
+       simple_positive_unary_tests.as(:ut_not_tests) >> spaces >> str(')') >> end_of_input) |
+      (simple_positive_unary_tests.as(:ut_tests) >> end_of_input) |
+      (str('-').as(:ut_dash) >> end_of_input) |
       expression.as(:ut_expression)
     }
 

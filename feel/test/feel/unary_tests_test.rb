@@ -98,6 +98,11 @@ module FEEL
         _(UnaryTests.new(text: "? = 5").test(3)).must_equal false
         _(UnaryTests.new(text: "? > a and ? < b").test(5, a: 1, b: 10)).must_equal true
         _(UnaryTests.new(text: "? > a and ? < b").test(15, a: 1, b: 10)).must_equal false
+        _(UnaryTests.new(text: "? in [1, 2]").test(1)).must_equal true
+        _(UnaryTests.new(text: "? in [1, 2]").test(3)).must_equal false
+        _(UnaryTests.new(text: "odd(?) and ? > 1").test(3, odd: ->(n) { n.odd? })).must_equal true
+        _(UnaryTests.new(text: "odd(?) and ? > 1").test(1, odd: ->(n) { n.odd? })).must_equal false
+        _(UnaryTests.new(text: 'contains(?, "a") or contains(?, "z")').test("zoo")).must_equal true
         _(UnaryTests.new(text: "? != 5").test(3)).must_equal true
       end
 
