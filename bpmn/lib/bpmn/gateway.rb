@@ -74,9 +74,14 @@ module BPMN
     # RULE: when an event created from an event gateway is caught,
     # all other waiting events must be canceled.
     #
+    # `execution` is the event that was caught. Its siblings that entered
+    # through this gateway's outgoing flows and are still waiting are the
+    # events it raced against.
     def cancel_waiting_events(execution)
-      execution.targets.each do |target_execution|
-        target_execution.terminate unless target_execution.ended?
+      flow_ids = outgoing.map(&:id)
+      execution.parent.children.each do |sibling|
+        next if sibling.equal?(execution) || !sibling.waiting?
+        sibling.terminate if (sibling.tokens_in & flow_ids).any?
       end
     end
   end

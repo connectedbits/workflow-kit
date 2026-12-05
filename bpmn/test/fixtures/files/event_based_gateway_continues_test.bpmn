@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_EventBasedGatewayContinues" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="EventBasedGatewayContinuesTest" name="Event Based Gateway Continues" isExecutable="true">
+    <bpmn:startEvent id="Start">
+      <bpmn:outgoing>FlowToGateway</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="FlowToGateway" sourceRef="Start" targetRef="EventBasedGateway" />
+    <bpmn:eventBasedGateway id="EventBasedGateway">
+      <bpmn:incoming>FlowToGateway</bpmn:incoming>
+      <bpmn:outgoing>FlowToMessage</bpmn:outgoing>
+      <bpmn:outgoing>FlowToTimer</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="MessageEvent">
+      <bpmn:incoming>FlowToMessage</bpmn:incoming>
+      <bpmn:outgoing>FlowToReview</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition" messageRef="Message" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="FlowToMessage" sourceRef="EventBasedGateway" targetRef="MessageEvent" />
+    <bpmn:intermediateCatchEvent id="TimerEvent">
+      <bpmn:incoming>FlowToTimer</bpmn:incoming>
+      <bpmn:outgoing>FlowToEndTimer</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT10M</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="FlowToTimer" sourceRef="EventBasedGateway" targetRef="TimerEvent" />
+    <bpmn:userTask id="Review">
+      <bpmn:incoming>FlowToReview</bpmn:incoming>
+      <bpmn:outgoing>FlowToEndReview</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="FlowToReview" sourceRef="MessageEvent" targetRef="Review" />
+    <bpmn:endEvent id="EndReview">
+      <bpmn:incoming>FlowToEndReview</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="FlowToEndReview" sourceRef="Review" targetRef="EndReview" />
+    <bpmn:endEvent id="EndTimer">
+      <bpmn:incoming>FlowToEndTimer</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="FlowToEndTimer" sourceRef="TimerEvent" targetRef="EndTimer" />
+  </bpmn:process>
+  <bpmn:message id="Message" name="Approved" />
+</bpmn:definitions>

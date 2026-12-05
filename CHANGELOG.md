@@ -93,6 +93,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: arithmetic on mismatched types, e.g. `1 + "a"` or `true * 2`, and
   division by zero return null instead of raising. A duration can be added
   on either side of a date, e.g. `duration("P1D") + date("2020-01-01")`.
+- BPMN: when an event after an event-based gateway is caught, the other
+  events waiting on that gateway are canceled.
 - BPMN: starting a process no longer requires `Time.zone` to be set.
 - BPMN: starting, or calling from a call activity, a process with no start
   event lacking an event definition raises `BPMN::ExecutionError` instead of

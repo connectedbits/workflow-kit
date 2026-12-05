@@ -155,10 +155,40 @@ module BPMN
         it "should complete the process" do
           _(execution.ended?).must_equal true
           _(message_event.ended?).must_equal true
-          # _(timer_event.terminated?).must_equal true
+          _(timer_event.terminated?).must_equal true
           _(end_message.ended?).must_equal true
           _(end_timer).must_be_nil
         end
+      end
+    end
+
+    # The message path continues to a task, so the process doesn't end and
+    # terminate everything for us: the gateway has to cancel the timer.
+    describe "when the caught event's path continues" do
+      let(:sources) { fixture_source("event_based_gateway_continues_test.bpmn") }
+
+      before do
+        @execution = context.start
+        @execution.throw_message("Approved")
+      end
+
+      let(:execution) { @execution }
+      let(:message_event) { execution.child_by_step_id("MessageEvent") }
+      let(:timer_event) { execution.child_by_step_id("TimerEvent") }
+      let(:review) { execution.child_by_step_id("Review") }
+
+      it "should cancel the other waiting events" do
+        _(execution.ended?).must_equal false
+        _(message_event.completed?).must_equal true
+        _(review.waiting?).must_equal true
+        _(timer_event.terminated?).must_equal true
+      end
+
+      it "should not fire the canceled timer" do
+        travel 1.hour do
+          execution.check_expired_timers
+        end
+        _(execution.child_by_step_id("EndTimer")).must_be_nil
       end
     end
   end

@@ -160,7 +160,17 @@ module BPMN
     end
 
     def signal(execution)
+      cancel_event_based_gateway_alternatives(execution)
       leave(execution)
+    end
+
+    private
+
+    def cancel_event_based_gateway_alternatives(execution)
+      incoming.each do |flow|
+        next unless flow.source.is_a?(EventBasedGateway) && execution.tokens_in.include?(flow.id)
+        flow.source.cancel_waiting_events(execution)
+      end
     end
   end
 
