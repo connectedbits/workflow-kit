@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: `//` and `/* */` comments (#27).
 - FEEL: `LiteralExpression#validate!`, which raises
   `FEEL::LiteralExpression::Invalid` with the parser's message.
+- FEEL: `instance of`, with named types and `list<T>`, `range<T>` and
+  `context<k: T>`, e.g. `x instance of list<number>`.
 
 ### Changed
 

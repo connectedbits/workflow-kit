@@ -862,56 +862,119 @@ module FEEL
       end
     end
 
+    # `e instance of t` (DMN 1.5 grammar rule 51; Table 61). A type that
+    # can't be mapped to the type lattice gives null. A null value is only
+    # an instance of Null. Otherwise the value's type must conform to `t`.
     class InstanceOf < Node
-      attr_reader :type_name
+      attr_reader :expression, :type
 
-      def initialize(type_name)
-        @type_name = type_name
+      def initialize(expression, type)
+        @expression = expression
+        @type = type
       end
 
-      def eval(_context = {})
-        case @type_name
-        when "string"
-          ->(input) { input.is_a?(String) }
-        when "number"
-          ->(input) { input.is_a?(Numeric) }
-        when "boolean"
-          ->(input) { input.is_a?(TrueClass) || input.is_a?(FalseClass) }
-        when "date"
-          ->(input) { input.is_a?(Date) }
-        when "time"
-          ->(input) { input.is_a?(Time) }
-        when "date and time"
-          ->(input) { input.is_a?(DateTime) }
-        when "duration"
-          ->(input) { input.is_a?(ActiveSupport::Duration) }
-        when "years and months duration"
-          ->(input) { input.is_a?(ActiveSupport::Duration) && input.parts.keys.sort == [:months, :years] }
-        when "days and time duration"
-          ->(input) { input.is_a?(ActiveSupport::Duration) && input.parts.keys.sort == [:days, :hours, :minutes, :seconds] }
-        when "years duration"
-          ->(input) { input.is_a?(ActiveSupport::Duration) && input.parts.keys.sort == [:years] }
-        when "months duration"
-          ->(input) { input.is_a?(ActiveSupport::Duration) && input.parts.keys.sort == [:months] }
-        when "days duration"
-          ->(input) { input.is_a?(ActiveSupport::Duration) && input.parts.keys.sort == [:days] }
-        when "hours duration"
-          ->(input) { input.is_a?(ActiveSupport::Duration) && input.parts.keys.sort == [:hours] }
-        when "minutes duration"
-          ->(input) { input.is_a?(ActiveSupport::Duration) && input.parts.keys.sort == [:minutes] }
-        when "seconds duration"
-          ->(input) { input.is_a?(ActiveSupport::Duration) && input.parts.keys.sort == [:seconds] }
-        when "time duration"
-          ->(input) { input.is_a?(ActiveSupport::Duration) && input.parts.keys.sort == [:hours, :minutes, :seconds] }
-        when "list"
-          ->(input) { input.is_a?(Array) }
-        when "interval"
-          ->(input) { input.is_a?(Range) }
-        when "context"
-          ->(input) { input.is_a?(Hash) }
-        when "any"
-          ->(_input) { true }
+      def children
+        [expression]
+      end
+
+      def eval(context = {})
+        return nil unless type.mapped?
+
+        value = expression.eval(context)
+        return type.null? if value.nil?
+
+        type.conforms?(value)
+      end
+    end
+
+    # A type from `instance of` (DMN 1.5 grammar rule 52). Conformance follows
+    # the type lattice (DMN 1.5 Section 10.3.2.9): Null conforms to every type,
+    # every type conforms to Any, and list, range and context types conform by
+    # their parameters.
+    class TypeExpression
+      DAYS_AND_TIME_PARTS = [:weeks, :days, :hours, :minutes, :seconds].freeze
+      YEARS_AND_MONTHS_PARTS = [:years, :months].freeze
+
+      # FEEL time is a Ruby Time and FEEL date and time a DateTime, the same
+      # split the rest of FEEL uses (see Node#access_property).
+      NAMED = {
+        "Any"                       => ->(_value) { true },
+        "Null"                      => ->(_value) { false },
+        "number"                    => ->(value) { value.is_a?(Numeric) },
+        "string"                    => ->(value) { value.is_a?(String) },
+        "boolean"                   => ->(value) { value == true || value == false },
+        "date"                      => ->(value) { value.is_a?(Date) && !value.is_a?(DateTime) },
+        "time"                      => ->(value) { value.is_a?(Time) },
+        "date and time"             => ->(value) { value.is_a?(DateTime) },
+        "days and time duration"    => ->(value) { duration_of?(value, DAYS_AND_TIME_PARTS) },
+        "years and months duration" => ->(value) { duration_of?(value, YEARS_AND_MONTHS_PARTS) },
+      }.freeze
+
+      def self.duration_of?(value, parts)
+        value.is_a?(ActiveSupport::Duration) && (value.parts.keys - parts).empty?
+      end
+
+      # A name the lattice doesn't have, such as an item definition FEEL
+      # can't see, or `list` without its parameter.
+      def self.named(name)
+        check = NAMED[name]
+        check ? new(name, &check) : new(name, mapped: false)
+      end
+
+      def self.list(element_type)
+        return element_type unless element_type.mapped?
+
+        new("list<#{element_type.name}>") do |value|
+          value.is_a?(Array) && value.all? { |element| element_type.accepts?(element) }
         end
+      end
+
+      def self.range(point_type)
+        return point_type unless point_type.mapped?
+
+        new("range<#{point_type.name}>") do |value|
+          value.is_a?(Range) && point_type.accepts?(value.begin) && point_type.accepts?(value.end)
+        end
+      end
+
+      def self.context(entries)
+        unmapped = entries.map(&:last).find { |entry_type| !entry_type.mapped? }
+        return unmapped if unmapped
+
+        name = "context<#{entries.map { |key, entry_type| "#{key}: #{entry_type.name}" }.join(', ')}>"
+        new(name) do |value|
+          value.is_a?(Hash) && entries.all? do |key, entry_type|
+            stored_key = [key, key.to_sym].find { |k| value.key?(k) }
+            stored_key && entry_type.accepts?(value[stored_key])
+          end
+        end
+      end
+
+      attr_reader :name
+
+      def initialize(name, mapped: true, &check)
+        @name = name
+        @mapped = mapped
+        @check = check
+      end
+
+      def mapped?
+        @mapped
+      end
+
+      def null?
+        name == "Null"
+      end
+
+      # Whether a non-null value's type conforms to this one.
+      def conforms?(value)
+        @check.call(value)
+      end
+
+      # Like conforms?, but for a value inside a list, range or context,
+      # where null (type Null) conforms to every type.
+      def accepts?(value)
+        value.nil? || conforms?(value)
       end
     end
   end

@@ -944,6 +944,77 @@ module FEEL
       end
     end
 
+    # DMN 1.5 grammar rules 51-52 and Table 61; conformance per Section 10.3.2.9.
+    describe :instance_of do
+      def instance_of(text, **variables)
+        LiteralExpression.new(text: text).evaluate(variables)
+      end
+
+      it "should give Table 61's results" do
+        _(instance_of("[123] instance of list<number>")).must_equal true
+        _(instance_of('"abc" instance of string')).must_equal true
+        _(instance_of("123 instance of string")).must_equal false
+        _(instance_of("123 instance of list")).must_be_nil
+      end
+
+      it "should check primitive types" do
+        _(instance_of("x instance of number", x: 1.5)).must_equal true
+        _(instance_of("x instance of boolean", x: false)).must_equal true
+        _(instance_of("x instance of boolean", x: 0)).must_equal false
+        _(instance_of('date("2024-01-02") instance of date')).must_equal true
+        _(instance_of('time("10:00:00") instance of time')).must_equal true
+      end
+
+      it "should keep date and date and time apart" do
+        _(instance_of('@"2024-01-02T10:00:00" instance of date and time')).must_equal true
+        _(instance_of('@"2024-01-02T10:00:00" instance of date')).must_equal false
+        _(instance_of('date("2024-01-02") instance of date and time')).must_equal false
+      end
+
+      it "should tell the two duration types apart" do
+        _(instance_of('duration("P1Y2M") instance of years and months duration')).must_equal true
+        _(instance_of('duration("P1DT2H") instance of days and time duration')).must_equal true
+        _(instance_of('duration("P1Y") instance of days and time duration')).must_equal false
+      end
+
+      it "should only count null as an instance of Null" do
+        _(instance_of("null instance of Null")).must_equal true
+        _(instance_of("null instance of number")).must_equal false
+        _(instance_of("null instance of Any")).must_equal false
+        _(instance_of("1 instance of Any")).must_equal true
+      end
+
+      it "should give null for types it can't resolve" do
+        _(instance_of("x instance of Missing", x: 1)).must_be_nil
+        _(instance_of("[1] instance of list<Missing>")).must_be_nil
+      end
+
+      it "should check list elements, allowing null" do
+        _(instance_of('[1, "a"] instance of list<number>')).must_equal false
+        _(instance_of("[1, null] instance of list<number>")).must_equal true
+        _(instance_of("[] instance of list<string>")).must_equal true
+        _(instance_of("[[1], [2]] instance of list<list<number>>")).must_equal true
+      end
+
+      it "should check context entries, allowing extra ones" do
+        _(instance_of('{a: 1, b: "x"} instance of context<a: number>')).must_equal true
+        _(instance_of("{a: 1} instance of context<a: number, b: string>")).must_equal false
+        _(instance_of('{a: "1"} instance of context<a: number>')).must_equal false
+      end
+
+      it "should check range endpoints" do
+        _(instance_of("r instance of range<number>", r: (1..10))).must_equal true
+        _(instance_of("r instance of range<string>", r: (1..10))).must_equal false
+      end
+
+      it "should combine with other operators" do
+        _(instance_of("x instance of number and y instance of string", x: 1, y: "a")).must_equal true
+        _(instance_of('if x instance of number then "n" else "other"', x: 3)).must_equal "n"
+        _(instance_of("(1 + 2) instance of number")).must_equal true
+        _(instance_of('some v in [1, "a"] satisfies v instance of string')).must_equal true
+      end
+    end
+
     describe :conjunction do
       it "should eval basic conjunction" do
         _(LiteralExpression.new(text: "true and true").evaluate).must_equal true

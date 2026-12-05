@@ -131,6 +131,7 @@ module FEEL
 
     # Arithmetic with precedence hierarchy
     rule(:arithmetic_atom) {
+      instance_of |
       arithmetic_negation |
       str("(") >> spaces >> additive_expression >> spaces >> str(")") |
       simple_value
@@ -267,10 +268,39 @@ module FEEL
       (spaces >> kw("or") >> spaces >> conjunction_or_expression_no_bool).repeat(1).as(:or_tail)
     }
 
-    # Instance of
+    # Instance of (DMN 1.5 grammar rules 51 and 52). It binds tighter than
+    # arithmetic (rule 2.f is above 2.e), so its left side is a name, literal,
+    # invocation or parenthesized expression, or a list or context as in
+    # Table 61's `[123] instance of list<number>`.
     rule(:instance_of) {
-      expression.as(:iof_expr) >> spaces >> kw("instance") >> spaces >> kw("of") >> spaces >>
-      qualified_name.as(:iof_type)
+      instance_of_operand.as(:iof_expr) >> spaces >> kw("instance") >> spaces >> kw("of") >> spaces >>
+      type.as(:iof_type)
+    }
+    rule(:instance_of_operand) {
+      boxed_expression | simple_value | str("(") >> spaces >> expression >> spaces >> str(")")
+    }
+
+    # Built-in type names that contain the `and` keyword, which would end a name.
+    MULTI_WORD_TYPE_NAMES = ["years and months duration", "days and time duration", "date and time"].freeze
+
+    rule(:type) { parameterized_type | type_name.as(:type_name) }
+    rule(:type_name) {
+      multi_word = MULTI_WORD_TYPE_NAMES.map do |n|
+        n.split.map { |word| str(word) }.reduce { |acc, word| acc >> space.repeat(1) >> word }
+      end
+      (multi_word.reduce(:|) >> name_part_char.absent?) | qualified_name
+    }
+    rule(:parameterized_type) {
+      ((str("list") | str("range")).as(:type_kind) >> spaces >> str("<") >> spaces >>
+       type.as(:type_param) >> spaces >> str(">")) |
+      (str("context") >> spaces >> str("<") >> spaces >> context_type_entries.as(:type_entries) >>
+       spaces >> str(">"))
+    }
+    rule(:context_type_entries) {
+      context_type_entry >> (spaces >> str(",") >> spaces >> context_type_entry).repeat
+    }
+    rule(:context_type_entry) {
+      name.as(:type_key) >> spaces >> str(":") >> spaces >> type.as(:type_value)
     }
 
     # Boxed expressions

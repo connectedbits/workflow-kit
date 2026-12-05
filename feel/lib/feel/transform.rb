@@ -132,10 +132,18 @@ module FEEL
     }
 
     # Instance of
-    rule(iof_expr: simple(:expr), iof_type: simple(:type_node)) {
-      type_name = type_node.is_a?(AST::QualifiedName) ? type_node.text : type_node.to_s
-      AST::InstanceOf.new(type_name)
+    rule(type_name: simple(:n)) {
+      AST::TypeExpression.named(n.is_a?(AST::QualifiedName) ? n.text : n.to_s.gsub(/\s+/, " "))
     }
+    rule(type_kind: simple(:kind), type_param: simple(:param)) {
+      AST::TypeExpression.public_send(kind.to_s, param)
+    }
+    rule(type_key: simple(:key), type_value: simple(:type)) { [key.to_s, type] }
+    rule(type_entries: subtree(:entries)) {
+      items = Array.wrap(entries)
+      AST::TypeExpression.context(items.first.is_a?(Array) ? items : [items])
+    }
+    rule(iof_expr: simple(:expr), iof_type: simple(:type)) { AST::InstanceOf.new(expr, type) }
 
     def self.process_string(raw)
       result = +""
