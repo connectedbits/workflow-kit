@@ -365,7 +365,7 @@ module FEEL
           context.entries
         },
         # Temporal functions
-        "now":              ->() { Time.now },
+        "now":              ->() { Time.current.to_datetime },
         "today":            ->() { Date.today },
         "day of week":      ->(date) {
           return if date.nil?

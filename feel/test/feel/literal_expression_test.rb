@@ -1335,8 +1335,23 @@ module FEEL
       end
 
       describe :temporal do
-        it "should eval now" do
-          _(LiteralExpression.new(text: "now()").evaluate).must_be_kind_of Time
+        # DMN 1.5 Table 82: now() returns the current date and time, which FEEL
+        # represents as a DateTime (a Time is a FEEL time).
+        it "should eval now as a date and time" do
+          travel_to Time.utc(2024, 3, 15, 10, 20, 30) do
+            now = LiteralExpression.new(text: "now()").evaluate
+            _(now).must_be_kind_of DateTime
+            _(now).must_equal DateTime.new(2024, 3, 15, 10, 20, 30)
+          end
+        end
+
+        it "should use now with durations, comparisons and properties" do
+          travel_to Time.utc(2024, 3, 15, 10, 20, 30) do
+            _(LiteralExpression.new(text: 'now() + duration("PT8H")').evaluate).must_equal DateTime.new(2024, 3, 15, 18, 20, 30)
+            _(LiteralExpression.new(text: 'now() > date and time("2024-03-15T00:00:00")').evaluate).must_equal true
+            _(LiteralExpression.new(text: "now().year").evaluate).must_equal 2024
+            _(LiteralExpression.new(text: "now().hour").evaluate).must_equal 10
+          end
         end
 
         it "should eval today" do

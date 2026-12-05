@@ -39,6 +39,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: `LiteralExpression#present?` and `#blank?` mean "has text".
 - DMN: `DMN.config` and `DMN.configure` are deprecated and warn. They never
   had any effect; configure functions and strict mode with `FEEL.config`.
+- FEEL: `now()` returns a date and time (a Ruby `DateTime`), as DMN 1.5 Table 82
+  says, instead of a `Time`, which FEEL treats as a time of day. Results
+  built from it, such as `now() + duration("PT8H")`, are now `DateTime`s too,
+  and `now().year` works. Check anything that stores or compares them.
 
 ### Fixed
 
