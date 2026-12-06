@@ -69,3 +69,18 @@ module FEEL
     end
   end
 end
+
+module FEEL
+  describe "configured functions" do
+    after { FEEL.config.functions = HashWithIndifferentAccess.new }
+
+    it "should see a change to them, even one made in place" do
+      FEEL.config.functions = { "twice" => ->(x) { x * 2 } }
+      _(FEEL.evaluate("twice(2)")).must_equal 4
+      FEEL.config.functions["thrice"] = ->(x) { x * 3 }
+      _(FEEL.evaluate("thrice(2)")).must_equal 6
+      FEEL.config.functions = nil
+      _(FEEL.evaluate("twice(2)")).must_be_nil
+    end
+  end
+end

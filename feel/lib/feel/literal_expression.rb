@@ -82,12 +82,24 @@ module FEEL
       tree.eval(scope(variables))
     end
 
-    # Functions supplied from Ruby, configured or passed as variables, get
-    # Integers and Floats rather than FEEL's BigDecimals.
+    # The built-in and configured functions. Functions supplied from Ruby,
+    # configured or passed as variables, get Integers and Floats rather than
+    # FEEL's BigDecimals. Built again only when the configured ones change.
     def functions
-      builtins = LiteralExpression.builtin_functions
-      custom = (FEEL.config.functions || {}).transform_values { |function| Number.external_function(function) }
-      ActiveSupport::HashWithIndifferentAccess.new(builtins.merge(custom))
+      LiteralExpression.functions(FEEL.config.functions || {})
+    end
+
+    # Kept with the configured functions' hash in one pair, so a thread never
+    # sees one without the other.
+    def self.functions(custom)
+      key = custom.hash
+      cached_key, table = @functions
+      return table if cached_key == key
+
+      custom = custom.transform_values { |function| Number.external_function(function) }
+      table = ActiveSupport::HashWithIndifferentAccess.new(builtin_functions.merge(custom)).freeze
+      @functions = [key, table]
+      table
     end
 
     # The names an expression sees: the functions, then the variables. Ruby
@@ -146,9 +158,8 @@ module FEEL
       qualified_names.to_a
     end
 
-    # Built once: the functions keep no state. Each is marked as built in, so
-    # its parameters are named by FEEL::Parameters::BUILTINS.
-    # The built-in functions (see FEEL::Builtins).
+    # The built-in functions (see FEEL::Builtins), built once: they keep no
+    # state.
     def self.builtin_functions
       @builtin_functions ||= HashWithIndifferentAccess.new(Builtins.functions).freeze
     end
