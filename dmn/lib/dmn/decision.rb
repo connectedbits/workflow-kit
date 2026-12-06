@@ -5,6 +5,7 @@ module DMN
     attr_reader :id, :name, :expression, :variable, :information_requirements
 
     def self.from_json(json)
+      json = DMN.symbolize(json)
       information_requirements = json[:information_requirements] || json[:information_requirement]
       information_requirements = Array.wrap(information_requirements).map { |ir| InformationRequirement.from_json(ir) } if information_requirements
       variable = Variable.from_json(json[:variable]) if json[:variable]

@@ -93,6 +93,7 @@ module DMN
     include Typed
 
     def self.from_json(json)
+      json = DMN.symbolize(json)
       new(id: json[:id], text: json[:text]).tap { |expression| expression.type_ref = json[:type_ref] }
     end
 
@@ -111,6 +112,7 @@ module DMN
     attr_reader :id, :entries
 
     def self.from_json(json)
+      json = DMN.symbolize(json)
       entries = Array.wrap(json[:context_entries] || json[:context_entry]).map do |entry|
         entry ||= {}
         variable = entry[:variable] || {}
@@ -157,6 +159,7 @@ module DMN
     attr_reader :id, :function, :bindings
 
     def self.from_json(json)
+      json = DMN.symbolize(json)
       bindings = Array.wrap(json[:bindings] || json[:binding]).map do |binding|
         binding ||= {}
         name = binding[:name] || binding.dig(:parameter, :name)
@@ -205,6 +208,7 @@ module DMN
     attr_reader :id, :items
 
     def self.from_json(json)
+      json = DMN.symbolize(json)
       new(id: json[:id], items: Array.wrap(json[:items]).map { |item| Expression.from_json(item) })
     end
 
@@ -230,6 +234,7 @@ module DMN
     attr_reader :id, :columns, :rows
 
     def self.from_json(json)
+      json = DMN.symbolize(json)
       columns = Array.wrap(json[:columns] || json[:column]).map { |column| column.is_a?(Hash) ? column[:name] : column }
       rows = Array.wrap(json[:rows] || json[:row]).map do |row|
         Array.wrap(row.is_a?(Hash) ? row[:items] : row).map { |cell| Expression.from_json(cell) }
@@ -308,6 +313,7 @@ module DMN
     attr_reader :id, :kind, :parameters, :body
 
     def self.from_json(json)
+      json = DMN.symbolize(json)
       parameters = Array.wrap(json[:parameters] || json[:formal_parameter]).map do |parameter|
         Parameter.new(parameter[:name], parameter[:type_ref])
       end
@@ -346,6 +352,7 @@ module DMN
     attr_reader :id, :condition, :then_expression, :else_expression
 
     def self.from_json(json)
+      json = DMN.symbolize(json)
       new(id: json[:id], condition: Expression.from_json(json[:if]),
           then_expression: Expression.from_json(json[:then]), else_expression: Expression.from_json(json[:else]))
     end
@@ -379,6 +386,7 @@ module DMN
     attr_reader :id, :in_expression, :match
 
     def self.from_json(json)
+      json = DMN.symbolize(json)
       new(id: json[:id], in_expression: Expression.from_json(json[:in]), match: Expression.from_json(json[:match]))
     end
 
@@ -414,6 +422,7 @@ module DMN
     attr_reader :id, :variable, :in_expression, :body
 
     def self.from_json(json)
+      json = DMN.symbolize(json)
       new(id: json[:id], variable: json[:iterator_variable] || json[:variable],
           in_expression: Expression.from_json(json[:in]), body: Expression.from_json(json[body_key]))
     end

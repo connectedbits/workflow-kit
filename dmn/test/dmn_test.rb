@@ -63,10 +63,11 @@ module DMN
     end
 
     describe "round trip" do
-      # as_json output as is (symbol keys), and after real JSON (string keys).
+      # as_json output as is (symbol keys), after real JSON (string keys),
+      # and as a JSON string.
       def round_trips(definitions)
         json = definitions.as_json
-        { "as_json" => json, "JSON" => JSON.parse(JSON.generate(json)) }
+        { "as_json" => json, "JSON" => JSON.parse(JSON.generate(json)), "a JSON string" => JSON.generate(json) }
       end
 
       it "should read back what as_json writes, for every fixture" do
@@ -107,6 +108,37 @@ module DMN
             expected.nil? ? _(result).must_be_nil(message) : _(result).must_equal(expected, message)
           end
         end
+      end
+
+      it "should read each element's JSON with string keys" do
+        definitions = DMN.definitions_from_xml(fixture_source("test.dmn"))
+        decision = definitions.decisions.find(&:decision_table)
+        table = decision.decision_table
+        [
+          [Decision, decision],
+          [DecisionTable, table],
+          [Rule, table.rules.first],
+          [Input, table.inputs.first],
+          [Output, table.outputs.first],
+          [InformationRequirement, definitions.decisions.flat_map { |d| d.information_requirements.to_a }.first],
+          [FEEL::LiteralExpression, table.inputs.first.input_expression],
+          [FEEL::UnaryTests, table.rules.first.input_entries.first],
+        ].each do |type, element|
+          _(element).wont_be_nil type.name
+          json = element.as_json
+          _(type.from_json(JSON.parse(JSON.generate(json))).as_json).must_equal json, type.name
+        end
+      end
+
+      it "should unwrap XmlHasher's whole output" do
+        hash = XmlParser.parse(fixture_source("fine.dmn"), ordered: Definitions::ORDERED_ELEMENTS)
+        _(hash.keys).must_equal [:definitions]
+        _(DMN.definitions_from_json(hash).decisions.size).must_equal 1
+      end
+
+      it "should raise for definitions that aren't a hash or JSON" do
+        _ { DMN.definitions_from_json([]) }.must_raise ArgumentError
+        _ { DMN.definitions_from_json("not json") }.must_raise JSON::ParserError
       end
 
       it "should keep an input that has no input expression" do

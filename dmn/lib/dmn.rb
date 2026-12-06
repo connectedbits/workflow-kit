@@ -65,6 +65,14 @@ module DMN
 
   # Deprecated: nothing in DMN reads this configuration. FEEL evaluates every
   # expression, so its settings live in FEEL.config (functions, strict).
+  # A hash with symbol keys, all the way down, as the from_json methods
+  # read: one with string keys, as JSON.parse gives, is converted. Nested
+  # hashes are converted along with it, so one whose keys are already
+  # symbols is taken as it is.
+  def self.symbolize(json)
+    json.is_a?(Hash) && json.each_key.any?(String) ? json.deep_symbolize_keys : json
+  end
+
   def self.config
     warn_config_deprecated
     @config ||= Configuration.new

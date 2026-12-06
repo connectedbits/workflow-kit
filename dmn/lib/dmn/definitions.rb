@@ -16,11 +16,17 @@ module DMN
       Definitions.from_json(json[:definitions], imports: imports)
     end
 
-    # Takes a parsed hash, not a JSON string. Reads both the shape as_json
-    # writes (e.g. `decisions:`) and the one from_xml passes in (XmlHasher's
-    # output inside `definitions:`, e.g. `decision:`), with string or symbol keys.
+    # Takes a hash, or a JSON string. Reads both the shape as_json writes
+    # (e.g. `decisions:`) and the one from_xml passes in (XmlHasher's output
+    # inside `definitions:`, e.g. `decision:`), with string or symbol keys.
+    # XmlHasher's whole output, still wrapped in `definitions:`, is
+    # unwrapped.
     def self.from_json(json, imports: [])
+      json = JSON.parse(json) if json.is_a?(String)
+      raise ArgumentError, "definitions must be a Hash or a JSON string, not #{json.class}" unless json.is_a?(Hash)
+
       json = json.deep_symbolize_keys
+      json = json[:definitions] if json.keys == [:definitions] && json[:definitions].is_a?(Hash)
       elements = lambda do |plural, singular, type|
         Array.wrap(json[plural] || json[singular]).map { |element| type.from_json(element) }
       end

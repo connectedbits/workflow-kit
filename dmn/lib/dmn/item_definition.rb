@@ -10,6 +10,7 @@ module DMN
     attr_reader :id, :name, :type_ref, :is_collection, :item_components, :function_output_type_ref
 
     def self.from_json(json)
+      json = DMN.symbolize(json)
       json ||= {}
       function_item = json[:function_item]
       new(

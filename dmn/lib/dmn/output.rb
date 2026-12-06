@@ -8,6 +8,7 @@ module DMN
     # values the output may take, in decreasing priority (`"high", "low"`),
     # and the output when no rule matches.
     def self.from_json(json)
+      json = DMN.symbolize(json)
       output_values = FEEL::UnaryTests.from_json(json[:output_values]) if json[:output_values]
       default_output_entry = FEEL::LiteralExpression.from_json(json[:default_output_entry]) if json[:default_output_entry]
       Output.new(id: json[:id], label: json[:label], name: json[:name], type_ref: json[:type_ref],

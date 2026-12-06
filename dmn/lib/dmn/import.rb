@@ -12,6 +12,7 @@ module DMN
     attr_reader :name, :namespace, :import_type, :location_uri
 
     def self.from_json(json)
+      json = DMN.symbolize(json)
       json ||= {}
       new(name: json[:name].to_s, namespace: json[:namespace], import_type: json[:import_type], location_uri: json[:location_uri])
     end

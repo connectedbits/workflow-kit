@@ -5,6 +5,7 @@ module DMN
     attr_reader :id, :name, :type_ref
 
     def self.from_json(json)
+      json = DMN.symbolize(json)
       Variable.new(id: json[:id], name: json[:name], type_ref: json[:type_ref])
     end
 

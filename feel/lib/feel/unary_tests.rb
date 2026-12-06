@@ -4,8 +4,9 @@ module FEEL
   class UnaryTests < LiteralExpression
     attr_reader :id, :text
 
+    # With symbol or string keys.
     def self.from_json(json)
-      UnaryTests.new(id: json[:id], text: json[:text])
+      UnaryTests.new(id: json[:id] || json["id"], text: json[:text] || json["text"])
     end
 
     def tree

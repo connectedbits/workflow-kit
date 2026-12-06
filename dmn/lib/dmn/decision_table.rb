@@ -8,6 +8,7 @@ module DMN
     attr_reader :id, :hit_policy, :aggregation, :inputs, :outputs, :rules
 
     def self.from_json(json)
+      json = DMN.symbolize(json)
       inputs = Array.wrap(json[:inputs] || json[:input]).map { |input| Input.from_json(input) }
       outputs = Array.wrap(json[:outputs] || json[:output]).map { |output| Output.from_json(output) }
       rules = Array.wrap(json[:rules] || json[:rule]).map { |rule| Rule.from_json(rule) }

@@ -6,8 +6,9 @@ module FEEL
 
     attr_reader :id, :text
 
+    # With symbol or string keys.
     def self.from_json(json)
-      LiteralExpression.new(id: json[:id], text: json[:text])
+      LiteralExpression.new(id: json[:id] || json["id"], text: json[:text] || json["text"])
     end
 
     def initialize(id: nil, text:)

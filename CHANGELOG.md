@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- DMN: `DMN.decide(definitions_json:)`, `DMN.definitions_from_json` and
+  `Definitions.from_json` take a JSON string as well as a hash, and unwrap
+  XmlHasher's whole output, `{ definitions: ... }`, which loaded no
+  decisions before. Anything else raises ArgumentError.
 - DMN: imports of other DMN models (DMN 1.5 section 6.3.3). Give the
   imported models' definitions with `imports:` to `Definitions.from_xml`,
   `from_json`, `DMN.decide` and `DMN.definitions_from_xml`, or to
@@ -237,6 +241,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- DMN: the `from_json` of each element (Decision, DecisionTable, Rule,
+  Input, Output, Variable, InformationRequirement, and the boxed
+  expressions), and FEEL's LiteralExpression and UnaryTests, read string
+  keys too. Before, given string keys, they built empty elements without
+  an error.
 - FEEL: durations of different kinds don't combine: `duration("P1M") /
   duration("P1D")` is null (it was 30), and so is `duration("P1Y").days`.
   A time with an offset or zone compares by its instant, and a local date

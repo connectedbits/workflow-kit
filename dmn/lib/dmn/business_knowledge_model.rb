@@ -7,6 +7,7 @@ module DMN
     attr_reader :id, :name, :variable, :encapsulated_logic
 
     def self.from_json(json)
+      json = DMN.symbolize(json)
       json ||= {}
       variable = Variable.from_json(json[:variable]) if json[:variable]
       logic = FunctionDefinition.from_json(json[:encapsulated_logic]) if json.key?(:encapsulated_logic)
@@ -41,6 +42,7 @@ module DMN
     attr_reader :id, :name, :type_ref
 
     def self.from_json(json)
+      json = DMN.symbolize(json)
       json ||= {}
       new(id: json[:id], name: json[:name] || json.dig(:variable, :name), type_ref: json[:type_ref] || json.dig(:variable, :type_ref))
     end
@@ -65,6 +67,7 @@ module DMN
     attr_reader :id, :name, :type_ref, :output_decision_ids, :encapsulated_decision_ids, :input_decision_ids, :input_data_ids
 
     def self.from_json(json)
+      json = DMN.symbolize(json)
       json ||= {}
       ids = lambda do |plural, singular|
         Array.wrap(json[plural] || json[singular]).map { |ref| ref.is_a?(Hash) ? InformationRequirement.href_id(ref[:href].to_s) : ref }

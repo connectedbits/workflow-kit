@@ -7,6 +7,7 @@ module DMN
     attr_reader :id, :required_input_id, :required_decision_id, :required_input_namespace, :required_decision_namespace
 
     def self.from_json(json)
+      json = DMN.symbolize(json)
       # as_json writes the ids; XML has an href like "#decision_id".
       input_namespace, input_id = parse_href(json.dig(:required_input, :href))
       decision_namespace, decision_id = parse_href(json.dig(:required_decision, :href))

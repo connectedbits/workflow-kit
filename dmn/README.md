@@ -22,6 +22,16 @@ result = DMN.decide('fine_decision', definitions_xml: fixture_source("fine.dmn")
 # => { "amount" => 1000, "points" => 7 })
 ```
 
+Parsed definitions can be stored as JSON and loaded back without the XML:
+
+```ruby
+json = DMN.definitions_from_xml(fixture_source("fine.dmn")).as_json.to_json
+DMN.decide('fine_decision', definitions_json: json, variables:)
+```
+
+`definitions_json` (and `DMN.definitions_from_json`) takes a JSON string or
+a hash, with symbol or string keys.
+
 A model that imports others needs their definitions, which it finds by
 namespace. An imported model's input data go under the import's name:
 
