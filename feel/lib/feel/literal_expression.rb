@@ -112,8 +112,10 @@ module FEEL
       qualified_names.to_a
     end
 
+    # Built once: the functions keep no state. Each is marked as built in, so
+    # its parameters are named by FEEL::Parameters::BUILTINS.
     def self.builtin_functions
-      HashWithIndifferentAccess.new({
+      @builtin_functions ||= HashWithIndifferentAccess.new({
         # Conversion functions
         "string":           ->(from) {
           return if from.nil?
@@ -391,7 +393,7 @@ module FEEL
           return if date.nil?
           date.month
         },
-      })
+      }).each_value { |function| function.define_singleton_method(:feel_builtin?) { true } }.freeze
     end
 
     def as_json

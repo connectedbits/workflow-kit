@@ -708,16 +708,18 @@ module FEEL
     end
 
     class FunctionInvocation < Node
-      attr_reader :fn_name, :params, :properties
+      attr_reader :fn_name, :params, :properties, :named
 
-      def initialize(fn_name, params, properties = [])
+      # `params` are positional arguments, `named` NamedArguments.
+      def initialize(fn_name, params, properties = [], named = nil)
         @fn_name = fn_name
         @params = params
         @properties = properties
+        @named = named
       end
 
       def children
-        params || []
+        named ? [named] : (params || [])
       end
 
       def eval(context = {})
@@ -728,27 +730,79 @@ module FEEL
           return nil
         end
 
-        args = @params ? @params.map { |p| p.eval(context) } : []
+        args = if @named
+          @named.bind(Parameters.signatures(@fn_name, fn), context, @fn_name)
+        else
+          @params ? @params.map { |p| p.eval(context) } : []
+        end
+        return nil if args.nil?
 
         access_path(fn.call(*args), @properties)
       end
     end
 
-    class DateTimeLiteral < Node
-      attr_reader :keyword, :args, :properties
+    # A named argument of an invocation: `start position: 3`.
+    class NamedArgument < Node
+      attr_reader :name, :value
 
-      def initialize(keyword, args, properties = [])
-        @keyword = keyword
-        @args = args
-        @properties = properties
+      def initialize(name, value)
+        @name = name
+        @value = value
       end
 
       def children
+        [value]
+      end
+    end
+
+    # The named arguments of an invocation.
+    class NamedArguments < Node
+      attr_reader :arguments
+
+      def initialize(arguments)
+        @arguments = arguments
+      end
+
+      def children
+        arguments
+      end
+
+      # The positional arguments, for the first of `signatures` that fits the
+      # names given, or nil (null) when none does; strict mode raises then.
+      def bind(signatures, context, function_name)
+        values = @arguments.to_h { |argument| [argument.name, argument.value.eval(context)] }
+        args = Parameters.bind(signatures || [], values)
+        if args.nil? && FEEL.config.strict
+          raise EvaluationError, "#{function_name} has no parameters named #{values.keys.join(", ")}"
+        end
         args
+      end
+    end
+
+    class DateTimeLiteral < Node
+      attr_reader :keyword, :args, :properties, :named
+
+      # `args` are positional arguments, `named` NamedArguments.
+      def initialize(keyword, args, properties = [], named = nil)
+        @keyword = keyword
+        @args = args
+        @properties = properties
+        @named = named
+      end
+
+      def children
+        named ? [named] : args
       end
 
       def eval(context = {})
-        head_val = @args.first.eval(context)
+        values = if @named
+          @named.bind(Parameters::BUILTINS[@keyword], context, @keyword)
+        else
+          @args.map { |arg| arg.eval(context) }
+        end
+        return nil if values.nil? || values.empty?
+
+        head_val = values.first
         return nil if head_val.nil?
         already_temporal = head_val.is_a?(ActiveSupport::Duration) || head_val.is_a?(DateTime) || head_val.is_a?(Date) || head_val.is_a?(Time)
 
@@ -760,8 +814,8 @@ module FEEL
         when "time"
           Time.parse(head_val)
         when "duration"
-          if @args.length > 1
-            tail_val = @args[1].eval(context)
+          if values.length > 1
+            tail_val = values[1]
             (Date.parse(tail_val) - Date.parse(head_val)).to_i.days
           else
             ActiveSupport::Duration.parse(head_val)

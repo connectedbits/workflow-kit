@@ -16,6 +16,7 @@ end
 
 require "feel/configuration"
 require "feel/number"
+require "feel/parameters"
 require "feel/ast"
 require "feel/transform"
 require "feel/parser"

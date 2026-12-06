@@ -32,9 +32,20 @@ module FEEL
       AST::FunctionInvocation.new(fn_name, param_list, property)
     }
 
+    # Named arguments: `name: value`.
+    rule(param_name: simple(:name), param_value: simple(:value)) { AST::NamedArgument.new(name.to_s, value) }
+    rule(named_list: subtree(:arguments)) { AST::NamedArguments.new(Array.wrap(arguments)) }
+    rule(fn_name: simple(:name_node), fn_named_params: simple(:named), fn_property: sequence(:property)) {
+      fn_name = name_node.is_a?(AST::QualifiedName) ? name_node.text : name_node.to_s
+      AST::FunctionInvocation.new(fn_name, nil, property, named)
+    }
+
     # Date/time literal
     rule(dt_keyword: simple(:kw), dt_head: simple(:head), dt_tail: sequence(:tail), dt_property: sequence(:property)) {
       AST::DateTimeLiteral.new(kw.to_s, [head] + tail, property)
+    }
+    rule(dt_keyword: simple(:kw), dt_named_params: simple(:named), dt_property: sequence(:property)) {
+      AST::DateTimeLiteral.new(kw.to_s, nil, property, named)
     }
 
     # Path expression

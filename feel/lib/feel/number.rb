@@ -107,7 +107,10 @@ module FEEL
     def external_function(function)
       return function unless function.respond_to?(:call)
 
-      ->(*args) { function.call(*args.map { |arg| external(arg) }) }
+      wrapper = ->(*args) { function.call(*args.map { |arg| external(arg) }) }
+      # Its parameters name the arguments of a call with named ones.
+      wrapper.define_singleton_method(:feel_parameters) { function.parameters }
+      wrapper
     end
 
     # A number as text, e.g. "3.5" rather than BigDecimal's "0.35e1".

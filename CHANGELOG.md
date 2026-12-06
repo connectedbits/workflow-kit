@@ -26,6 +26,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: path expressions on any expression, e.g. `{a: 1}.a`, `(x).a.b`,
   `f(x).a.b` and `@"2020-03-04".month`. A path on a list of contexts maps
   over it, so `[{x: 1}, {x: 2}].x` is `[1, 2]`.
+- FEEL: named parameters, e.g. `substring(string: "foobar", start position: 3)`,
+  in any order. Built-in functions use the parameter names of DMN 1.5
+  section 10.3.4. Functions supplied from Ruby use their Ruby parameter names,
+  with `_` read as a space, so `->(first_name) { ... }` takes `first name:`.
+  A name the function doesn't have makes the invocation null, or raises
+  `FEEL::EvaluationError` in strict mode.
 - BPMN: signal events. A process with a signal event no longer fails to load.
   Throwing a signal, from an event or with `execution.throw_signal("Go")`,
   triggers every event waiting for it in the process and its subprocesses.

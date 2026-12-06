@@ -81,18 +81,11 @@ compliance-level-3/0040-singlenestedcontext/0040-singlenestedcontext-test-01#003
 compliance-level-3/0041-multiple-nestedcontext/0041-multiple-nestedcontext-test-01#001  # FAILURE: Boxed Context: expected 0.27786935494327668e4, got nil
 compliance-level-3/0041-multiple-nestedcontext/0041-multiple-nestedcontext-test-01#002  # FAILURE: Boxed Context: expected 0.5491175498364003e3, got nil
 compliance-level-3/0041-multiple-nestedcontext/0041-multiple-nestedcontext-test-01#003  # FAILURE: Boxed Context: expected 0.27581160998965915e4, got nil
-compliance-level-3/0050-feel-abs-function/0050-feel-abs-function-test-01#006  # ERROR: decision006: FEEL::LiteralExpression::Invalid Invalid expression: "abs(n:-1)"
-compliance-level-3/0051-feel-sqrt-function/0051-feel-sqrt-function-test-01#006  # ERROR: decision006: FEEL::LiteralExpression::Invalid Invalid expression: "sqrt(number:4)"
-compliance-level-3/0052-feel-exp-function/0052-feel-exp-function-test-01#006  # ERROR: decision006: FEEL::LiteralExpression::Invalid Invalid expression: "exp(number:4)"
 compliance-level-3/0053-feel-log-function/0053-feel-log-function-test-01#003  # FAILURE: decision003: expected nil, got -Infinity
-compliance-level-3/0053-feel-log-function/0053-feel-log-function-test-01#006  # ERROR: decision006: FEEL::LiteralExpression::Invalid Invalid expression: "log(number:4)"
-compliance-level-3/0054-feel-even-function/0054-feel-even-function-test-01#006  # ERROR: decision006: FEEL::LiteralExpression::Invalid Invalid expression: "even(number:4)"
 compliance-level-3/0054-feel-even-function/0054-feel-even-function-test-01#011  # FAILURE: decision011: expected nil, got true
 compliance-level-3/0054-feel-even-function/0054-feel-even-function-test-01#012  # FAILURE: decision012: expected nil, got true
-compliance-level-3/0055-feel-odd-function/0055-feel-odd-function-test-01#006  # ERROR: decision006: FEEL::LiteralExpression::Invalid Invalid expression: "odd(number:4)"
 compliance-level-3/0055-feel-odd-function/0055-feel-odd-function-test-01#011  # FAILURE: decision011: expected nil, got false
 compliance-level-3/0055-feel-odd-function/0055-feel-odd-function-test-01#012  # FAILURE: decision012: expected nil, got false
-compliance-level-3/0056-feel-modulo-function/0056-feel-modulo-function-test-01#006  # ERROR: decision006: FEEL::LiteralExpression::Invalid Invalid expression: "modulo(dividend:10, divisor:4)"
 compliance-level-3/0056-feel-modulo-function/0056-feel-modulo-function-test-01#009  # FAILURE: decision009: expected nil, got "10"
 compliance-level-3/0056-feel-modulo-function/0056-feel-modulo-function-test-01#011  # FAILURE: decision011: expected nil, got 0 seconds
 compliance-level-3/0056-feel-modulo-function/0056-feel-modulo-function-test-01#012  # FAILURE: decision012: expected nil, got 0 seconds
@@ -105,7 +98,7 @@ compliance-level-3/0058-feel-number-function/0058-feel-number-function-test-01#0
 compliance-level-3/0058-feel-number-function/0058-feel-number-function-test-01#006  # ERROR: decision006: ArgumentError wrong number of arguments (given 3, expected 1)
 compliance-level-3/0058-feel-number-function/0058-feel-number-function-test-01#007  # ERROR: decision007: ArgumentError wrong number of arguments (given 3, expected 1)
 compliance-level-3/0058-feel-number-function/0058-feel-number-function-test-01#008  # ERROR: decision008: ArgumentError wrong number of arguments (given 3, expected 1)
-compliance-level-3/0058-feel-number-function/0058-feel-number-function-test-01#013  # ERROR: decision013: FEEL::LiteralExpression::Invalid Invalid expression: "number(from: \"1.000.000,01\", decimal separator:\",\", grouping separator:\".\")"
+compliance-level-3/0058-feel-number-function/0058-feel-number-function-test-01#013  # ERROR: decision013: ArgumentError wrong number of arguments (given 3, expected 1)
 compliance-level-3/0059-feel-all-function/0059-feel-all-function-test-01#003  # FAILURE: decision003: expected nil, got false
 compliance-level-3/0059-feel-all-function/0059-feel-all-function-test-01#004  # FAILURE: decision004: expected nil, got true
 compliance-level-3/0059-feel-all-function/0059-feel-all-function-test-01#006  # ERROR: decision006: NoMethodError undefined method 'all?' for true
@@ -113,24 +106,20 @@ compliance-level-3/0059-feel-all-function/0059-feel-all-function-test-01#007  # 
 compliance-level-3/0059-feel-all-function/0059-feel-all-function-test-01#010  # ERROR: decision010: ArgumentError wrong number of arguments (given 3, expected 1)
 compliance-level-3/0059-feel-all-function/0059-feel-all-function-test-01#011  # ERROR: decision011: ArgumentError wrong number of arguments (given 3, expected 1)
 compliance-level-3/0059-feel-all-function/0059-feel-all-function-test-01#012  # ERROR: decision012: ArgumentError wrong number of arguments (given 3, expected 1)
-compliance-level-3/0059-feel-all-function/0059-feel-all-function-test-01#015  # ERROR: decision015: FEEL::LiteralExpression::Invalid Invalid expression: "all(list:[true, false, true])"
-compliance-level-3/0059-feel-all-function/0059-feel-all-function-test-01#016  # ERROR: decision016: FEEL::LiteralExpression::Invalid Invalid expression: "all(list:[true, true, true])"
-compliance-level-3/0059-feel-all-function/0059-feel-all-function-test-01#017  # ERROR: decision017: FEEL::LiteralExpression::Invalid Invalid expression: "all(list:[true, null, true])"
+compliance-level-3/0059-feel-all-function/0059-feel-all-function-test-01#017  # FAILURE: decision017: expected nil, got false
 compliance-level-3/0060-feel-any-function/0060-feel-any-function-test-01#004  # FAILURE: decision004: expected nil, got true
 compliance-level-3/0060-feel-any-function/0060-feel-any-function-test-01#006  # ERROR: decision006: NoMethodError undefined method 'any?' for true
 compliance-level-3/0060-feel-any-function/0060-feel-any-function-test-01#007  # ERROR: decision007: NoMethodError undefined method 'any?' for false
 compliance-level-3/0060-feel-any-function/0060-feel-any-function-test-01#010  # ERROR: decision010: ArgumentError wrong number of arguments (given 3, expected 1)
 compliance-level-3/0060-feel-any-function/0060-feel-any-function-test-01#011  # ERROR: decision011: ArgumentError wrong number of arguments (given 2, expected 1)
 compliance-level-3/0060-feel-any-function/0060-feel-any-function-test-01#012  # ERROR: decision012: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/0060-feel-any-function/0060-feel-any-function-test-01#015  # ERROR: decision015: FEEL::LiteralExpression::Invalid Invalid expression: "any(list:[true, false, true])"
-compliance-level-3/0060-feel-any-function/0060-feel-any-function-test-01#016  # ERROR: decision016: FEEL::LiteralExpression::Invalid Invalid expression: "any(list:[false, false])"
-compliance-level-3/0060-feel-any-function/0060-feel-any-function-test-01#017  # ERROR: decision017: FEEL::LiteralExpression::Invalid Invalid expression: "any(list:[null, false])"
+compliance-level-3/0060-feel-any-function/0060-feel-any-function-test-01#017  # FAILURE: decision017: expected nil, got false
 compliance-level-3/0061-feel-median-function/0061-feel-median-function-test-01#002  # FAILURE: decision002: expected 6, got 7
 compliance-level-3/0061-feel-median-function/0061-feel-median-function-test-01#006  # FAILURE: decision006: expected 0.25e1, got 3
 compliance-level-3/0061-feel-median-function/0061-feel-median-function-test-01#008  # ERROR: decision008: NoMethodError undefined method 'sort' for an instance of Integer
 compliance-level-3/0061-feel-median-function/0061-feel-median-function-test-01#009  # ERROR: decision009: ArgumentError wrong number of arguments (given 5, expected 1)
 compliance-level-3/0061-feel-median-function/0061-feel-median-function-test-01#010  # ERROR: decision010: ArgumentError wrong number of arguments (given 4, expected 1)
-compliance-level-3/0061-feel-median-function/0061-feel-median-function-test-01#011  # ERROR: decision011: FEEL::LiteralExpression::Invalid Invalid expression: "median(list:[8, 2, 5, 7])"
+compliance-level-3/0061-feel-median-function/0061-feel-median-function-test-01#011  # FAILURE: decision011: expected 6, got 7
 compliance-level-3/0062-feel-mode-function/0062-feel-mode-function-test-01#001  # FAILURE: decision001: expected [6], got 6
 compliance-level-3/0062-feel-mode-function/0062-feel-mode-function-test-01#002  # FAILURE: decision002: expected [1, 3, 6], got 3
 compliance-level-3/0062-feel-mode-function/0062-feel-mode-function-test-01#005  # FAILURE: decision005: expected nil, got 1
@@ -138,14 +127,13 @@ compliance-level-3/0062-feel-mode-function/0062-feel-mode-function-test-01#006  
 compliance-level-3/0062-feel-mode-function/0062-feel-mode-function-test-01#007  # ERROR: decision007: NoMethodError undefined method 'first' for nil
 compliance-level-3/0062-feel-mode-function/0062-feel-mode-function-test-01#008  # ERROR: decision008: NoMethodError undefined method 'group_by' for an instance of Integer
 compliance-level-3/0062-feel-mode-function/0062-feel-mode-function-test-01#009  # ERROR: decision009: ArgumentError wrong number of arguments (given 5, expected 1)
-compliance-level-3/0062-feel-mode-function/0062-feel-mode-function-test-01#011  # ERROR: decision011: FEEL::LiteralExpression::Invalid Invalid expression: "mode(list:[6, 3, 9, 6, 6])"
+compliance-level-3/0062-feel-mode-function/0062-feel-mode-function-test-01#011  # FAILURE: decision011: expected [6], got 6
 compliance-level-3/0063-feel-stddev-function/0063-feel-stddev-function-test-01#001  # FAILURE: decision001: expected 0.20816659994661e1, got 1.8027756377319946
 compliance-level-3/0063-feel-stddev-function/0063-feel-stddev-function-test-01#008_a  # FAILURE: decision008_a: expected nil, got 0.0
 compliance-level-3/0063-feel-stddev-function/0063-feel-stddev-function-test-01#009  # ERROR: decision009: ArgumentError wrong number of arguments (given 4, expected 1)
-compliance-level-3/0063-feel-stddev-function/0063-feel-stddev-function-test-01#011  # ERROR: decision011: FEEL::LiteralExpression::Invalid Invalid expression: "stddev(list:[2, 4, 7, 5])"
+compliance-level-3/0063-feel-stddev-function/0063-feel-stddev-function-test-01#011  # FAILURE: decision011: expected 0.20816659994661e1, got 1.8027756377319946
 compliance-level-3/0067-feel-split-function/0067-feel-split-function-test-01#001  # FAILURE: decision001: expected ["John", "Doe"], got ["John Doe"]
 compliance-level-3/0067-feel-split-function/0067-feel-split-function-test-01#001_a  # FAILURE: decision001_a: expected ["a", "b", "c", "", ""], got ["a", "b", "c"]
-compliance-level-3/0067-feel-split-function/0067-feel-split-function-test-01#006  # ERROR: decision006: FEEL::LiteralExpression::Invalid Invalid expression: "split(delimiter: \",\", string:\"foo,bar\")"
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#boolean_008  # FAILURE: boolean_008: expected nil, got false
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#boolean_009  # FAILURE: boolean_009: expected nil, got false
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#number_007  # FAILURE: number_007: expected nil, got false
@@ -381,9 +369,8 @@ compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#liter
 compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#literal_012  # FAILURE: literal_012: expected 0.123456e4, got nil
 compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#varargs_001  # FAILURE: varargs_001: expected "foo bar", got nil
 compliance-level-3/0080-feel-getvalue-function/0080-feel-getvalue-function-test-01#decision_005  # FAILURE: decision_005: expected nil, got "foo"
-compliance-level-3/0080-feel-getvalue-function/0080-feel-getvalue-function-test-01#decision_007  # ERROR: decision_007: FEEL::LiteralExpression::Invalid Invalid expression: "get value(key:\"a\", m:{a: \"foo\"})"
 compliance-level-3/0081-feel-getentries-function/0081-feel-getentries-function-test-01#decision_004  # FAILURE: decision_004: expected [{"key" => "a", "value" => "foo"}, {"key" => "b", "value" => "bar"}], got [["a", "foo"], ["b", "bar"]]
-compliance-level-3/0081-feel-getentries-function/0081-feel-getentries-function-test-01#decision_005  # ERROR: decision_005: FEEL::LiteralExpression::Invalid Invalid expression: "get entries(m:{a: \"foo\", b: \"bar\"})"
+compliance-level-3/0081-feel-getentries-function/0081-feel-getentries-function-test-01#decision_005  # FAILURE: decision_005: expected [{"key" => "a", "value" => "foo"}, {"key" => "b", "value" => "bar"}], got [["a", "foo"], ["b", "bar"]]
 compliance-level-3/0081-feel-getentries-function/0081-feel-getentries-function-test-01#decision_008  # FAILURE: decision_008: expected nil, got [1, 2, 3]
 compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_001  # FAILURE: decision_001: expected nil, got 2
 compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_003  # FAILURE: decision_003: expected nil, got [1, 2, "foo"]
@@ -402,9 +389,8 @@ compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decisionService
 compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decisionService_002  # UNSUPPORTED: decision service invocation
 compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decisionService_002_b  # UNSUPPORTED: decision service invocation
 compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decisionService_002_c  # FAILURE: ds_invoke_002_with_singleton_list: expected "foo", got nil
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_context_01  # ERROR: decision_context_01: FEEL::LiteralExpression::Invalid Invalid expression: "context(entries: [{key:\"a\", value:1}, {key:\"b\", value:2}])"
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_context_02  # ERROR: decision_context_02: FEEL::LiteralExpression::Invalid Invalid expression: "context(entries: [{key:\"a\", value:1}, {key:\"b\", value:2}])"
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_context_03  # ERROR: decision_context_03: FEEL::LiteralExpression::Invalid Invalid expression: "context(entries: [{key:\"a\", value:1}, {key:\"b\", value:2}])"
+compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_context_01  # FAILURE: decision_context_01: expected {"a" => 1, "b" => 2}, got nil
+compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_context_02  # FAILURE: decision_context_02: expected {"a" => 1, "b" => 2}, got nil
 compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#decision_001  # FAILURE: decision_001: expected 1, got 5
 compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#decision_001_a  # FAILURE: decision_001_a: expected 1, got 7
 compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#decision_001_b  # FAILURE: decision_001_b: expected true, got false
@@ -426,9 +412,9 @@ compliance-level-3/0085-decision-services/0085-decision-services-test-01#002_c  
 compliance-level-3/0085-decision-services/0085-decision-services-test-01#003  # UNSUPPORTED: decision service invocation
 compliance-level-3/0085-decision-services/0085-decision-services-test-01#004  # FAILURE: decision_004_1: expected "foo", got nil
 compliance-level-3/0085-decision-services/0085-decision-services-test-01#006  # FAILURE: decision_006_1: expected "foo bar", got nil
-compliance-level-3/0085-decision-services/0085-decision-services-test-01#009  # ERROR: decision_009_1: FEEL::LiteralExpression::Invalid Invalid expression: "decisionService_009(decision_009_3: \"bar\")"
+compliance-level-3/0085-decision-services/0085-decision-services-test-01#009  # FAILURE: decision_009_1: expected "foo bar", got nil
 compliance-level-3/0085-decision-services/0085-decision-services-test-01#011  # FAILURE: decision_011_1: expected "A B C D", got nil
-compliance-level-3/0085-decision-services/0085-decision-services-test-01#012  # ERROR: decision_012_1: FEEL::LiteralExpression::Invalid Invalid expression: "decisionService_012(decision_012_3: \"C\", inputData_012_1: \"A\", decision_012_4: \"D\", 
+compliance-level-3/0085-decision-services/0085-decision-services-test-01#012  # FAILURE: decision_012_1: expected "A B C D", got nil
 compliance-level-3/0085-decision-services/0085-decision-services-test-01#013  # FAILURE: decision_013_1: expected {"decisionService_013" => "A B", "inputData_013_1" => "C", "decision_013_3" => "D"}, got nil
 compliance-level-3/0085-decision-services/0085-decision-services-test-01#014  # FAILURE: decision_014_1: expected {"inputData_014_1" => "C", "decision_014_3" => "D", "decisionService_014" => "A B"}, got nil
 compliance-level-3/0085-decision-services/0085-decision-services-test-01#015  # UNSUPPORTED: decision service invocation
@@ -466,20 +452,15 @@ compliance-level-3/0093-feel-at-literals/0093-feel-at-literals-test-01#datetime_
 compliance-level-3/0093-feel-at-literals/0093-feel-at-literals-test-01#time_006  # FAILURE: time_006: expected "10:30:11@Australia/Melbourne", got "2026-12-05 10:30:11 -0500"
 compliance-level-3/0094-feel-product-function/0094-feel-product-function-test-01#007  # ERROR: decision007: ArgumentError wrong number of arguments (given 3, expected 1)
 compliance-level-3/0094-feel-product-function/0094-feel-product-function-test-01#008  # ERROR: decision008: NoMethodError undefined method 'inject' for an instance of Integer
-compliance-level-3/0094-feel-product-function/0094-feel-product-function-test-01#011  # ERROR: decision011: FEEL::LiteralExpression::Invalid Invalid expression: "product(list:[6, 3, 9, 6, 6])"
-compliance-level-3/0095-feel-day-of-year-function/0095-feel-day-of-year-function-test-01#date_006  # ERROR: date_006: FEEL::LiteralExpression::Invalid Invalid expression: "day of year(date: @\"2019-09-17\")"
-compliance-level-3/0095-feel-day-of-year-function/0095-feel-day-of-year-function-test-01#datetime_005  # ERROR: datetime_005: FEEL::LiteralExpression::Invalid Invalid expression: "day of year(date: @\"2019-09-17T10:10:10\")"
 compliance-level-3/0096-feel-day-of-week-function/0096-feel-day-of-week-function-test-01#date_001  # FAILURE: date_001: expected {"_2021-01-11" => "Monday", "_2021-01-12" => "Tuesday", "_2021-01-13" => "Wednesday", "_2021-01-14" => "Thursday", "_2021-01-15" => "Friday",
-compliance-level-3/0096-feel-day-of-week-function/0096-feel-day-of-week-function-test-01#date_002  # ERROR: date_002: FEEL::LiteralExpression::Invalid Invalid expression: "day of week(date: @\"2019-09-17\")"
+compliance-level-3/0096-feel-day-of-week-function/0096-feel-day-of-week-function-test-01#date_002  # FAILURE: date_002: expected "Tuesday", got 2
 compliance-level-3/0096-feel-day-of-week-function/0096-feel-day-of-week-function-test-01#datetime_001  # FAILURE: date_001: expected {"_2021-01-11" => "Monday", "_2021-01-12" => "Tuesday", "_2021-01-13" => "Wednesday", "_2021-01-14" => "Thursday", "_2021-01-15" => "Friday",
-compliance-level-3/0096-feel-day-of-week-function/0096-feel-day-of-week-function-test-01#datetime_002  # ERROR: datetime_002: FEEL::LiteralExpression::Invalid Invalid expression: "day of week(date: @\"2019-09-17T10:10:10\")"
+compliance-level-3/0096-feel-day-of-week-function/0096-feel-day-of-week-function-test-01#datetime_002  # FAILURE: datetime_002: expected "Tuesday", got 2
 compliance-level-3/0097-feel-month-of-year-function/0097-feel-month-of-year-function-test-01#date_001  # FAILURE: date_001: expected {"_2021-01-01" => "January", "_2021-02-01" => "February", "_2021-03-01" => "March", "_2021-04-01" => "April", "_2021-05-01" => "May", "_2021-
-compliance-level-3/0097-feel-month-of-year-function/0097-feel-month-of-year-function-test-01#date_002  # ERROR: date_002: FEEL::LiteralExpression::Invalid Invalid expression: "month of year(date: @\"2019-09-17\")"
+compliance-level-3/0097-feel-month-of-year-function/0097-feel-month-of-year-function-test-01#date_002  # FAILURE: date_002: expected "September", got 9
 compliance-level-3/0097-feel-month-of-year-function/0097-feel-month-of-year-function-test-01#datetime_001  # FAILURE: date_001: expected {"_2021-01-01" => "January", "_2021-02-01" => "February", "_2021-03-01" => "March", "_2021-04-01" => "April", "_2021-05-01" => "May", "_2021-
-compliance-level-3/0097-feel-month-of-year-function/0097-feel-month-of-year-function-test-01#datetime_002  # ERROR: datetime_002: FEEL::LiteralExpression::Invalid Invalid expression: "month of year(date: @\"2019-09-17T10:10:10\")"
-compliance-level-3/0098-feel-week-of-year-function/0098-feel-week-of-year-function-test-01#date_007  # ERROR: date_007: FEEL::LiteralExpression::Invalid Invalid expression: "week of year(date: @\"2019-09-17\")"
+compliance-level-3/0097-feel-month-of-year-function/0097-feel-month-of-year-function-test-01#datetime_002  # FAILURE: datetime_002: expected "September", got 9
 compliance-level-3/0098-feel-week-of-year-function/0098-feel-week-of-year-function-test-01#date_008  # FAILURE: date_008: expected [53, 1, 1], got nil
-compliance-level-3/0098-feel-week-of-year-function/0098-feel-week-of-year-function-test-01#datetime_005  # ERROR: datetime_005: FEEL::LiteralExpression::Invalid Invalid expression: "week of year(date: @\"2019-09-17T10:10:10\")"
 compliance-level-3/0099-arithmetic-negation/0099-arithmetic-negation-test-01#decision_003_a  # FAILURE: decision_003_a: expected 1 day, got nil
 compliance-level-3/0099-arithmetic-negation/0099-arithmetic-negation-test-01#decision_004_a  # FAILURE: decision_004_a: expected 1 year, got nil
 compliance-level-3/0099-arithmetic-negation/0099-arithmetic-negation-test-01#decision_012  # ERROR: decision_012: FEEL::LiteralExpression::Invalid Invalid expression: "-(function(a) a)(10)"
@@ -680,12 +661,10 @@ compliance-level-3/0103-feel-is-function/0103-feel-is-function-test-01#dt_durati
 compliance-level-3/0103-feel-is-function/0103-feel-is-function-test-01#ym_duration_001  # FAILURE: ym_duration_001: expected true, got nil
 compliance-level-3/0103-feel-is-function/0103-feel-is-function-test-01#ym_duration_002  # FAILURE: ym_duration_002: expected true, got nil
 compliance-level-3/0103-feel-is-function/0103-feel-is-function-test-01#zero_duration_001  # FAILURE: zero_duration_001: expected false, got nil
-compliance-level-3/0103-feel-is-function/0103-feel-is-function-test-01#named_params_001  # ERROR: named_params_001: FEEL::LiteralExpression::Invalid Invalid expression: "is(value1: @\"2021-02-13\" , value2: @\"2021-02-13\")"
-compliance-level-3/0103-feel-is-function/0103-feel-is-function-test-01#named_params_002  # ERROR: named_params_002: FEEL::LiteralExpression::Invalid Invalid expression: "is(value1: @\"2021-02-13\")"
-compliance-level-3/0103-feel-is-function/0103-feel-is-function-test-01#named_params_003  # ERROR: named_params_003: FEEL::LiteralExpression::Invalid Invalid expression: "is(value2: @\"2021-02-13\")"
+compliance-level-3/0103-feel-is-function/0103-feel-is-function-test-01#named_params_001  # FAILURE: named_params_001: expected true, got nil
+compliance-level-3/0103-feel-is-function/0103-feel-is-function-test-01#named_params_002  # FAILURE: named_params_002: expected false, got nil
+compliance-level-3/0103-feel-is-function/0103-feel-is-function-test-01#named_params_003  # FAILURE: named_params_003: expected false, got nil
 compliance-level-3/1100-feel-decimal-function/1100-feel-decimal-function-test-01#004_bb6f445d2c  # FAILURE: feel-decimal-function_004_bb6f445d2c: expected 2, got 3
-compliance-level-3/1100-feel-decimal-function/1100-feel-decimal-function-test-01#009_398b94286e  # ERROR: feel-decimal-function_009_398b94286e: FEEL::LiteralExpression::Invalid Invalid expression: "decimal(n:15/7,scale:3)"
-compliance-level-3/1100-feel-decimal-function/1100-feel-decimal-function-test-01#010_4b46e59c8b  # ERROR: feel-decimal-function_010_4b46e59c8b: FEEL::LiteralExpression::Invalid Invalid expression: "decimal(n:15/78*2,scale:3)"
 compliance-level-3/1101-feel-floor-function/1101-feel-floor-function-test-01#004  # ERROR: decision004: ArgumentError wrong number of arguments (given 2, expected 1)
 compliance-level-3/1101-feel-floor-function/1101-feel-floor-function-test-01#005  # ERROR: decision005: ArgumentError wrong number of arguments (given 2, expected 1)
 compliance-level-3/1102-feel-ceiling-function/1102-feel-ceiling-function-test-01#004  # ERROR: decision004: ArgumentError wrong number of arguments (given 2, expected 1)
@@ -696,29 +675,16 @@ compliance-level-3/1103-feel-substring-function/1103-feel-substring-function-tes
 compliance-level-3/1103-feel-substring-function/1103-feel-substring-function-test-01#007_3e021f33a8  # FAILURE: feel-substring-function_007_3e021f33a8: expected "a", got "b"
 compliance-level-3/1103-feel-substring-function/1103-feel-substring-function-test-01#008_ddeffdc93e  # FAILURE: feel-substring-function_008_ddeffdc93e: expected " ", got "b"
 compliance-level-3/1103-feel-substring-function/1103-feel-substring-function-test-01#009_b52405c384  # FAILURE: feel-substring-function_009_b52405c384: expected "foobar", got nil
-compliance-level-3/1103-feel-substring-function/1103-feel-substring-function-test-01#011_a559ce6410  # ERROR: feel-substring-function_011_a559ce6410: FEEL::LiteralExpression::Invalid Invalid expression: "substring(string:\"foobar\",start position :3)"
-compliance-level-3/1104-feel-string-length-function/1104-feel-string-length-function-test-01#004_f4c02fac3d  # ERROR: feel-string-length-function_004_f4c02fac3d: FEEL::LiteralExpression::Invalid Invalid expression: "string length(string:\"xyz123\")"
-compliance-level-3/1104-feel-string-length-function/1104-feel-string-length-function-test-01#005_ca834dabac  # ERROR: feel-string-length-function_005_ca834dabac: FEEL::LiteralExpression::Invalid Invalid expression: "string length(string:\"aaaaa dddd\")"
-compliance-level-3/1104-feel-string-length-function/1104-feel-string-length-function-test-01#006_6c4930a0eb  # ERROR: feel-string-length-function_006_6c4930a0eb: FEEL::LiteralExpression::Invalid Invalid expression: "string length(string:\"aaaaa dddd \")"
-compliance-level-3/1105-feel-upper-case-function/1105-feel-upper-case-function-test-01#006_d9bd3c14bc  # ERROR: feel-upper-case-function_006_d9bd3c14bc: FEEL::LiteralExpression::Invalid Invalid expression: "upper case(string:\"AbDcF\")"
-compliance-level-3/1105-feel-upper-case-function/1105-feel-upper-case-function-test-01#007_31fc6c1967  # ERROR: feel-upper-case-function_007_31fc6c1967: FEEL::LiteralExpression::Invalid Invalid expression: "upper case(string:\"xyZ \")"
-compliance-level-3/1105-feel-upper-case-function/1105-feel-upper-case-function-test-01#008_26e369a9d9  # ERROR: feel-upper-case-function_008_26e369a9d9: FEEL::LiteralExpression::Invalid Invalid expression: "upper case(string:\"123ABC\")"
-compliance-level-3/1106-feel-lower-case-function/1106-feel-lower-case-function-test-01#007_a2ce59499a  # ERROR: feel-lower-case-function_007_a2ce59499a: FEEL::LiteralExpression::Invalid Invalid expression: "lower case(string:\"AbDcF\")"
-compliance-level-3/1106-feel-lower-case-function/1106-feel-lower-case-function-test-01#008_9913ad454f  # ERROR: feel-lower-case-function_008_9913ad454f: FEEL::LiteralExpression::Invalid Invalid expression: "lower case(string:\"xyZ \")"
-compliance-level-3/1106-feel-lower-case-function/1106-feel-lower-case-function-test-01#009_78e6b2969b  # ERROR: feel-lower-case-function_009_78e6b2969b: FEEL::LiteralExpression::Invalid Invalid expression: "lower case(string:\"123ABC\")"
+compliance-level-3/1103-feel-substring-function/1103-feel-substring-function-test-01#011_a559ce6410  # ERROR: feel-substring-function_011_a559ce6410: ArgumentError wrong number of arguments (given 2, expected 3)
 compliance-level-3/1107-feel-substring-before-function/1107-feel-substring-before-function-test-01#003_60bc15bade  # FAILURE: feel-substring-before-function_003_60bc15bade: expected "", got "foobar"
 compliance-level-3/1107-feel-substring-before-function/1107-feel-substring-before-function-test-01#004_6f93aa7654  # FAILURE: feel-substring-before-function_004_6f93aa7654: expected "", got nil
 compliance-level-3/1107-feel-substring-before-function/1107-feel-substring-before-function-test-01#005_c8e030633c  # FAILURE: feel-substring-before-function_005_c8e030633c: expected "", got "a"
-compliance-level-3/1107-feel-substring-before-function/1107-feel-substring-before-function-test-01#008_501b0a5990  # ERROR: feel-substring-before-function_008_501b0a5990: FEEL::LiteralExpression::Invalid Invalid expression: "substring before(string:\"foobar\",match:\"bar\")"
-compliance-level-3/1107-feel-substring-before-function/1107-feel-substring-before-function-test-01#009_a79c5a4111  # ERROR: feel-substring-before-function_009_a79c5a4111: FEEL::LiteralExpression::Invalid Invalid expression: "substring before(string:\"foobar\",match:\"b\")"
 compliance-level-3/1108-feel-substring-after-function/1108-feel-substring-after-function-test-01#002_f20d66fc1e  # FAILURE: feel-substring-after-function_002_f20d66fc1e: expected "obar", got "bar"
 compliance-level-3/1108-feel-substring-after-function/1108-feel-substring-after-function-test-01#003_367612fc8b  # FAILURE: feel-substring-after-function_003_367612fc8b: expected "", got "foobar"
 compliance-level-3/1108-feel-substring-after-function/1108-feel-substring-after-function-test-01#004_e448ee2dad  # FAILURE: feel-substring-after-function_004_e448ee2dad: expected "", got nil
 compliance-level-3/1108-feel-substring-after-function/1108-feel-substring-after-function-test-01#005_429efdafd0  # FAILURE: feel-substring-after-function_005_429efdafd0: expected "", got nil
 compliance-level-3/1108-feel-substring-after-function/1108-feel-substring-after-function-test-01#006_bf89d6b618  # FAILURE: feel-substring-after-function_006_bf89d6b618: expected "abc", got "c"
 compliance-level-3/1108-feel-substring-after-function/1108-feel-substring-after-function-test-01#007_529baaeb0b  # FAILURE: feel-substring-after-function_007_529baaeb0b: expected "", got "ab"
-compliance-level-3/1108-feel-substring-after-function/1108-feel-substring-after-function-test-01#009_712fe2842f  # ERROR: feel-substring-after-function_009_712fe2842f: FEEL::LiteralExpression::Invalid Invalid expression: "substring after(string:\"foobar\",match:\"ob\")"
-compliance-level-3/1108-feel-substring-after-function/1108-feel-substring-after-function-test-01#010_40e159d07a  # ERROR: feel-substring-after-function_010_40e159d07a: FEEL::LiteralExpression::Invalid Invalid expression: "substring after(string:\"foobar\",match:\"b\")"
 compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#001_7637e5a8ed  # FAILURE: feel-replace-function_001_7637e5a8ed: expected "[1=ab][2=]cd", got "abcd"
 compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#003_bf7aa95050  # FAILURE: feel-replace-function_003_bf7aa95050: expected "#", got "a"
 compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#006_9cd005d2e2  # FAILURE: feel-replace-function_006_9cd005d2e2: expected "#ar", got "foobar"
@@ -736,12 +702,10 @@ compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01
 compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#021_e33828e3da  # ERROR: feel-replace-function_021_e33828e3da: ArgumentError wrong number of arguments (given 4, expected 3)
 compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#022_bd75fac0bd  # ERROR: feel-replace-function_022_bd75fac0bd: ArgumentError wrong number of arguments (given 4, expected 3)
 compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#023_5c337d3725  # ERROR: feel-replace-function_023_5c337d3725: ArgumentError wrong number of arguments (given 4, expected 3)
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#025_b7f9525875  # ERROR: feel-replace-function_025_b7f9525875: FEEL::LiteralExpression::Invalid Invalid expression: "replace(input:\"abc\",pattern:\"[a-z]\",replacement:\"#\")"
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#026_acb176590a  # ERROR: feel-replace-function_026_acb176590a: FEEL::LiteralExpression::Invalid Invalid expression: "replace(input:\"abc\",pattern:\"[A-Z]\",replacement:\"#\",flags:\"\"
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#027_d8d25f40e5  # ERROR: feel-replace-function_027_d8d25f40e5: FEEL::LiteralExpression::Invalid Invalid expression: "replace(input:\"abc\",pattern:\"[A-Z]\",replacement:\"#\",flags:\"i\
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#028_96e8c698af  # ERROR: feel-replace-function_028_96e8c698af: FEEL::LiteralExpression::Invalid Invalid expression: "replace(input:\"abc\",pattern:\".^[d-z]*\",replacement:\"#\",flags:\
-compliance-level-3/1110-feel-contains-function/1110-feel-contains-function-test-01#009_c4b50ad623  # ERROR: feel-contains-function_009_c4b50ad623: FEEL::LiteralExpression::Invalid Invalid expression: "contains(string:\"foobar\",match:\"bar\")"
-compliance-level-3/1110-feel-contains-function/1110-feel-contains-function-test-01#010_9ae03e0e59  # ERROR: feel-contains-function_010_9ae03e0e59: FEEL::LiteralExpression::Invalid Invalid expression: "contains(string:\"foobar\",match:\"b\")"
+compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#025_b7f9525875  # FAILURE: feel-replace-function_025_b7f9525875: expected "###", got "abc"
+compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#026_acb176590a  # ERROR: feel-replace-function_026_acb176590a: ArgumentError wrong number of arguments (given 4, expected 3)
+compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#027_d8d25f40e5  # ERROR: feel-replace-function_027_d8d25f40e5: ArgumentError wrong number of arguments (given 4, expected 3)
+compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#028_96e8c698af  # ERROR: feel-replace-function_028_96e8c698af: ArgumentError wrong number of arguments (given 4, expected 3)
 compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#fn-null-flags  # FAILURE: fn-null-flags: expected true, got nil
 compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#fn-matches2args-1  # FAILURE: fn-matches2args-1: expected true, got nil
 compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#fn-matches-27  # FAILURE: fn-matches-27: expected true, got nil
@@ -785,9 +749,8 @@ compliance-level-3/1115-feel-date-function/1115-feel-date-function-test-01#035_e
 compliance-level-3/1115-feel-date-function/1115-feel-date-function-test-01#038_c26782f559  # FAILURE: feel-date-function_ErrorCase_038_c26782f559: expected nil, got Sat, 31 Dec 0998
 compliance-level-3/1115-feel-date-function/1115-feel-date-function-test-01#039_67a6eafa3f  # FAILURE: feel-date-function_ErrorCase_039_67a6eafa3f: expected nil, got Sat, 31 Dec 1211
 compliance-level-3/1115-feel-date-function/1115-feel-date-function-test-01#041_9e7e388146  # FAILURE: feel-date-function_ErrorCase_041_9e7e388146: expected nil, got Sun, 02 Dec 2012
-compliance-level-3/1115-feel-date-function/1115-feel-date-function-test-01#050_8f1e299951  # ERROR: feel-date-function_050_8f1e299951: FEEL::LiteralExpression::Invalid Invalid expression: "date(from:\"2012-12-25\")"
-compliance-level-3/1115-feel-date-function/1115-feel-date-function-test-01#051_ad98079864  # ERROR: feel-date-function_051_ad98079864: FEEL::LiteralExpression::Invalid Invalid expression: "date(from:date and time(\"2017-08-30T10:25:00\"))"
-compliance-level-3/1115-feel-date-function/1115-feel-date-function-test-01#052_63457d78b7  # ERROR: feel-date-function_052_63457d78b7: FEEL::LiteralExpression::Invalid Invalid expression: "date(year:2017,month:08,day:30)"
+compliance-level-3/1115-feel-date-function/1115-feel-date-function-test-01#051_ad98079864  # FAILURE: feel-date-function_051_ad98079864: expected Wed, 30 Aug 2017, got Wed, 30 Aug 2017 10:25:00 +0000
+compliance-level-3/1115-feel-date-function/1115-feel-date-function-test-01#052_63457d78b7  # ERROR: feel-date-function_052_63457d78b7: TypeError no implicit conversion of Integer into String
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#015_376d693a79  # ERROR: feel-time-function_015_376d693a79: TypeError no implicit conversion of Integer into String
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#028_eaea7a943c  # FAILURE: feel-time-function_028_eaea7a943c: expected "00:01:00@Etc/UTC", got "2026-12-05 00:01:00 -0500"
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#029_f0d5c2c16a  # FAILURE: feel-time-function_029_f0d5c2c16a: expected "00:01:00@Europe/Paris", got "2026-12-05 00:01:00 -0500"
@@ -828,10 +791,9 @@ compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#071_c
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#072_4c8c3835e4  # FAILURE: feel-time-function_ErrorCase_072_4c8c3835e4: expected nil, got 2026-12-05 07:20:00 -0500
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#073_a5fc245959  # FAILURE: feel-time-function_ErrorCase_073_a5fc245959: expected nil, got 2026-12-05 07:02:00 -0500
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#074_387d4411ea  # FAILURE: feel-time-function_ErrorCase_074_387d4411ea: expected nil, got 2026-12-05 11:30:00 -0700
-compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#080_2bbb8c86af  # ERROR: feel-time-function_080_2bbb8c86af: FEEL::LiteralExpression::Invalid Invalid expression: "time(from:date and time(\"2012-12-24T23:59:00\"))"
-compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#081_69f4e0231e  # ERROR: feel-time-function_081_69f4e0231e: FEEL::LiteralExpression::Invalid Invalid expression: "time(from: \"12:45:00\")"
-compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#082_36a78e5396  # ERROR: feel-time-function_082_36a78e5396: FEEL::LiteralExpression::Invalid Invalid expression: "time(hour:11, minute:59, second:0, offset: duration(\"PT2H1M0S\"))"
-compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#083_6b608254c7  # ERROR: feel-time-function_083_6b608254c7: FEEL::LiteralExpression::Invalid Invalid expression: "time(hour:11, minute:59, second:0, offset: duration(\"-PT2H\"))"
+compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#080_2bbb8c86af  # FAILURE: feel-time-function_080_2bbb8c86af: expected 2026-12-05 23:59:00 -0500, got Mon, 24 Dec 2012 23:59:00 +0000
+compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#082_36a78e5396  # ERROR: feel-time-function_082_36a78e5396: TypeError no implicit conversion of Integer into String
+compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#083_6b608254c7  # ERROR: feel-time-function_083_6b608254c7: TypeError no implicit conversion of Integer into String
 compliance-level-3/1117-feel-date-and-time-function/1117-feel-date-and-time-function-test-01#003_335cff371a  # FAILURE: feel-date-and-time-function_ErrorCase_003_335cff371a: expected nil, got Thu, 10 Aug 2017 10:20:00 +0000
 compliance-level-3/1117-feel-date-and-time-function/1117-feel-date-and-time-function-test-01#004_28ef3e7882  # FAILURE: feel-date-and-time-function_ErrorCase_004_28ef3e7882: expected nil, got Thu, 10 Aug 2017
 compliance-level-3/1117-feel-date-and-time-function/1117-feel-date-and-time-function-test-01#011_eec2d5bdcd  # FAILURE: feel-date-and-time-function_011_eec2d5bdcd: expected "99999-12-31T11:22:33", got "99999-12-31T11:22:33+00:00"
@@ -886,13 +848,9 @@ compliance-level-3/1117-feel-date-and-time-function/1117-feel-date-and-time-func
 compliance-level-3/1117-feel-date-and-time-function/1117-feel-date-and-time-function-test-01#083_4f41731f2a  # FAILURE: feel-date-and-time-function_ErrorCase_083_4f41731f2a: expected nil, got Sun, 31 Dec 2017 13:20:00 +0200
 compliance-level-3/1117-feel-date-and-time-function/1117-feel-date-and-time-function-test-01#084_c633b01603  # FAILURE: feel-date-and-time-function_ErrorCase_084_c633b01603: expected nil, got Sun, 31 Dec 2017 07:20:00 +0000
 compliance-level-3/1117-feel-date-and-time-function/1117-feel-date-and-time-function-test-01#085_a604a1bc80  # FAILURE: feel-date-and-time-function_ErrorCase_085_a604a1bc80: expected nil, got Sun, 31 Dec 2017 07:02:00 +0000
-compliance-level-3/1117-feel-date-and-time-function/1117-feel-date-and-time-function-test-01#086_12ca8ac1d3  # ERROR: feel-date-and-time-function_086_12ca8ac1d3: FEEL::LiteralExpression::Invalid Invalid expression: "date and time(from:\"2012-12-24T23:59:00\")"
-compliance-level-3/1117-feel-date-and-time-function/1117-feel-date-and-time-function-test-01#087_e9fd32063a  # ERROR: feel-date-and-time-function_087_e9fd32063a: FEEL::LiteralExpression::Invalid Invalid expression: "date and time(date:date(\"2017-01-01\"),time:time(\"23:59:01\"
-compliance-level-3/1117-feel-date-and-time-function/1117-feel-date-and-time-function-test-01#088_1db0287718  # ERROR: feel-date-and-time-function_088_1db0287718: FEEL::LiteralExpression::Invalid Invalid expression: "date and time(date:date and time(\"2017-01-01T00:00:00\"),time
+compliance-level-3/1117-feel-date-and-time-function/1117-feel-date-and-time-function-test-01#087_e9fd32063a  # FAILURE: feel-date-and-time-function_087_e9fd32063a: expected Sun, 01 Jan 2017 23:59:01 +0000, got Sun, 01 Jan 2017
+compliance-level-3/1117-feel-date-and-time-function/1117-feel-date-and-time-function-test-01#088_1db0287718  # FAILURE: feel-date-and-time-function_088_1db0287718: expected Sun, 01 Jan 2017 23:59:01 +0000, got Sun, 01 Jan 2017 00:00:00 +0000
 compliance-level-3/1120-feel-duration-function/1120-feel-duration-function-test-01#011_2169615b94  # ERROR: feel-duration-function_011_2169615b94: ActiveSupport::Duration::ISO8601Parser::ParsingError Invalid ISO 8601 duration: "PT0.S"
-compliance-level-3/1120-feel-duration-function/1120-feel-duration-function-test-01#038_67dc4c254c  # ERROR: feel-duration-function_038_67dc4c254c: FEEL::LiteralExpression::Invalid Invalid expression: "duration(from:\"P1Y\")"
-compliance-level-3/1120-feel-duration-function/1120-feel-duration-function-test-01#039_4aa0b67804  # ERROR: feel-duration-function_039_4aa0b67804: FEEL::LiteralExpression::Invalid Invalid expression: "duration(from:\"PT24H\")"
-compliance-level-3/1120-feel-duration-function/1120-feel-duration-function-test-01#040_7d8eae461f  # ERROR: feel-duration-function_040_7d8eae461f: FEEL::LiteralExpression::Invalid Invalid expression: "duration(from:\"P26M\")"
 compliance-level-3/1121-feel-years-and-months-duration-function/1121-feel-years-and-months-duration-function-test-01#008_015d35b442  # FAILURE: feel-years-and-months-duration-function_008_015d35b442: expected 1 year and 8 months, got nil
 compliance-level-3/1121-feel-years-and-months-duration-function/1121-feel-years-and-months-duration-function-test-01#009_635028a5d8  # FAILURE: feel-years-and-months-duration-function_009_635028a5d8: expected -1 years and -8 months, got nil
 compliance-level-3/1121-feel-years-and-months-duration-function/1121-feel-years-and-months-duration-function-test-01#010_caaa2e5002  # FAILURE: feel-years-and-months-duration-function_010_caaa2e5002: expected 1 year, got nil
@@ -914,10 +872,10 @@ compliance-level-3/1121-feel-years-and-months-duration-function/1121-feel-years-
 compliance-level-3/1121-feel-years-and-months-duration-function/1121-feel-years-and-months-duration-function-test-01#026_fcc906b375  # FAILURE: feel-years-and-months-duration-function_026_fcc906b375: expected 3 years, got nil
 compliance-level-3/1121-feel-years-and-months-duration-function/1121-feel-years-and-months-duration-function-test-01#031_4fd9c09d89  # FAILURE: feel-years-and-months-duration-function_031_4fd9c09d89: expected 4 years and 3 months, got nil
 compliance-level-3/1121-feel-years-and-months-duration-function/1121-feel-years-and-months-duration-function-test-01#032_2a09ac80d0  # FAILURE: feel-years-and-months-duration-function_032_2a09ac80d0: expected 2 years and 4 months, got nil
-compliance-level-3/1121-feel-years-and-months-duration-function/1121-feel-years-and-months-duration-function-test-01#033_7333eca866  # ERROR: feel-years-and-months-duration-function_033_7333eca866: FEEL::LiteralExpression::Invalid Invalid expression: "years and months duration(from:date and time(\"201
-compliance-level-3/1121-feel-years-and-months-duration-function/1121-feel-years-and-months-duration-function-test-01#034_c2cc06724c  # ERROR: feel-years-and-months-duration-function_034_c2cc06724c: FEEL::LiteralExpression::Invalid Invalid expression: "years and months duration(from:date and time(\"201
-compliance-level-3/1121-feel-years-and-months-duration-function/1121-feel-years-and-months-duration-function-test-01#035_dc05f9555d  # ERROR: feel-years-and-months-duration-function_035_dc05f9555d: FEEL::LiteralExpression::Invalid Invalid expression: "years and months duration(from:date(\"2011-12-22\"
-compliance-level-3/1121-feel-years-and-months-duration-function/1121-feel-years-and-months-duration-function-test-01#036_f8c8b02ba3  # ERROR: feel-years-and-months-duration-function_036_f8c8b02ba3: FEEL::LiteralExpression::Invalid Invalid expression: "years and months duration(from:date(\"2016-01-21\"
+compliance-level-3/1121-feel-years-and-months-duration-function/1121-feel-years-and-months-duration-function-test-01#033_7333eca866  # FAILURE: feel-years-and-months-duration-function_033_7333eca866: expected 1 year, got nil
+compliance-level-3/1121-feel-years-and-months-duration-function/1121-feel-years-and-months-duration-function-test-01#034_c2cc06724c  # FAILURE: feel-years-and-months-duration-function_034_c2cc06724c: expected 2 years, got nil
+compliance-level-3/1121-feel-years-and-months-duration-function/1121-feel-years-and-months-duration-function-test-01#035_dc05f9555d  # FAILURE: feel-years-and-months-duration-function_035_dc05f9555d: expected 1 year and 8 months, got nil
+compliance-level-3/1121-feel-years-and-months-duration-function/1121-feel-years-and-months-duration-function-test-01#036_f8c8b02ba3  # FAILURE: feel-years-and-months-duration-function_036_f8c8b02ba3: expected -1 years, got nil
 compliance-level-3/1130-feel-interval/1130-feel-interval-test-01#during  # FAILURE: during: expected {"duringPRT" => true, "duringPRF" => false, "duringPRT2" => true, "duringPRT3" => true, "duringPRF2" => false, "duringPRF3" => false, "duringRR
 compliance-level-3/1130-feel-interval/1130-feel-interval-test-01#after  # FAILURE: after: expected {"afterPPT" => true, "afterPPF" => false, "afterPRT" => true, "afterPRT2" => true, "afterPRF" => false, "afterRPF" => false, "afterRPT" => true,
 compliance-level-3/1130-feel-interval/1130-feel-interval-test-01#started by  # FAILURE: started by: expected {"startedbyRPT" => true, "startedbyRPF" => false, "startedbyRPF2" => false, "startedbyRRT" => true, "startedbyRRT2" => true, "startedbyRRF"
@@ -937,34 +895,33 @@ compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function
 compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function-test-01#006_a  # ERROR: decision006_a: ArgumentError wrong number of arguments (given 1, expected 2)
 compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function-test-01#006_b  # FAILURE: decision006_b: expected "aXc", got "aXXc"
 compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function-test-01#007_a  # ERROR: decision007_a: ArgumentError wrong number of arguments (given 1, expected 2)
-compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function-test-01#010_a  # ERROR: decision010_a: FEEL::LiteralExpression::Invalid Invalid expression: "string join(list: [\"a\",\"c\"])"
-compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function-test-01#010_b  # ERROR: decision010_b: FEEL::LiteralExpression::Invalid Invalid expression: "string join(delimiter: \"X\", list: [\"a\",\"c\"])"
+compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function-test-01#010_a  # ERROR: decision010_a: ArgumentError wrong number of arguments (given 1, expected 2)
 compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function-test-01#013  # FAILURE: decision013: expected nil, got "1X2X3"
 compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function-test-01#015  # ERROR: decision015: NoMethodError undefined method 'join' for an instance of String
-compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function-test-01#016  # ERROR: decision016: FEEL::LiteralExpression::Invalid Invalid expression: "string join(list: \"a\", delimiter: \"X\")"
+compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function-test-01#016  # ERROR: decision016: NoMethodError undefined method 'join' for an instance of String
 compliance-level-3/1141-feel-round-up-function/1141-feel-round-up-function-test-01#001  # ERROR: decision001: ArgumentError wrong number of arguments (given 2, expected 1)
 compliance-level-3/1141-feel-round-up-function/1141-feel-round-up-function-test-01#002  # ERROR: decision002: ArgumentError wrong number of arguments (given 2, expected 1)
 compliance-level-3/1141-feel-round-up-function/1141-feel-round-up-function-test-01#003  # ERROR: decision003: ArgumentError wrong number of arguments (given 2, expected 1)
 compliance-level-3/1141-feel-round-up-function/1141-feel-round-up-function-test-01#004  # ERROR: decision004: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/1141-feel-round-up-function/1141-feel-round-up-function-test-01#010  # ERROR: decision010: FEEL::LiteralExpression::Invalid Invalid expression: "round up(n:5.5,scale:0)"
+compliance-level-3/1141-feel-round-up-function/1141-feel-round-up-function-test-01#010  # ERROR: decision010: ArgumentError wrong number of arguments (given 2, expected 1)
 compliance-level-3/1141-feel-round-up-function/1141-feel-round-up-function-test-01#017_a  # ERROR: decision017_a: ArgumentError wrong number of arguments (given 2, expected 1)
 compliance-level-3/1142-feel-round-down-function/1142-feel-round-down-function-test-01#001  # ERROR: decision001: ArgumentError wrong number of arguments (given 2, expected 1)
 compliance-level-3/1142-feel-round-down-function/1142-feel-round-down-function-test-01#002  # ERROR: decision002: ArgumentError wrong number of arguments (given 2, expected 1)
 compliance-level-3/1142-feel-round-down-function/1142-feel-round-down-function-test-01#003  # ERROR: decision003: ArgumentError wrong number of arguments (given 2, expected 1)
 compliance-level-3/1142-feel-round-down-function/1142-feel-round-down-function-test-01#004  # ERROR: decision004: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/1142-feel-round-down-function/1142-feel-round-down-function-test-01#010  # ERROR: decision010: FEEL::LiteralExpression::Invalid Invalid expression: "round down(n:5.5,scale:0)"
+compliance-level-3/1142-feel-round-down-function/1142-feel-round-down-function-test-01#010  # ERROR: decision010: ArgumentError wrong number of arguments (given 2, expected 1)
 compliance-level-3/1142-feel-round-down-function/1142-feel-round-down-function-test-01#017_a  # ERROR: decision017_a: ArgumentError wrong number of arguments (given 2, expected 1)
 compliance-level-3/1143-feel-round-half-up-function/1143-feel-round-half-up-function-test-01#001  # FAILURE: decision001: expected 6, got nil
 compliance-level-3/1143-feel-round-half-up-function/1143-feel-round-half-up-function-test-01#002  # FAILURE: decision002: expected -6, got nil
 compliance-level-3/1143-feel-round-half-up-function/1143-feel-round-half-up-function-test-01#003  # FAILURE: decision003: expected 0.112e1, got nil
 compliance-level-3/1143-feel-round-half-up-function/1143-feel-round-half-up-function-test-01#004  # FAILURE: decision004: expected -0.113e1, got nil
-compliance-level-3/1143-feel-round-half-up-function/1143-feel-round-half-up-function-test-01#010  # ERROR: decision010: FEEL::LiteralExpression::Invalid Invalid expression: "round half up(n:5.5,scale:0)"
+compliance-level-3/1143-feel-round-half-up-function/1143-feel-round-half-up-function-test-01#010  # FAILURE: decision010: expected 6, got nil
 compliance-level-3/1143-feel-round-half-up-function/1143-feel-round-half-up-function-test-01#017_a  # FAILURE: decision017_a: expected 0.55e1, got nil
 compliance-level-3/1144-feel-round-half-down-function/1144-feel-round-half-down-function-test-01#001  # FAILURE: decision001: expected 5, got nil
 compliance-level-3/1144-feel-round-half-down-function/1144-feel-round-half-down-function-test-01#002  # FAILURE: decision002: expected -5, got nil
 compliance-level-3/1144-feel-round-half-down-function/1144-feel-round-half-down-function-test-01#003  # FAILURE: decision003: expected 0.112e1, got nil
 compliance-level-3/1144-feel-round-half-down-function/1144-feel-round-half-down-function-test-01#004  # FAILURE: decision004: expected -0.113e1, got nil
-compliance-level-3/1144-feel-round-half-down-function/1144-feel-round-half-down-function-test-01#010  # ERROR: decision010: FEEL::LiteralExpression::Invalid Invalid expression: "round half down(n:5.5,scale:0)"
+compliance-level-3/1144-feel-round-half-down-function/1144-feel-round-half-down-function-test-01#010  # FAILURE: decision010: expected 5, got nil
 compliance-level-3/1144-feel-round-half-down-function/1144-feel-round-half-down-function-test-01#017_a  # FAILURE: decision017_a: expected 0.55e1, got nil
 compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#001  # FAILURE: decision001: expected {"a" => 1, "b" => 2}, got nil
 compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#002  # FAILURE: decision002: expected {"a" => 1}, got nil
@@ -972,11 +929,10 @@ compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01
 compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#005  # FAILURE: decision005: expected {"a" => 1}, got nil
 compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#009  # FAILURE: decision009: expected {"a" => nil}, got nil
 compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#010  # FAILURE: decision010: expected {"" => 1}, got nil
-compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#014_a  # ERROR: decision014_a: FEEL::LiteralExpression::Invalid Invalid expression: "context(entries: [{key:\"a\", value:1}])"
-compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#014_b  # ERROR: decision014_b: FEEL::LiteralExpression::Invalid Invalid expression: "context(entries: {key:\"a\", value:1})"
-compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#017  # ERROR: decision017: FEEL::LiteralExpression::Invalid Invalid expression: "context(entries: [{key:\"a\", value:1, ignored: \"foo\"}])"
+compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#014_a  # FAILURE: decision014_a: expected {"a" => 1}, got nil
+compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#014_b  # FAILURE: decision014_b: expected {"a" => 1}, got nil
+compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#017  # FAILURE: decision017: expected {"a" => 1}, got nil
 compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#002  # FAILURE: decision002: expected [{"key" => "a", "value" => 1}, {"key" => "b", "value" => 2}], got [["a", 1], ["b", 2]]
-compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#010  # ERROR: decision010: FEEL::LiteralExpression::Invalid Invalid expression: "context put(context: {}, key: \"a\", value: 1)"
 compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#013  # FAILURE: decision013: expected nil, got {1 => 1}
 compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#014  # FAILURE: decision014: expected {"a" => 2}, got nil
 compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#015  # FAILURE: decision015: expected {"context01" => {"a" => 1}, "copied" => {"a" => 2}}, got nil
@@ -988,7 +944,8 @@ compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function
 compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested004  # FAILURE: nested004: expected nil, got {"x" => 1, "y" => {"a" => 0}, [nil] => 2}
 compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested005  # FAILURE: nested005: expected nil, got {"x" => 1, "y" => {"a" => 0}, [] => 2}
 compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested006  # FAILURE: nested006: expected {"x" => 1, "y" => {"a" => {"b" => {"c" => 2}}}}, got {"x" => 1, "y" => {"a" => {"b" => {"c" => 1}}}, ["y", "a", "b", "c"] => 2}
-compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested007  # ERROR: nested007: FEEL::LiteralExpression::Invalid Invalid expression: "context put(context: {x:1, y: {a: 0} }, keys: [\"y\", \"a\"], value: 2)"
+compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested007  # FAILURE: nested007: expected {"x" => 1, "y" => {"a" => 2}}, got {"x" => 1, "y" => {"a" => 0}, ["y", "a"] => 2}
+compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested008  # FAILURE: nested008: expected nil, got {"x" => 1, "y" => {"a" => 0}, ["y", "a"] => 2}
 compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested009  # FAILURE: nested009: expected nil, got {"x" => 1, "y" => {"a" => 0}, ["y", "a", "b", "c"] => 2}
 compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested010  # FAILURE: nested010: expected {"a" => {"b" => 2}}, got nil
 compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested011  # FAILURE: nested011: expected {"nestedContext01" => {"a" => {"b" => 1}}, "copied" => {"a" => {"b" => 2}}}, got nil
@@ -998,9 +955,9 @@ compliance-level-3/1147-feel-context-merge-function/1147-feel-context-merge-func
 compliance-level-3/1147-feel-context-merge-function/1147-feel-context-merge-function-test-01#002  # ERROR: decision002: ArgumentError wrong number of arguments (given 1, expected 2)
 compliance-level-3/1147-feel-context-merge-function/1147-feel-context-merge-function-test-01#003  # ERROR: decision003: ArgumentError wrong number of arguments (given 1, expected 2)
 compliance-level-3/1147-feel-context-merge-function/1147-feel-context-merge-function-test-01#004  # ERROR: decision004: ArgumentError wrong number of arguments (given 1, expected 2)
-compliance-level-3/1147-feel-context-merge-function/1147-feel-context-merge-function-test-01#008  # ERROR: decision008: FEEL::LiteralExpression::Invalid Invalid expression: "context merge(contexts: [{\"a\": 1}])"
+compliance-level-3/1147-feel-context-merge-function/1147-feel-context-merge-function-test-01#008  # ERROR: decision008: ArgumentError wrong number of arguments (given 1, expected 2)
 compliance-level-3/1147-feel-context-merge-function/1147-feel-context-merge-function-test-01#012  # ERROR: decision012: ArgumentError wrong number of arguments (given 1, expected 2)
-compliance-level-3/1147-feel-context-merge-function/1147-feel-context-merge-function-test-01#013  # ERROR: decision013: FEEL::LiteralExpression::Invalid Invalid expression: "context merge(contexts: {\"a\": 1})"
+compliance-level-3/1147-feel-context-merge-function/1147-feel-context-merge-function-test-01#013  # ERROR: decision013: ArgumentError wrong number of arguments (given 1, expected 2)
 compliance-level-3/1150-boxed-conditional/1150-boxed-conditional-test-01#001  # FAILURE: decision001: expected "then", got nil
 compliance-level-3/1150-boxed-conditional/1150-boxed-conditional-test-01#002  # FAILURE: decision002: expected "else", got nil
 compliance-level-3/1151-boxed-filter/1151-boxed-filter-test-01#001  # FAILURE: decision001: expected [3, 4, 5], got nil
@@ -1019,7 +976,7 @@ compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01
 compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#009  # ERROR: decision009: FEEL::LiteralExpression::Invalid Invalid expression: "list replace ( [2, 4, 7, 8], function(item, newItem) item < newItem, 5)"
 compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#011  # FAILURE: decision011: expected [1, 4, 3], got nil
 compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#011_a  # FAILURE: decision011_a: expected [1, 2, 4], got nil
-compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#012  # ERROR: decision012: FEEL::LiteralExpression::Invalid Invalid expression: "list replace(position: 2, newItem: 4, list: [1,2,3])"
+compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#012  # FAILURE: decision012: expected [1, 4, 3], got nil
 compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#013  # ERROR: decision013: FEEL::LiteralExpression::Invalid Invalid expression: "list replace(match: function(item, newItem) item = 2, newItem: 4, list: [1,2,3])"
 compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#020  # ERROR: decision020: FEEL::LiteralExpression::Invalid Invalid expression: "list replace ( [1, 2, 3, 4], function(item, newItem) true, 5)"
 compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#021  # FAILURE: decision021: expected [5], got nil

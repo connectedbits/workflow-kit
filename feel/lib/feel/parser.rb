@@ -99,8 +99,8 @@ module FEEL
     rule(:date_time_literal) {
       date_time_keyword.as(:dt_keyword) >> spaces >>
       str("(") >> spaces >>
-      expression.as(:dt_head) >>
-      (spaces >> str(",") >> spaces >> expression).repeat.as(:dt_tail) >>
+      (named_parameters.as(:dt_named_params) |
+       expression.as(:dt_head) >> (spaces >> str(",") >> spaces >> expression).repeat.as(:dt_tail)) >>
       spaces >> str(")") >>
       path_step.repeat.as(:dt_property)
     }
@@ -114,13 +114,21 @@ module FEEL
     rule(:function_invocation) {
       (reserved_word.absent? >> qualified_name).as(:fn_name) >> spaces >>
       str("(") >> spaces >>
-      positional_parameters.maybe.as(:fn_params) >>
+      (named_parameters.as(:fn_named_params) | positional_parameters.maybe.as(:fn_params)) >>
       spaces >> str(")") >>
       path_step.repeat.as(:fn_property)
     }
 
     rule(:positional_parameters) {
       expression >> (spaces >> str(",") >> spaces >> expression).repeat
+    }
+
+    # `substring(string: "foobar", start position: 3)`
+    rule(:named_parameter) {
+      name.as(:param_name) >> spaces >> str(":") >> spaces >> expression.as(:param_value)
+    }
+    rule(:named_parameters) {
+      (named_parameter >> (spaces >> str(",") >> spaces >> named_parameter).repeat).as(:named_list)
     }
 
     # Qualified name
