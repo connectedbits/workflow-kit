@@ -1015,10 +1015,13 @@ module FEEL
       end
 
       # Keys are a name (a plain string), a string literal or null. Later entries
-      # can refer to earlier keys.
+      # can refer to earlier keys. A key given twice makes the context null
+      # (DMN TCK 0057-feel-context).
       def eval(context = {})
-        @entries.inject({}) do |hash, (key, value)|
-          key = key.eval if key.is_a?(Node)
+        keys = @entries.map { |key, _| key.is_a?(Node) ? key.eval : key }
+        return nil if keys.uniq.size < keys.size
+
+        keys.zip(@entries.map(&:last)).inject({}) do |hash, (key, value)|
           hash.merge(key => value.eval(context.merge(hash)))
         end
       end

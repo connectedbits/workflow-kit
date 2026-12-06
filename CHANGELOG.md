@@ -133,6 +133,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- FEEL: a context literal that gives a key twice is null.
 - FEEL: the middle dot (U+00B7) is allowed within a name, as the spec
   says, rather than U+0B70.
 - DMN, BPMN: expressions keep their line breaks when read from XML. They
