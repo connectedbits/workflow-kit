@@ -50,7 +50,7 @@ module BPMN
 
       it "should start the process" do
         _(execution.started?).must_equal true
-        _(start_event.ended?).must_equal true
+        _(start_event).must_be :completed?
         _(task.waiting?).must_equal true
         _(catch_event.waiting?).must_equal true
       end
@@ -65,7 +65,7 @@ module BPMN
         it "should end the process" do
           _(execution.completed?).must_equal true
           _(task.terminated?).must_equal true
-          _(catch_event.ended?).must_equal true
+          _(catch_event).must_be :completed?
           _(sub_process).must_be_nil
         end
       end
@@ -83,8 +83,8 @@ module BPMN
           before { sub_task.signal }
 
           it "should end the process" do
-            _(execution.ended?).must_equal true
-            _(sub_process.ended?).must_equal true
+            _(execution).must_be :completed?
+            _(sub_process).must_be :completed?
             _(end_event).wont_be_nil
           end
         end
@@ -142,7 +142,7 @@ module BPMN
 
       it "should start the process" do
         _(execution.started?).must_equal true
-        _(start_event.ended?).must_equal true
+        _(start_event).must_be :completed?
         _(task.waiting?).must_equal true
         _(catch_event.waiting?).must_equal true
       end

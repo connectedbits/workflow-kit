@@ -50,7 +50,7 @@ module BPMN
           end
 
           it "should wait at the open ticket task" do
-            _(check_jurisdiction_task.ended?).must_equal true
+            _(check_jurisdiction_task).must_be :completed?
             _(open_ticket_task.waiting?).must_equal true
           end
 
@@ -60,7 +60,7 @@ module BPMN
             end
 
             it "should end the execution" do
-              _(execution.ended?).must_equal true
+              _(execution).must_be :completed?
             end
           end
         end
@@ -106,7 +106,7 @@ module BPMN
             end
 
             it "should wait at the open ticket task" do
-              _(check_jurisdiction_task.ended?).must_equal true
+              _(check_jurisdiction_task).must_be :completed?
               _(open_ticket_task.waiting?).must_equal true
             end
 
@@ -116,7 +116,7 @@ module BPMN
               end
 
               it "should end the execution" do
-                _(restored_execution.ended?).must_equal true
+                _(restored_execution).must_be :completed?
               end
             end
           end

@@ -41,7 +41,7 @@ module BPMN
 
         it "should preserve history of the first task execution" do
           _(task_executions.length).must_equal 2
-          _(task_executions.first.ended?).must_equal true
+          _(task_executions.first).must_be :completed?
           _(task_executions.last.waiting?).must_equal true
         end
 
@@ -59,7 +59,7 @@ module BPMN
           before { execution.waiting_tasks.first.signal(repeat: false) }
 
           it "should complete the process" do
-            _(execution.ended?).must_equal true
+            _(execution).must_be :completed?
           end
 
           it "should have two completed task executions" do
@@ -105,7 +105,7 @@ module BPMN
           end
 
           it "should complete the process" do
-            _(execution.ended?).must_equal true
+            _(execution).must_be :completed?
           end
 
           it "should have two completed executions per task" do

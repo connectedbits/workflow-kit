@@ -144,10 +144,10 @@ module BPMN
         before { interrupting_event.signal }
 
         it "should terminate host task" do
-          _(execution.ended?).must_equal true
+          _(execution).must_be :completed?
           _(host_task.terminated?).must_equal true
           _(non_interrupting_event.terminated?).must_equal true
-          _(interrupting_event.ended?).must_equal true
+          _(interrupting_event).must_be :completed?
         end
       end
     end

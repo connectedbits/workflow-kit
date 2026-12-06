@@ -67,11 +67,11 @@ module BPMN
           before { update_b.signal(interrupt: true) }
 
           it "should fire the boundary event and terminate the host task" do
-            _(boundary_event.ended?).must_equal true
+            _(boundary_event).must_be :completed?
             _(host_task.terminated?).must_equal true
             _(end_interrupted_event.completed?).must_equal true
             _(end_event).must_be_nil
-            _(execution.ended?).must_equal true
+            _(execution).must_be :completed?
           end
         end
 
@@ -114,7 +114,7 @@ module BPMN
 
         it "should interrupt the host task as soon as it starts" do
           _(host_task.terminated?).must_equal true
-          _(boundary_event.ended?).must_equal true
+          _(boundary_event).must_be :completed?
           _(end_interrupted_event.completed?).must_equal true
           _(end_event).must_be_nil
           _(execution.child_by_step_id("UpdateA").waiting?).must_equal true
@@ -362,10 +362,10 @@ module BPMN
         before { execution.throw_error("Error_Unavailable") }
 
         it "should throw and catch error" do
-          _(execution.ended?).must_equal true
+          _(execution).must_be :completed?
           _(service_task.terminated?).must_equal true
           _(end_event).must_be_nil
-          _(end_failed_event.ended?).must_equal true
+          _(end_failed_event).must_be :completed?
         end
       end
     end
@@ -419,7 +419,7 @@ module BPMN
           before { execution.throw_message("Message_Catch", variables: { "hello": "world" }) }
 
           it "should invoke the waiting step" do
-            _(catch_event.ended?).must_equal true
+            _(catch_event).must_be :completed?
             _(execution.variables["hello"]).must_equal "world"
             _(host_task.waiting?).must_equal true
           end
@@ -428,10 +428,10 @@ module BPMN
             before { execution.throw_message("Message_Boundary", variables: { "foo": "bar" }) }
 
             it "should terminate the host step" do
-              _(boundary_event.ended?).must_equal true
+              _(boundary_event).must_be :completed?
               _(execution.variables["foo"]).must_equal "bar"
               _(host_task.terminated?).must_equal true
-              _(end_event.ended?).must_equal true
+              _(end_event).must_be :completed?
             end
           end
 
@@ -439,10 +439,10 @@ module BPMN
             before { host_task.signal }
 
             it "should throw a message" do
-              _(execution.ended?).must_equal true
-              _(host_task.ended?).must_equal true
+              _(execution).must_be :completed?
+              _(host_task).must_be :completed?
               _(boundary_event.terminated?).must_equal true
-              _(end_event.ended?).must_equal true
+              _(end_event).must_be :completed?
             end
           end
         end
@@ -525,7 +525,7 @@ module BPMN
           it "should be caught by the interrupting boundary event" do
             _(throw_event.completed?).must_equal true
             _(task_after_throw.waiting?).must_equal true
-            _(boundary_event.ended?).must_equal true
+            _(boundary_event).must_be :completed?
             _(host_task.terminated?).must_equal true
             _(task_stopped.waiting?).must_equal true
             _(task_a.waiting?).must_equal true
@@ -647,10 +647,10 @@ module BPMN
         before { execution.throw_escalation("Escalation_Priority") }
 
         it "should catch the escalation and terminate the task" do
-          _(execution.ended?).must_equal true
+          _(execution).must_be :completed?
           _(service_task.terminated?).must_equal true
           _(end_event).must_be_nil
-          _(end_escalated_event.ended?).must_equal true
+          _(end_escalated_event).must_be :completed?
         end
       end
 
@@ -677,9 +677,9 @@ module BPMN
         before { service_task.signal }
 
         it "should complete normally" do
-          _(execution.ended?).must_equal true
-          _(service_task.ended?).must_equal true
-          _(end_event.ended?).must_equal true
+          _(execution).must_be :completed?
+          _(service_task).must_be :completed?
+          _(end_event).must_be :completed?
           _(escalation_interrupting.terminated?).must_equal true
           _(escalation_non_interrupting.terminated?).must_equal true
         end
@@ -719,7 +719,7 @@ module BPMN
 
         it "should end the path but keep the other branch running" do
           _(execution.ended?).must_equal false
-          _(task_a.ended?).must_equal true
+          _(task_a).must_be :completed?
           _(end_none_event.completed?).must_equal true
           _(task_b.waiting?).must_equal true
         end
@@ -728,9 +728,9 @@ module BPMN
           before { task_b.signal }
 
           it "should end the process" do
-            _(execution.ended?).must_equal true
+            _(execution).must_be :completed?
             _(task_b.completed?).must_equal true
-            _(end_terminated_event.ended?).must_equal true
+            _(end_terminated_event).must_be :completed?
           end
         end
       end
@@ -741,9 +741,9 @@ module BPMN
         it "should complete the process normally" do
           _(execution).must_be :completed?
           _(task_a.terminated?).must_equal true
-          _(task_b.ended?).must_equal true
+          _(task_b).must_be :completed?
           _(end_none_event).must_be_nil
-          _(end_terminated_event.ended?).must_equal true
+          _(end_terminated_event).must_be :completed?
         end
       end
     end
@@ -801,8 +801,8 @@ module BPMN
 
         it "should end the process" do
           _(catch_event.timer_expires_at < Time.zone.now).must_equal true
-          _(execution.ended?).must_equal true
-          _(catch_event.ended?).must_equal true
+          _(execution).must_be :completed?
+          _(catch_event).must_be :completed?
         end
 
         it "should return nil for next_timer_expires_at" do
@@ -904,9 +904,9 @@ module BPMN
           end
 
           it "should fire interrupting event and terminate host task" do
-            _(execution.ended?).must_equal true
+            _(execution).must_be :completed?
             _(host_task.terminated?).must_equal true
-            _(interrupting_event.ended?).must_equal true
+            _(interrupting_event).must_be :completed?
           end
         end
       end

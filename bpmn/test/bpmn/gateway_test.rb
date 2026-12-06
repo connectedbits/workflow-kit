@@ -35,7 +35,7 @@ module BPMN
         before { @execution = context.start(variables: { action: "ok" }) }
 
         it "should complete ok" do
-          _(execution.ended?).must_equal true
+          _(execution).must_be :completed?
           _(end_ok).wont_be_nil
           _(end_not_ok).must_be_nil
           _(end_default).must_be_nil
@@ -46,7 +46,7 @@ module BPMN
         before { @execution = context.start(variables: { action: "¯\_(ツ)_/¯" }) }
 
         it "should complete ok" do
-          _(execution.ended?).must_equal true
+          _(execution).must_be :completed?
           _(end_ok).must_be_nil
           _(end_not_ok).must_be_nil
           _(end_default).wont_be_nil
@@ -84,7 +84,7 @@ module BPMN
       let(:task_b) { execution.child_by_step_id("TaskB") }
 
       it "should diverge at the first gateway" do
-        _(split.ended?).must_equal true
+        _(split).must_be :completed?
         _(join).must_be_nil
         _(execution.children.count).must_equal 4
       end
@@ -93,7 +93,7 @@ module BPMN
         before { task_a.signal }
 
         it "should wait when first token arrives" do
-          _(task_a.ended?).must_equal true
+          _(task_a).must_be :completed?
           _(task_b.ended?).must_equal false
           _(join.ended?).must_equal false
         end
@@ -102,10 +102,10 @@ module BPMN
           before { task_b.signal }
 
           it "should continue from join gateway" do
-            _(execution.ended?).must_equal true
-            _(task_a.ended?).must_equal true
-            _(task_b.ended?).must_equal true
-            _(join.ended?).must_equal true
+            _(execution).must_be :completed?
+            _(task_a).must_be :completed?
+            _(task_b).must_be :completed?
+            _(join).must_be :completed?
           end
         end
       end
@@ -167,7 +167,7 @@ module BPMN
       let(:end_timer) { execution.child_by_step_id("EndTimer") }
 
       it "should diverge at the event gateway" do
-        _(gateway.ended?).must_equal true
+        _(gateway).must_be :completed?
         _(message_event.ended?).must_equal false
         _(timer_event.ended?).must_equal false
       end
@@ -176,10 +176,10 @@ module BPMN
         before { message_event.signal }
 
         it "should complete the process" do
-          _(execution.ended?).must_equal true
-          _(message_event.ended?).must_equal true
+          _(execution).must_be :completed?
+          _(message_event).must_be :completed?
           _(timer_event.terminated?).must_equal true
-          _(end_message.ended?).must_equal true
+          _(end_message).must_be :completed?
           _(end_timer).must_be_nil
         end
       end
@@ -357,7 +357,7 @@ module BPMN
           before { check_laptop_parts.signal }
 
           it "should wait at join gateway" do
-            _(check_laptop_parts.ended?).must_equal true
+            _(check_laptop_parts).must_be :completed?
             _(check_printer_parts.ended?).must_equal false
           end
 
@@ -365,8 +365,8 @@ module BPMN
             before { check_printer_parts.signal }
 
             it "should complete the process" do
-              _(execution.ended?).must_equal true
-              _(check_printer_parts.ended?).must_equal true
+              _(execution).must_be :completed?
+              _(check_printer_parts).must_be :completed?
             end
           end
         end
