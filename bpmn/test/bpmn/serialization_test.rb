@@ -123,5 +123,22 @@ module BPMN
         end
       end
     end
+
+    # Invalid BPMN, as ids must be unique, but spot-server's legacy exporter
+    # names a process after its workflow, which a task can share.
+    it "should restore a step whose id is its process's" do
+      xml = <<~XML
+        <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="D" targetNamespace="x">
+          <bpmn:process id="inspect" isExecutable="true">
+            <bpmn:startEvent id="start"><bpmn:outgoing>f1</bpmn:outgoing></bpmn:startEvent>
+            <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="inspect" />
+            <bpmn:userTask id="inspect"><bpmn:incoming>f1</bpmn:incoming></bpmn:userTask>
+          </bpmn:process>
+        </bpmn:definitions>
+      XML
+      execution = BPMN.new(xml).start
+      restored = BPMN.new(xml).restore(execution.serialize)
+      _(restored.waiting_tasks.map { |task| task.step.class }).must_equal [UserTask]
+    end
   end
 end

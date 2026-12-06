@@ -35,7 +35,7 @@ module BPMN
       step_type = attributes.delete("step_type")
       step = if step_type == "Process"
         context.process_by_id(step_id)
-      elsif parent_step&.id == step_id
+      elsif parent_step&.id == step_id && parent_step.class.name.demodulize == step_type
         parent_step # an instance of a multi-instance activity
       elsif parent_step.is_a?(Process)
         # Steps inside a subprocess, or an event subprocess's armed start event, are only found through it.
