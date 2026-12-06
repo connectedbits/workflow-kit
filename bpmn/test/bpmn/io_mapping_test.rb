@@ -43,7 +43,7 @@ module BPMN
           before { collect_money.signal({ payment_status: "OK" }) }
 
           it "should map output variables" do
-            _(execution.variables["payment_status"]).must_equal "OK"
+            _(execution.variables["status"]).must_equal "OK"
           end
         end
       end

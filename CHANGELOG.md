@@ -147,6 +147,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- BPMN: variables pass between scopes as in Zeebe (see
+  `bpmn/docs/data_flow.md`). Input mappings are local to their activity,
+  and an activity with output mappings passes on only those: a task's
+  mapped inputs and its result no longer leak into the process. A call
+  activity honors `propagateAllParentVariables` (the called process starts
+  with a copy of the caller's variables; it saw only the input mappings)
+  and `propagateAllChildVariables` (when `false`, only output mappings come
+  back; everything did), both `true` by default as in Zeebe. An absent
+  `propagateAllChildVariables` was read as `false`.
 - DMN: a UNIQUE decision table that matches more than one rule is null, as
   DMN 1.5 allows only one match; it returned the first match.
 - FEEL: `=` and `!=` between values of different kinds are null, as DMN 1.5

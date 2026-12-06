@@ -103,6 +103,7 @@ module BPMN
     def start
       @status = "started"
       @started_at = Time.current
+      variables.merge!(scope_variables) if step.is_a?(CallActivity) && step.propagate_all_parent_variables?
       map_input_variables if step&.input_mappings.present?
       context.notify_listener(:execution_started, execution: self)
       step.attachments.each { |attachment| parent.execute_step(attachment, attached_to: self) unless ended? } if step.is_a?(BPMN::Activity) || step.is_a?(BPMN::SubProcess)
@@ -125,8 +126,7 @@ module BPMN
 
     def end(notify_parent = false)
       @status = "completed" unless status == "terminated"
-      map_output_variables if step&.output_mappings.present?
-      parent.variables.merge!(variables) if parent && variables.present?
+      parent.variables.merge!(propagated_variables) if parent
       @ended_at = Time.current
       context.notify_listener(:execution_ended, execution: self)
       children.each { |child| child.terminate unless child.ended? }
@@ -502,10 +502,17 @@ module BPMN
       end
     end
 
-    def map_output_variables
-      return unless step&.output_mappings.present?
-      step.output_mappings.each do |parameter|
-        variables[parameter.target] = evaluate_expression(parameter.source)
+    # What reaches the parent when this execution ends, as in Zeebe: with
+    # output mappings, only those; otherwise its variables but the input
+    # mappings, which are local to it. A call activity without
+    # propagateAllChildVariables passes on only its output mappings.
+    def propagated_variables
+      if step&.output_mappings.present?
+        step.output_mappings.to_h { |parameter| [parameter.target, evaluate_expression(parameter.source)] }
+      elsif step.is_a?(CallActivity) && !step.propagate_all_child_variables?
+        {}
+      else
+        variables.except(*Array(step&.input_mappings).map(&:target))
       end
     end
 

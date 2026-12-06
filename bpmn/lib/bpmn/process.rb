@@ -169,6 +169,18 @@ module BPMN
   class CallActivity < Activity
     attr_reader :process_id
 
+    # Whether the called process starts with a copy of the caller's
+    # variables, before the input mappings. Zeebe's default is yes.
+    def propagate_all_parent_variables?
+      extension_elements&.called_element&.propagate_all_parent_variables != false
+    end
+
+    # Whether all the called process's variables come back, when there are
+    # no output mappings. Zeebe's default is yes.
+    def propagate_all_child_variables?
+      extension_elements&.called_element&.propagate_all_child_variables != false
+    end
+
     def execute(execution)
       @process_id = execution.evaluate_expression(extension_elements&.called_element&.process_id)
 

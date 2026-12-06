@@ -19,7 +19,7 @@ module Zeebe
 
       @propagate_all_parent_variables = true
       @propagate_all_parent_variables = attributes[:propagate_all_parent_variables] == "true" if attributes[:propagate_all_parent_variables].present?
-      @propagate_all_child_variables = attributes[:propagate_all_child_variables] == "true"
+      @propagate_all_child_variables = attributes[:propagate_all_child_variables] != "false"
     end
   end
 

@@ -280,7 +280,9 @@ module BPMN
         after { BPMN.config.listener = @listener }
 
         it "should treat the condition as not met and tell the listener" do
-          execution.child_by_step_id("SetFlag").signal(a: true)
+          # SetFlag has output mappings, so what it is signaled with stays local.
+          execution.variables[:a] = true
+          execution.child_by_step_id("SetFlag").signal
           _(execution.child_by_step_id("CatchA").completed?).must_equal true
           _(sub.child_by_step_id("SubCatch").completed?).must_equal true
           _(execution.child_by_step_id("CatchB").waiting?).must_equal true
@@ -303,7 +305,9 @@ module BPMN
         after { BPMN.config.listener = @listener }
 
         it "should tell the listener once, when the event starts waiting" do
-          execution.child_by_step_id("SetFlag").signal(a: true)
+          # SetFlag has output mappings, so what it is signaled with stays local.
+          execution.variables[:a] = true
+          execution.child_by_step_id("SetFlag").signal
           _(execution.child_by_step_id("CatchB").waiting?).must_equal true
 
           failures = @events.select { |type, _| type == :condition_failed }.map(&:last)
@@ -314,7 +318,9 @@ module BPMN
       end
 
       it "should continue events whose condition another conditional event made true" do
-        execution.child_by_step_id("SetFlag").signal(a: true)
+        # SetFlag has output mappings, so what it is signaled with stays local.
+        execution.variables[:a] = true
+        execution.child_by_step_id("SetFlag").signal
         _(execution.child_by_step_id("CatchA").completed?).must_equal true
         _(execution.child_by_step_id("CatchB").completed?).must_equal true
       end

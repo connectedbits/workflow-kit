@@ -7,7 +7,7 @@
     <bpmn:sequenceFlow id="Flow_Call" sourceRef="CallerStart" targetRef="Call" />
     <bpmn:callActivity id="Call">
       <bpmn:extensionElements>
-        <zeebe:calledElement processId="ConditionalCalledTest" propagateAllChildVariables="false" />
+        <zeebe:calledElement processId="ConditionalCalledTest" propagateAllParentVariables="false" propagateAllChildVariables="false" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_Call</bpmn:incoming>
     </bpmn:callActivity>
