@@ -2,7 +2,7 @@
 
 module BPMN
   class Extension
-    include ActiveModel::Model
+    include Attributes
   end
 end
 

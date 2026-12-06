@@ -203,7 +203,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   declares bigdecimal, a bundled gem since Ruby 3.4 that it had only through
   ActiveSupport. DMN drops activemodel, ostruct and xmlhasher: `DMN::XmlParser`
   now has its own copy of the two xmlhasher classes it built on, and needs
-  only Ox. BPMN drops xmlhasher, which it didn't use, and declares
+  only Ox. BPMN drops xmlhasher, which it didn't use, and activemodel:
+  its elements set their attributes with `BPMN::Attributes`; it declares
   activesupport. The gemspecs no longer read `RAILS_VERSION`, which a release
   built with it set would have carried, and no longer list development
   dependencies: both are in `Gemfile.shared`, which every Gemfile loads.

@@ -29,7 +29,6 @@ end
 # CI runs each Rails version (.github/workflows/ruby_ci.yml), set here and
 # not in the gemspecs, where it would be built into a released gem.
 if (rails_version = ENV["RAILS_VERSION"])
-  gem "activemodel", rails_version
   gem "activesupport", rails_version
   # ActiveSupport before 8.1 passes JSON.generate a quirks_mode option that json 3 rejects.
   gem "json", "< 3" unless Gem::Requirement.new(rails_version).satisfied_by?(Gem::Version.new("8.1.0"))

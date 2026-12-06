@@ -2,7 +2,7 @@
 
 module BPMN
   class Element
-    include ActiveModel::Model
+    include Attributes
 
     attr_accessor :id, :name, :extension_elements
 

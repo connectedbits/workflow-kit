@@ -5,7 +5,7 @@ module BPMN
   class InvalidDefinitions < ArgumentError; end
 
   class Definitions
-    include ActiveModel::Model
+    include Attributes
 
     MODEL_ATTRIBUTES = %i[
       id name target_namespace exporter exporter_version execution_platform execution_platform_version
