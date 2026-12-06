@@ -30,7 +30,6 @@ compliance-level-2/0117-multi-any-hitpolicy/0117-multi-any-hitpolicy-test-01#003
 compliance-level-2/0118-multi-priority-hitpolicy/0118-multi-priority-hitpolicy-test-01#001  # FAILURE: Approval Status: expected {"Approved/Declined" => "Approved", "Rate" => "Standard"}, got [{"Approved/Declined" => "Declined", "Rate" => "Standard"}, {"Approved/
 compliance-level-2/0118-multi-priority-hitpolicy/0118-multi-priority-hitpolicy-test-01#002  # FAILURE: Approval Status: expected {"Approved/Declined" => "Approved", "Rate" => "Basic"}, got [{"Approved/Declined" => "Approved", "Rate" => "Basic"}]
 compliance-level-2/0118-multi-priority-hitpolicy/0118-multi-priority-hitpolicy-test-01#003  # FAILURE: Approval Status: expected {"Approved/Declined" => "Declined", "Rate" => "Standard"}, got [{"Approved/Declined" => "Declined", "Rate" => "Standard"}]
-compliance-level-3/0001-filter/0001-filter-test-01#001  # ERROR: filter01: FEEL::LiteralExpression::Invalid Invalid expression: "Employees[dept=20].name"
 compliance-level-3/0002-string-functions/0002-string-functions-test-01#001  # FAILURE: Basic: expected {"startsWithX" => false, "startsWithB" => false, "endsWithX" => false, "endsWithB" => true, "containsX" => false, "containsB" => true, "substrin
 compliance-level-3/0002-string-functions/0002-string-functions-test-01#003  # FAILURE: Replace: expected {"Aao" => "bonono", "AanplusStarstar" => "b**a", "encloseVowels" => "b[a]n[a]n[a]"}, got nil
 compliance-level-3/0003-iteration/0003-iteration-test-01#001  # FAILURE: MonthlyPayment: expected [0.966396742204988e3, 0.376509070632494e3], got [nil, nil]
@@ -38,7 +37,6 @@ compliance-level-3/0004-lending/0004-lending-test-01#001  # FAILURE: Application
 compliance-level-3/0005-literal-invocation/0005-literal-invocation-test-01#001  # FAILURE: MonthlyPayment: expected 0.287869354943277e4, got nil
 compliance-level-3/0005-literal-invocation/0005-literal-invocation-test-01#002  # FAILURE: MonthlyPayment: expected 0.662707359373292e3, got nil
 compliance-level-3/0005-literal-invocation/0005-literal-invocation-test-01#003  # FAILURE: MonthlyPayment: expected 0.296103377700389e4, got nil
-compliance-level-3/0006-join/0006-join-test-01#001  # ERROR: Join: FEEL::LiteralExpression::Invalid Invalid expression: "DeptTable[number = EmployeeTable[name=LastName].deptNum[1]].manager[1]"
 compliance-level-3/0007-date-time/0007-date-time-test-01#001  # FAILURE: Date: expected {"fromString" => Thu, 24 Dec 2015, "fromDateTime" => Sat, 24 Dec 2016, "fromYearMonthDay" => Mon, 22 Nov 1999}, got nil | Date-Time2: expected Th
 compliance-level-3/0008-listGen/0008-listGen-test-01#010  # FAILURE: listGen10: expected ["a", "b", "c", "w", "x", "y", "z"], got [nil, "w", "x", "y", "z"]
 compliance-level-3/0012-list-functions/0012-list-functions-test-01#007  # ERROR: mean2: ArgumentError wrong number of arguments (given 3, expected 1)
@@ -58,7 +56,7 @@ compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#004  # ERROR: T
 compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#005  # ERROR: Total Vacation Days: ArgumentError wrong number of arguments (given 2, expected 1)
 compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#006  # ERROR: Total Vacation Days: ArgumentError wrong number of arguments (given 2, expected 1)
 compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#007  # ERROR: Total Vacation Days: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/0021-singleton-list/0021-singleton-list-test-01#001  # ERROR: decision2: expected "John", got ["John"] | decision3: FEEL::LiteralExpression::Invalid Invalid expression: "Employees[item = \"Bob\"]" | decision4: FEEL::Litera
+compliance-level-3/0021-singleton-list/0021-singleton-list-test-01#001  # ERROR: decision2: expected "John", got ["John"] | decision4: expected "Bob", got ["Bob"] | decision5: NoMethodError undefined method 'upcase' for an instance of Array
 compliance-level-3/0030-user-defined-functions/0030-user-defined-functions-test-01#001  # FAILURE: simple function invocation: expected "feel#feel#", got nil | named function invocation: expected "#feel#feel", got nil
 compliance-level-3/0031-user-defined-functions/0031-user-defined-functions-test-01#001  # FAILURE: fn invocation positional parameters: expected {"sumResult" => 15, "divisionResultPositional" => 2, "multiplicationResultPositional" => 50}, got nil
 compliance-level-3/0031-user-defined-functions/0031-user-defined-functions-test-01#002  # FAILURE: fn invocation named parameters: expected {"subResult" => 5, "subResultMixed" => -5, "divisionResultNamed" => 2, "multiplicationResultNamed" => 50}, got nil
@@ -138,15 +136,6 @@ compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#boolean_008  # 
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#boolean_009  # FAILURE: boolean_009: expected nil, got false
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#number_007  # FAILURE: number_007: expected nil, got false
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#string_005  # FAILURE: string_005: expected nil, got false
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#list_006  # ERROR: list_006: FEEL::LiteralExpression::Invalid Invalid expression: "true[1] = true"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#list_007  # ERROR: list_007: FEEL::LiteralExpression::Invalid Invalid expression: "100[1] = 100"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#list_008  # ERROR: list_008: FEEL::LiteralExpression::Invalid Invalid expression: "\"foo\"[1] = \"foo\""
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#list_009  # ERROR: list_009: FEEL::LiteralExpression::Invalid Invalid expression: "date(\"2018-12-08\")[1] = date(\"2018-12-08\")"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#list_010  # ERROR: list_010: FEEL::LiteralExpression::Invalid Invalid expression: "time(\"10:30:12\")[1] = time(\"10:30:12\")"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#list_011  # ERROR: list_011: FEEL::LiteralExpression::Invalid Invalid expression: "date and time(\"2018-12-08\")[1] = date and time(\"2018-12-08\")"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#list_012  # ERROR: list_012: FEEL::LiteralExpression::Invalid Invalid expression: "duration(\"P1D\")[1] = duration(\"P1D\")"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#list_013  # ERROR: list_013: FEEL::LiteralExpression::Invalid Invalid expression: "duration(\"P1Y\")[1] = duration(\"P1Y\")"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#list_014  # ERROR: list_014: FEEL::LiteralExpression::Invalid Invalid expression: "{a: \"foo\"}[1] = {a: \"foo\"}"
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#list_016  # FAILURE: list_016: expected nil, got false
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#context_007  # FAILURE: context_007: expected nil, got false
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#date_004  # FAILURE: date_004: expected nil, got false
@@ -173,36 +162,6 @@ compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#range_009  # ER
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#range_010  # ERROR: range_010: FEEL::LiteralExpression::Invalid Invalid expression: "(=10) = [10..10]"
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#range_011  # ERROR: range_011: FEEL::LiteralExpression::Invalid Invalid expression: "(=10) = (=10)"
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#range_012  # ERROR: range_012: FEEL::LiteralExpression::Invalid Invalid expression: "(!=10) = (!=10)"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#002  # ERROR: decision002: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3][0]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#003  # ERROR: decision003: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3][4]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#004  # ERROR: decision004: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3][1]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#005  # ERROR: decision005: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3][3]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#006  # ERROR: decision006: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3][-1]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#007  # ERROR: decision007: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3][-3]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#008  # ERROR: decision008: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3][-4]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#009  # ERROR: decision009: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3][true]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#010  # ERROR: decision010: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3][false]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#011  # ERROR: decision011: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3][item >= 2]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#012  # ERROR: decision012: FEEL::LiteralExpression::Invalid Invalid expression: "true[true]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#013  # ERROR: decision013: FEEL::LiteralExpression::Invalid Invalid expression: "true[false]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#014  # ERROR: decision014: FEEL::LiteralExpression::Invalid Invalid expression: "100[true]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#015  # ERROR: decision015: FEEL::LiteralExpression::Invalid Invalid expression: "100[false]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#016  # ERROR: decision016: FEEL::LiteralExpression::Invalid Invalid expression: "\"foo\"[true]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#017  # ERROR: decision017: FEEL::LiteralExpression::Invalid Invalid expression: "\"foo\"[false]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#018  # ERROR: decision018: FEEL::LiteralExpression::Invalid Invalid expression: "true[1]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#019  # ERROR: decision019: FEEL::LiteralExpression::Invalid Invalid expression: "100[1]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#020  # ERROR: decision020: FEEL::LiteralExpression::Invalid Invalid expression: "\"foo\"[1]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#021  # ERROR: decision021: FEEL::LiteralExpression::Invalid Invalid expression: "true[0]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#022  # ERROR: decision022: FEEL::LiteralExpression::Invalid Invalid expression: "100[0]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#023  # ERROR: decision023: FEEL::LiteralExpression::Invalid Invalid expression: "\"foo\"[0]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#024  # ERROR: decision024: FEEL::LiteralExpression::Invalid Invalid expression: "[{a: 1}, {a: 2}, {a: 3}][item.a >= 2]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#025  # ERROR: decision025: FEEL::LiteralExpression::Invalid Invalid expression: "[{a: 1}, {a: 2}, {a: 3}][a >= 2]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#026  # ERROR: decision026: FEEL::LiteralExpression::Invalid Invalid expression: "[{item: 1}, {item: 2}, {item: 3}][item >= 2]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#027  # ERROR: decision027: FEEL::LiteralExpression::Invalid Invalid expression: "[ 1, 2, 3, 4 ][ item > 2 ]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#028  # ERROR: decision028: FEEL::LiteralExpression::Invalid Invalid expression: "[ { x: 1, y: 2 }, { x: 2, y: 3 } ][ x = 1 ]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#029  # ERROR: decision029: FEEL::LiteralExpression::Invalid Invalid expression: "[ { x: 1, y: 2 }, { x: null, y: 3 } ][ x < 2 ]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#031  # ERROR: decision031: FEEL::LiteralExpression::Invalid Invalid expression: "[ { x: 1 } ][ y > 1 ]"
-compliance-level-3/0069-feel-list/0069-feel-list-test-01#032  # ERROR: decision032: FEEL::LiteralExpression::Invalid Invalid expression: "[ { x: 1 }, { y: 2 } ][ y > 1 ]"
 compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#number_013  # FAILURE: number_013: expected true, got nil
 compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#string_013  # FAILURE: string_013: expected true, got nil
 compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#list_013  # FAILURE: list_013: expected true, got nil
@@ -366,7 +325,6 @@ compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#decision_005_a  #
 compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#decision_006  # ERROR: decision_006: FEEL::LiteralExpression::Invalid Invalid expression: "{🐎: \"bar\"}"
 compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#decision_007  # ERROR: decision_007: FEEL::LiteralExpression::Invalid Invalid expression: "{🐎: \"😀\"}"
 compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#substring_004  # ERROR: substring_004: ArgumentError wrong number of arguments (given 2, expected 3)
-compliance-level-3/0084-feel-for-loops/0084-feel-for-loops-test-01#decision_013  # ERROR: decision_013: FEEL::LiteralExpression::Invalid Invalid expression: "for i in 0..4 return if i = 0 then 1 else i * partial[-1]"
 compliance-level-3/0084-feel-for-loops/0084-feel-for-loops-test-01#decision_014  # ERROR: decision_014: FEEL::LiteralExpression::Invalid Invalid expression: "for i in days in weekend return if i = \"sunday\" then true else false"
 compliance-level-3/0084-feel-for-loops/0084-feel-for-loops-test-01#decision_020  # FAILURE: decision_020: expected nil, got [Thu, 03 Jan 1980 00:00:00 +0000, Wed, 02 Jan 1980 00:00:00 +0000, Tue, 01 Jan 1980 00:00:00 +0000]
 compliance-level-3/0085-decision-services/0085-decision-services-test-01#001  # UNSUPPORTED: decision service invocation

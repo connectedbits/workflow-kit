@@ -26,8 +26,12 @@ module FEEL
       end
 
       # A path (`e.a.b`), one property at a time.
-      def access_path(result, property_names)
-        property_names.inject(result) { |value, name| access_property(value, name) }
+      # Applies path steps: property names, and filters, which need the
+      # context of the expression.
+      def access_path(result, steps, context = {})
+        steps.inject(result) do |value, step|
+          step.is_a?(Filter) ? step.apply(value, context) : access_property(value, step)
+        end
       end
 
       def access_property(result, property_name)
@@ -856,6 +860,62 @@ module FEEL
     end
 
     # A path on any other expression, e.g. `{a: 1}.a` or `(x).a.b`.
+    # A filter or index on a value: `l[item > 2]`, `l[1]`, `l[-1]`
+    # (DMN 1.5 Table 68). A value that isn't a list counts as a list of one.
+    class Filter < Node
+      attr_reader :expression
+
+      def initialize(expression)
+        @expression = expression
+      end
+
+      def children
+        [expression]
+      end
+
+      def apply(value, context)
+        return nil if value.nil?
+
+        items = value.is_a?(Array) ? value : [value]
+        # The expression is an index if it is a number for the first item
+        # (or, for an empty list, with no item).
+        first = items.empty? ? number_or_nil { @expression.eval(context) } : @expression.eval(item_scope(context, items.first))
+        return index(value, items, first) if first.is_a?(Numeric) && !first.is_a?(ActiveSupport::Duration)
+
+        items.select { |item| @expression.eval(item_scope(context, item)) == true }
+      end
+
+      private
+
+      # The scope of the filter for an item: `item`, then the item's own
+      # entries when it is a context, so `[{x: 1}][x = 1]` works and a
+      # context with an `item` entry keeps it.
+      def item_scope(context, item)
+        scope = context.merge("item" => item, item: item)
+        item.is_a?(Hash) ? scope.merge(item) : scope
+      end
+
+      # 1 is the first item, -1 the last; anything else out of range is null.
+      # A value that isn't a list is its own first item.
+      def index(value, items, position)
+        return nil unless position == position.to_i
+
+        position = position.to_i
+        return (position == 1 ? value : nil) unless value.is_a?(Array)
+        return nil if position.zero? || position.abs > items.size
+
+        position.positive? ? items[position - 1] : items[position]
+      end
+
+      # The expression without an item, for an empty list, when it can be
+      # evaluated at all.
+      def number_or_nil
+        yield
+      rescue EvaluationError
+        nil
+      end
+    end
+
     class PathExpression < Node
       attr_reader :target, :names
 
@@ -869,7 +929,7 @@ module FEEL
       end
 
       def eval(context = {})
-        access_path(@target.eval(context), @names)
+        access_path(@target.eval(context), @names, context)
       end
     end
 

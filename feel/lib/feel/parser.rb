@@ -145,10 +145,13 @@ module FEEL
     # (`a.b.c`), and function invocations and date/time literals take theirs
     # directly, so this covers the rest. `..` is a range, not a path.
     rule(:path_step) { spaces >> str(".") >> str(".").absent? >> spaces >> name }
+    # A filter or index, `l[item > 2]` or `l[1]` (DMN 1.5 grammar rule 50).
+    rule(:filter_step) { str("[") >> spaces >> expression.as(:filter) >> spaces >> str("]") }
+    rule(:postfix_step) { path_step | filter_step }
     rule(:parenthesized_expression) { str("(") >> spaces >> expression >> spaces >> str(")") }
-    rule(:path_target) { boxed_expression | parenthesized_expression | at_literal }
+    rule(:path_target) { boxed_expression | parenthesized_expression | at_literal | simple_value }
     rule(:path_expression) {
-      path_target.as(:path_target) >> path_step.repeat(1).as(:path_names)
+      path_target.as(:path_target) >> postfix_step.repeat(1).as(:path_names)
     }
 
     # Arithmetic with precedence hierarchy
@@ -157,8 +160,8 @@ module FEEL
     rule(:arithmetic_atom) {
       instance_of |
       arithmetic_negation |
-      str("(") >> spaces >> additive_expression >> spaces >> str(")") >> path_step.absent? |
-      simple_value >> path_step.absent? |
+      str("(") >> spaces >> additive_expression >> spaces >> str(")") >> postfix_step.absent? |
+      simple_value >> postfix_step.absent? |
       path_expression
     }
 

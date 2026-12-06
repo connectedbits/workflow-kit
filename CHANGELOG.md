@@ -26,6 +26,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: path expressions on any expression, e.g. `{a: 1}.a`, `(x).a.b`,
   `f(x).a.b` and `@"2020-03-04".month`. A path on a list of contexts maps
   over it, so `[{x: 1}, {x: 2}].x` is `[1, 2]`.
+- FEEL: filters and indexes on any expression, e.g. `l[item > 2]`,
+  `orders[status = "open"]` (a context item's entries are visible directly),
+  `l[1]` and `l[-1]`, followed by paths or more filters, e.g.
+  `orders[total > 100].id`. An index out of range is null, and a value that
+  isn't a list counts as a list of one, so `100[1]` is `100`.
 - FEEL: `between`, e.g. `x between 1 and 10`, the same as
   `x >= 1 and x <= 10`.
 - FEEL: named parameters, e.g. `substring(string: "foobar", start position: 3)`,

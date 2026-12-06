@@ -49,8 +49,9 @@ module FEEL
     }
 
     # Path expression
-    rule(path_target: simple(:target), path_names: sequence(:names)) {
-      AST::PathExpression.new(target, names.map(&:to_s))
+    rule(filter: simple(:expression)) { AST::Filter.new(expression) }
+    rule(path_target: simple(:target), path_names: sequence(:steps)) {
+      AST::PathExpression.new(target, steps.map { |step| step.is_a?(AST::Filter) ? step : step.to_s })
     }
 
     # Arithmetic
