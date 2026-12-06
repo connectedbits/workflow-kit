@@ -26,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: path expressions on any expression, e.g. `{a: 1}.a`, `(x).a.b`,
   `f(x).a.b` and `@"2020-03-04".month`. A path on a list of contexts maps
   over it, so `[{x: 1}, {x: 2}].x` is `[1, 2]`.
+- FEEL: function definitions, e.g. `function(a, b: number) a + b`, closures
+  that can be stored, passed and called with positional or named
+  arguments; and invoking any expression, e.g. `f(2)(3)`. A function
+  returned to Ruby is callable, with Ruby results.
 - FEEL: ranges are values, returned as `FEEL::Range`: `[1..10]`, `(1..10]`
   and `(< 10)` can be compared, kept in lists (`x in [[1..3], [5..7]]`) and
   read with `.start`, `.end`, `.start included` and `.end included`.
@@ -121,6 +125,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- FEEL: invoking a variable that isn't a function, e.g. `x(2)` with `x` a
+  number, is null instead of raising `NoMethodError`.
 - FEEL: an `if` whose condition is a bare variable, e.g. `if x then 1 else 2`.
 - FEEL: dividing a duration by a number keeps its type and doesn't truncate,
   so `duration("P1Y") / 2` is `duration("P6M")` and `duration("PT1S") / 2`

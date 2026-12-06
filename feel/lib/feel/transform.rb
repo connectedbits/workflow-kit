@@ -50,8 +50,19 @@ module FEEL
 
     # Path expression
     rule(filter: simple(:expression)) { AST::Filter.new(expression) }
+    rule(call_params: subtree(:params)) { AST::Call.new(params.nil? ? [] : Array.wrap(params)) }
+    rule(call_named: simple(:named)) { AST::Call.new(nil, named) }
+
+    # Function definition
+    rule(fparam_name: simple(:name)) { [name.to_s, nil] }
+    rule(fparam_name: simple(:name), fparam_type: simple(:type)) { [name.to_s, type] }
+    rule(fdef_params: subtree(:params), fdef_body: simple(:body)) {
+      list = params.nil? ? [] : Array.wrap(params)
+      list = [list] if list.first.is_a?(String)
+      AST::FunctionDefinition.new(list.map(&:first), list.map(&:last), body)
+    }
     rule(path_target: simple(:target), path_names: sequence(:steps)) {
-      AST::PathExpression.new(target, steps.map { |step| step.is_a?(AST::Filter) ? step : step.to_s })
+      AST::PathExpression.new(target, steps.map { |step| step.is_a?(AST::Node) ? step : step.to_s })
     }
 
     # Arithmetic

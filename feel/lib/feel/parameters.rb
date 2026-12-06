@@ -95,6 +95,7 @@ module FEEL
     # those of the Ruby callable, its names read with `_` as a space.
     def signatures(name, function)
       return BUILTINS[name] if function.respond_to?(:feel_builtin?) && BUILTINS.key?(name)
+      return function.feel_signatures if function.respond_to?(:feel_signatures)
 
       ruby = function.respond_to?(:feel_parameters) ? function.feel_parameters : function.parameters
       names = ruby.filter_map do |kind, parameter|

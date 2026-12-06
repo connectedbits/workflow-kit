@@ -43,7 +43,7 @@ compliance-level-3/0012-list-functions/0012-list-functions-test-01#007  # ERROR:
 compliance-level-3/0012-list-functions/0012-list-functions-test-01#009  # FAILURE: sublistLast: expected ["c"], got ["b"]
 compliance-level-3/0012-list-functions/0012-list-functions-test-01#010  # ERROR: append1: ArgumentError wrong number of arguments (given 3, expected 2)
 compliance-level-3/0012-list-functions/0012-list-functions-test-01#016  # ERROR: indexOf1: NoMethodError undefined method '+' for nil
-compliance-level-3/0013-sort/0013-sort-test-01#001  # ERROR: sort1: FEEL::LiteralExpression::Invalid Invalid expression: "sort(listA, function(x,y) x>y)" | sort2: FEEL::LiteralExpression::Invalid Invalid expression: "sort
+compliance-level-3/0013-sort/0013-sort-test-01#001  # ERROR: sort1: ArgumentError wrong number of arguments (given 2, expected 1) | sort2: ArgumentError wrong number of arguments (given 2, expected 1) | sort3: ArgumentErr
 compliance-level-3/0014-loan-comparison/0014-loan-comparison-test-01#001  # FAILURE: Bankrates: expected [{"lenderName" => "Oceans Capital", "rate" => 0.35e-1, "points" => 0, "fee" => 0}, {"lenderName" => "eClick Lending", "rate" => 0.32e-1, "po
 compliance-level-3/0016-some-every/0016-some-every-test-01#001  # FAILURE: priceTable1: expected [{"itemName" => "widget", "price" => 25}, {"itemName" => "sprocket", "price" => 15}, {"itemName" => "trinket", "price" => 0.15e1}], got ni
 compliance-level-3/0016-some-every/0016-some-every-test-01#decision_014  # ERROR: decision_014: FEEL::LiteralExpression::Invalid Invalid expression: "every i in values in a list satisfies even(i)"
@@ -162,16 +162,6 @@ compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#context_0
 compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#context_014  # FAILURE: context_014: expected true, got nil
 compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#context_015  # FAILURE: context_015: expected false, got nil
 compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#context_016  # FAILURE: context_016: expected false, got nil
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#function_001  # ERROR: function_001: FEEL::LiteralExpression::Invalid Invalid expression: "(function() \"foo\") instance of Any"
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#function_002  # ERROR: function_002: FEEL::LiteralExpression::Invalid Invalid expression: "(function() \"foo\") instance of number"
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#function_003  # ERROR: function_003: FEEL::LiteralExpression::Invalid Invalid expression: "(function() \"foo\") instance of string"
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#function_004  # ERROR: function_004: FEEL::LiteralExpression::Invalid Invalid expression: "(function() \"foo\") instance of boolean"
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#function_005  # ERROR: function_005: FEEL::LiteralExpression::Invalid Invalid expression: "(function() \"foo\") instance of date"
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#function_006  # ERROR: function_006: FEEL::LiteralExpression::Invalid Invalid expression: "(function() \"foo\") instance of time"
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#function_007  # ERROR: function_007: FEEL::LiteralExpression::Invalid Invalid expression: "(function() \"foo\") instance of date and time"
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#function_008  # ERROR: function_008: FEEL::LiteralExpression::Invalid Invalid expression: "(function() \"foo\") instance of list<Any>"
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#function_009  # ERROR: function_009: FEEL::LiteralExpression::Invalid Invalid expression: "(function() \"foo\") instance of years and months duration"
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#function_010  # ERROR: function_010: FEEL::LiteralExpression::Invalid Invalid expression: "(function() \"foo\") instance of days and time duration"
 compliance-level-3/0073-feel-comments/0073-feel-comments-test-01#decision_002  # ERROR: decision_002: FEEL::LiteralExpression::Invalid Invalid expression: "1 + // eol comment 1"
 compliance-level-3/0074-feel-properties/0074-feel-properties-test-01#dateTime_008  # FAILURE: dateTime_008: expected 5 hours, got nil
 compliance-level-3/0074-feel-properties/0074-feel-properties-test-01#dateTime_009  # FAILURE: dateTime_009: expected "Etc/UTC", got nil
@@ -269,22 +259,20 @@ compliance-level-3/0087-chapter-11-example/0087-chapter-11-example-test-01#004  
 compliance-level-3/0088-no-decision-logic/0088-no-decision-logic-test-01#001  # UNSUPPORTED: decision service invocation
 compliance-level-3/0089-nested-inputdata-imports/0089-nested-inputdata-imports-test-01#001  # FAILURE: Model C Decision based on Bs: expected "B: Evaluating Say Hello to: Hello, B.A.John; B2: Evaluating Say Hello to: Hello, B.A.John", got nil
 compliance-level-3/0091-local-hrefs/0091-local-hrefs-test-01#001  # FAILURE: decision_002: expected "decision_001 input_001 bkm_001", got nil
-compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#001  # ERROR: decision_001_1: FEEL::LiteralExpression::Invalid Invalid expression: "function (a: number) 1 + a"
 compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#002  # FAILURE: decision_002_1: expected 4, got nil
-compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#003  # ERROR: decision_003_1: FEEL::LiteralExpression::Invalid Invalid expression: "bkm_003_1()(4)"
-compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#004  # ERROR: decision_004_1: FEEL::LiteralExpression::Invalid Invalid expression: "bkm_004_1()(5)"
-compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#005  # ERROR: decision_005_1: FEEL::LiteralExpression::Invalid Invalid expression: "bkm_005_1(10)(2)"
-compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#006  # ERROR: decision_006_1: FEEL::LiteralExpression::Invalid Invalid expression: "bkm_006_1(10)(3)"
-compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#007  # ERROR: decision_007_1: FEEL::LiteralExpression::Invalid Invalid expression: "function (a: number) a * input_007_1"
-compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#008  # ERROR: decision_008_1: FEEL::LiteralExpression::Invalid Invalid expression: "bkm_008_1(10)(2, 3)"
+compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#003  # FAILURE: decision_003_1: expected 5, got nil
+compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#004  # FAILURE: decision_004_1: expected 6, got nil
+compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#005  # FAILURE: decision_005_1: expected 20, got nil
+compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#006  # FAILURE: decision_006_1: expected 30, got nil
+compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#008  # FAILURE: decision_008_1: expected 6, got nil
 compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#009  # FAILURE: decision_009_1: expected 200, got nil
-compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#010  # ERROR: decision_010_1: FEEL::LiteralExpression::Invalid Invalid expression: "bkm_010_1(2)(3)(4)"
-compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#010_a  # ERROR: decision_010_1_a: FEEL::LiteralExpression::Invalid Invalid expression: "bkm_010_1_a(2)(3)(4)"
-compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#011  # ERROR: decision_011_1: FEEL::LiteralExpression::Invalid Invalid expression: "bkm_011_1(function (a: number) input_011_1 * a, function (b: number) input_011_1 * b)"
+compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#010  # FAILURE: decision_010_1: expected 120, got nil
+compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#010_a  # FAILURE: decision_010_1_a: expected 120, got nil
+compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#011  # FAILURE: decision_011_1: expected 5000, got nil
 compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#012  # FAILURE: decision_012_1: expected 5000, got nil
 compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#013  # FAILURE: decision_013_1: expected 5000, got nil
 compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#014  # FAILURE: decision_014_1: expected 25, got nil
-compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#017  # ERROR: decision_017_1: FEEL::LiteralExpression::Invalid Invalid expression: "bkm_017_1(function (a: string, b: string) if a = input_017_1 then true else false)"
+compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#017  # FAILURE: decision_017_1: expected ["a", "a", "z", "z"], got nil
 compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#018  # ERROR: decision_018: ArgumentError wrong number of arguments (given 2, expected 1)
 compliance-level-3/0093-feel-at-literals/0093-feel-at-literals-test-01#datetime_004  # FAILURE: datetime_004: expected "2018-12-08T10:30:11@Australia/Melbourne", got "2018-12-08T10:30:11+00:00"
 compliance-level-3/0093-feel-at-literals/0093-feel-at-literals-test-01#time_006  # FAILURE: time_006: expected "10:30:11@Australia/Melbourne", got "2026-12-05 10:30:11 -0500"
@@ -301,7 +289,6 @@ compliance-level-3/0097-feel-month-of-year-function/0097-feel-month-of-year-func
 compliance-level-3/0098-feel-week-of-year-function/0098-feel-week-of-year-function-test-01#date_008  # FAILURE: date_008: expected [53, 1, 1], got nil
 compliance-level-3/0099-arithmetic-negation/0099-arithmetic-negation-test-01#decision_003_a  # FAILURE: decision_003_a: expected 1 day, got nil
 compliance-level-3/0099-arithmetic-negation/0099-arithmetic-negation-test-01#decision_004_a  # FAILURE: decision_004_a: expected 1 year, got nil
-compliance-level-3/0099-arithmetic-negation/0099-arithmetic-negation-test-01#decision_012  # ERROR: decision_012: FEEL::LiteralExpression::Invalid Invalid expression: "-(function(a) a)(10)"
 compliance-level-3/0100-arithmetic/0100-arithmetic-test-01#multiply_lhs_number_by_rhs_dtDuration_002  # FAILURE: multiply_lhs_number_by_rhs_dtDuration_002: expected -10 days, got nil
 compliance-level-3/0100-arithmetic/0100-arithmetic-test-01#multiply_lhs_number_by_rhs_dtDuration_003  # FAILURE: multiply_lhs_number_by_rhs_dtDuration_003: expected 10 days, got nil
 compliance-level-3/0100-arithmetic/0100-arithmetic-test-01#multiply_lhs_dtDuration_by_rhs_number_002  # FAILURE: multiply_lhs_dtDuration_by_rhs_number_002: expected -10 days, got nil
@@ -596,7 +583,7 @@ compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#030_3
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#031_4d086a3b59  # FAILURE: feel-time-function_031_4d086a3b59: expected 2026-12-06 10:20:00 UTC, got Thu, 10 Aug 2017 10:20:00 +0000
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#032_d9b0d7f931  # FAILURE: feel-time-function_032_d9b0d7f931: expected 2026-12-06 10:20:00 UTC, got Thu, 10 Aug 2017 10:20:00 +0000
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#033_8420160da1  # FAILURE: feel-time-function_033_8420160da1: expected 2026-12-06 10:20:00 +0100, got Thu, 10 Aug 2017 10:20:00 +0100
-compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#034_13c312c376  # FAILURE: feel-time-function_034_13c312c376: expected 2026-12-05 10:20:00 -0100, got Thu, 10 Aug 2017 10:20:00 -0100
+compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#034_13c312c376  # FAILURE: feel-time-function_034_13c312c376: expected 2026-12-06 10:20:00 -0100, got Thu, 10 Aug 2017 10:20:00 -0100
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#035_fbfce88ac4  # FAILURE: feel-time-function_035_fbfce88ac4: expected 2026-12-06 10:20:00 UTC, got Thu, 10 Aug 2017 10:20:00 +0000
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#036_eb05fabc01  # FAILURE: feel-time-function_036_eb05fabc01: expected "10:20:00@Europe/Paris", got "2017-08-10T10:20:00+00:00"
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#037_eed195f693  # FAILURE: feel-time-function_037_eed195f693: expected "11:20:00@Asia/Dhaka", got "2017-09-04T11:20:00+00:00"
@@ -811,12 +798,12 @@ compliance-level-3/1154-boxed-every/1154-boxed-every-test-01#007  # FAILURE: dec
 compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#001  # FAILURE: decision001: expected [1, 4, 3], got nil
 compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#002  # FAILURE: decision002: expected [1, 2, 4], got nil
 compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#008  # FAILURE: decision008: expected [1, 2, nil], got nil
-compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#009  # ERROR: decision009: FEEL::LiteralExpression::Invalid Invalid expression: "list replace ( [2, 4, 7, 8], function(item, newItem) item < newItem, 5)"
+compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#009  # FAILURE: decision009: expected [5, 5, 7, 8], got nil
 compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#011  # FAILURE: decision011: expected [1, 4, 3], got nil
 compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#011_a  # FAILURE: decision011_a: expected [1, 2, 4], got nil
 compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#012  # FAILURE: decision012: expected [1, 4, 3], got nil
-compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#013  # ERROR: decision013: FEEL::LiteralExpression::Invalid Invalid expression: "list replace(match: function(item, newItem) item = 2, newItem: 4, list: [1,2,3])"
-compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#020  # ERROR: decision020: FEEL::LiteralExpression::Invalid Invalid expression: "list replace ( [1, 2, 3, 4], function(item, newItem) true, 5)"
+compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#013  # FAILURE: decision013: expected [1, 4, 3], got nil
+compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#020  # FAILURE: decision020: expected [5, 5, 5, 5], got nil
 compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#021  # FAILURE: decision021: expected [5], got nil
 compliance-level-3/1156-range-function/1156-range-function-test-01#001  # FAILURE: decision001: expected true, got false
 compliance-level-3/1156-range-function/1156-range-function-test-01#001_a  # FAILURE: decision001_a: expected true, got false

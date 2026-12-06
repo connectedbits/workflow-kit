@@ -100,6 +100,7 @@ module FEEL
       when Array then value.map { |item| external(item) }
       when Hash then value.transform_values { |item| external(item) }
       when FEEL::Range then value.map_endpoints { |endpoint| external(endpoint) }
+      when FEEL::Function then external_results(value)
       else value
       end
     end
@@ -111,6 +112,13 @@ module FEEL
       wrapper = ->(*args) { function.call(*args.map { |arg| external(arg) }) }
       # Its parameters name the arguments of a call with named ones.
       wrapper.define_singleton_method(:feel_parameters) { function.parameters }
+      wrapper
+    end
+
+    # A FEEL function for Ruby, whose results are external values.
+    def external_results(function)
+      wrapper = ->(*args) { external(function.call(*args)) }
+      wrapper.define_singleton_method(:feel_signatures) { function.feel_signatures }
       wrapper
     end
 

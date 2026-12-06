@@ -147,7 +147,23 @@ module FEEL
     rule(:path_step) { spaces >> str(".") >> str(".").absent? >> spaces >> name }
     # A filter or index, `l[item > 2]` or `l[1]` (DMN 1.5 grammar rule 50).
     rule(:filter_step) { str("[") >> spaces >> expression.as(:filter) >> spaces >> str("]") }
-    rule(:postfix_step) { path_step | filter_step }
+    # Invoking the value before it, `f(2)(3)` (DMN 1.5 grammar rule 38).
+    rule(:call_step) {
+      str("(") >> spaces >>
+      (named_parameters.as(:call_named) | positional_parameters.maybe.as(:call_params)) >>
+      spaces >> str(")")
+    }
+    rule(:postfix_step) { path_step | filter_step | call_step }
+
+    # A function definition (DMN 1.5 grammar rules 55 and 56).
+    rule(:function_definition) {
+      str("function") >> spaces >> str("(") >> spaces >>
+      (formal_parameter >> (spaces >> str(",") >> spaces >> formal_parameter).repeat).maybe.as(:fdef_params) >>
+      spaces >> str(")") >> spaces >> expression.as(:fdef_body)
+    }
+    rule(:formal_parameter) {
+      name.as(:fparam_name) >> (spaces >> str(":") >> spaces >> type.as(:fparam_type)).maybe
+    }
     rule(:parenthesized_expression) { str("(") >> spaces >> expression >> spaces >> str(")") }
     rule(:path_target) { boxed_expression | parenthesized_expression | at_literal | simple_value }
     rule(:path_expression) {
@@ -169,7 +185,7 @@ module FEEL
     # above 2.e), so `-(1) instance of number` negates the instance of.
     rule(:arithmetic_negation) {
       (str("-") >> spaces >> instance_of.as(:negation)) |
-      (str("-") >> spaces >> str("(") >> spaces >> expression.as(:negation) >> spaces >> str(")")) |
+      (str("-") >> spaces >> str("(") >> spaces >> expression.as(:negation) >> spaces >> str(")") >> postfix_step.absent?) |
       (str("-") >> spaces >> arithmetic_atom.as(:negation))
     }
 
@@ -373,6 +389,7 @@ module FEEL
 
     # Expression
     rule(:expression) {
+      function_definition |
       for_expression |
       quantified_expression |
       if_expression |

@@ -30,7 +30,7 @@ module FEEL
       # context of the expression.
       def access_path(result, steps, context = {})
         steps.inject(result) do |value, step|
-          step.is_a?(Filter) ? step.apply(value, context) : access_property(value, step)
+          step.is_a?(Node) ? step.apply(value, context) : access_property(value, step)
         end
       end
 
@@ -747,6 +747,60 @@ module FEEL
       end
     end
 
+    # Calls a function with positional argument nodes, or NamedArguments.
+    # Null if it isn't a function (DMN 1.5 section 10.3.2.13.2).
+    def self.invoke(function, name, params, named, context)
+      return nil unless function.respond_to?(:call)
+
+      args = if named
+        named.bind(Parameters.signatures(name, function), context, name)
+      else
+        params ? params.map { |param| param.eval(context) } : []
+      end
+      return nil if args.nil?
+
+      function.call(*args)
+    end
+
+    # A call on the value before it, `f(2)(3)` or `(function(a) a)(10)`;
+    # null unless that value is a function.
+    class Call < Node
+      attr_reader :params, :named
+
+      def initialize(params, named = nil)
+        @params = params
+        @named = named
+      end
+
+      def children
+        named ? [named] : params
+      end
+
+      def apply(function, context)
+        AST.invoke(function, "function", @params, @named, context)
+      end
+    end
+
+    # `function(a, b: number) a + b`, a closure over the scope it's
+    # evaluated in.
+    class FunctionDefinition < Node
+      attr_reader :names, :types, :body
+
+      def initialize(names, types, body)
+        @names = names
+        @types = types
+        @body = body
+      end
+
+      def children
+        [body]
+      end
+
+      def eval(context = {})
+        FEEL::Function.new(@names, @types, @body, context)
+      end
+    end
+
     class FunctionInvocation < Node
       attr_reader :fn_name, :params, :properties, :named
 
@@ -770,14 +824,7 @@ module FEEL
           return nil
         end
 
-        args = if @named
-          @named.bind(Parameters.signatures(@fn_name, fn), context, @fn_name)
-        else
-          @params ? @params.map { |p| p.eval(context) } : []
-        end
-        return nil if args.nil?
-
-        access_path(fn.call(*args), @properties)
+        access_path(AST.invoke(fn, @fn_name, @params, @named, context), @properties)
       end
     end
 
@@ -1162,7 +1209,7 @@ module FEEL
       # return types.
       def self.function(parameter_types, return_type)
         name = "function<#{parameter_types.map(&:name).join(', ')}>->#{return_type.name}"
-        new(name) { |value| value.is_a?(Proc) }
+        new(name) { |value| value.is_a?(Proc) || value.is_a?(FEEL::Function) }
       end
 
       def self.context(entries)
