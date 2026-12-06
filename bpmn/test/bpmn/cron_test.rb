@@ -17,6 +17,23 @@ module BPMN
       _(next_after("0 0 0 1 JAN,JUL ?")).must_equal Time.utc(2030, 7, 1)
     end
 
+    it "should run on the wall clock of a time zone" do
+      _(Cron.new("0 0 9 * * *", time_zone: "Europe/Berlin").next_after(tuesday)).must_equal Time.utc(2030, 1, 2, 8)
+      _(Cron.new("CRON_TZ=Europe/Berlin 0 0 9 * * *", time_zone: "Asia/Tokyo").next_after(tuesday)).must_equal Time.utc(2030, 1, 2, 8)
+      _(Cron.new("TZ=Europe/Berlin @daily").next_after(tuesday)).must_equal Time.utc(2030, 1, 1, 23)
+      _(Cron.cron?("CRON_TZ=Europe/Berlin 0 0 9 * * *")).must_equal true
+      _ { Cron.new("CRON_TZ=Mars/Olympus 0 0 9 * * *") }.must_raise Cron::Invalid
+    end
+
+    # New York, 2030: clocks go forward at 2:00 on March 10, back at 2:00 on November 3.
+    it "should skip a time summer time skips, and fire once in an hour repeated" do
+      new_york = ->(expression, time) { Cron.new(expression, time_zone: "America/New_York").next_after(time) }
+      _(new_york.("0 30 2 * * *", Time.utc(2030, 3, 10, 5))).must_equal Time.utc(2030, 3, 11, 6, 30)
+      first = new_york.("0 30 1 * * *", Time.utc(2030, 11, 3, 4))
+      _(first).must_equal Time.utc(2030, 11, 3, 5, 30)
+      _(new_york.("0 30 1 * * *", first)).must_equal Time.utc(2030, 11, 4, 6, 30)
+    end
+
     it "should take only a later time" do
       _(next_after("0 0 9 * * *", Time.utc(2030, 1, 1, 9))).must_equal Time.utc(2030, 1, 2, 9)
     end

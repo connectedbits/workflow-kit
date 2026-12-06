@@ -5,7 +5,7 @@ module BPMN
   # catcher that starts waiting later can still get them, as in Zeebe. A
   # message reaches at most one catcher in each process (by BPMN process
   # id). The buffer is the context's; a host that keeps processes between
-  # calls keeps it too (see Context#serialize_message_buffer).
+  # calls keeps it too (see Context#serialize_state).
   class MessageBuffer
     Message = Struct.new(:name, :correlation_key, :variables, :expires_at, :message_id, :process_ids, keyword_init: true) do
       def expired?(now = Time.current)

@@ -3,9 +3,11 @@
 module BPMN
   class Context
     attr_reader :sources, :processes, :decisions, :services, :executions
-    attr_reader :bpmn_definitions, :dmn_definitions, :message_buffer
+    attr_reader :bpmn_definitions, :dmn_definitions, :message_buffer, :time_zone
 
-    def initialize(sources = [], processes: [], decisions: [], services: {})
+    # `time_zone` is that of cron expressions, and of dates and times
+    # without an offset (see Configuration#time_zone).
+    def initialize(sources = [], processes: [], decisions: [], services: {}, time_zone: nil)
       @sources = Array.wrap(sources)
       @processes = Array.wrap(processes)
       @bpmn_definitions = []
@@ -25,6 +27,9 @@ module BPMN
 
       @executions = []
       @message_buffer = MessageBuffer.new
+      @timer_schedule = TimerSchedule.new
+      @time_zone = time_zone || BPMN.config.time_zone
+      BPMN.time_zone(@time_zone) or raise ArgumentError, "No time zone #{@time_zone.inspect}."
     end
 
     def start(process_id: nil, start_event_id: nil, variables: {})
@@ -83,14 +88,18 @@ module BPMN
       false
     end
 
-    # The buffered messages, for a host to keep between calls, and to give
-    # back with restore_message_buffer.
-    def serialize_message_buffer
-      message_buffer.as_json.to_json
+    # What the context keeps between calls besides its executions: the
+    # buffered messages and when each timer start event fires next. A host
+    # that builds a context per call gives it back with restore_state.
+    def serialize_state
+      { "messages" => message_buffer.as_json, "timers" => timer_schedule.as_json }.to_json
     end
 
-    def restore_message_buffer(state)
-      @message_buffer = MessageBuffer.from_json(state)
+    def restore_state(state)
+      state = JSON.parse(state) if state.is_a?(String)
+      @message_buffer = MessageBuffer.from_json(state["messages"])
+      @timer_schedule = TimerSchedule.from_json(state["timers"])
+      self
     end
 
     def start_with_message(message_name:, variables: {})
@@ -134,25 +143,38 @@ module BPMN
       end
     end
 
-    # When a timer start event next fires after `after`, for an external
-    # scheduler to call start_with_timers then; nil when none ever does.
-    # `deployed_at` is when the definitions were deployed, which a duration
-    # and a cycle without a start count from.
-    def next_timer_start_at(after: Time.current, deployed_at: nil)
-      timer_start_events.filter_map do |_process, start_event|
-        start_event.timer_event_definition.next_start_after(after, deployed_at: deployed_at)
-      end.min
+    # When the context next has a timer to fire, for an external scheduler
+    # to call check_timers then: a timer start event, or a timer a process
+    # it started or restored waits on. Nil when there's none.
+    def next_timer_at
+      [next_timer_start_at, *executions.reject(&:ended?).map(&:next_timer_expires_at)].compact.min
     end
 
-    # Starts a process at each timer start event that fired after `after`
-    # and by `now`: the scheduler passes when it last called. A timer that
-    # fired more than once in that time starts one process. Returns the
+    # Fires every timer that is due: starts the processes whose timer start
+    # events are, and fires the timers the processes wait on. Returns the
     # executions started.
-    def start_with_timers(after:, now: Time.current, deployed_at: nil, variables: {})
-      timer_start_events.filter_map do |process, start_event|
-        due = start_event.timer_event_definition.next_start_after(after, deployed_at: deployed_at)
-        next unless due && due <= now
+    def check_timers(variables: {})
+      executions.reject(&:ended?).each(&:check_expired_timers)
+      start_with_timers(variables: variables)
+    end
 
+    # When a timer start event next fires; nil when none ever does again.
+    def next_timer_start_at
+      timer_schedule.next_due_at
+    end
+
+    # Starts a process at each timer start event that is due, as Zeebe
+    # does. The context schedules each one when it first sees it (as on
+    # deployment), and anew when its timer changes; the schedule is part of
+    # serialize_state. A timer that is due fires once however late it is,
+    # and a cycle goes on from then (see TimerEventDefinition#next_start).
+    # Returns the executions started.
+    def start_with_timers(now: Time.current, variables: {})
+      timer_start_events.filter_map do |process, start_event, entry|
+        next unless entry.due_at && entry.due_at <= now
+
+        definition = start_event.timer_event_definition
+        entry.due_at, entry.cycles_left = definition.next_start(entry.due_at, entry.cycles_left, now, time_zone: time_zone)
         Execution.start(context: self, process: process, variables: variables, start_event_id: start_event.id)
       end
     end
@@ -226,9 +248,30 @@ module BPMN
       ))
     end
 
-    # Each process's timer start events, with the process.
+    # Each process's timer start events, with the process and its entry in
+    # the schedule.
     def timer_start_events
-      processes.flat_map { |process| process.start_events.select(&:timer?).map { |start_event| [process, start_event] } }
+      processes.flat_map do |process|
+        process.start_events.select(&:timer?).map { |start_event| [process, start_event, schedule(process, start_event)] }
+      end
+    end
+
+    # The timer schedule, with every timer start event in the definitions
+    # and only those: as a deployment does in Zeebe, it drops the timers no
+    # longer there.
+    def timer_schedule
+      @timer_schedule.entries.slice!(*processes.flat_map { |process| process.start_events.select(&:timer?).map { |start_event| "#{process.id}/#{start_event.id}" } })
+      timer_start_events
+      @timer_schedule
+    end
+
+    def schedule(process, start_event)
+      definition = start_event.timer_event_definition
+      entry = @timer_schedule.entries["#{process.id}/#{start_event.id}"]
+      return entry if entry&.definition == definition.definition
+
+      due_at, cycles_left = definition.first_start(Time.current, time_zone: time_zone)
+      @timer_schedule.entries["#{process.id}/#{start_event.id}"] = TimerSchedule::Entry.new(due_at: due_at, cycles_left: cycles_left, definition: definition.definition)
     end
 
     def start_condition_met?(start_event, variables)

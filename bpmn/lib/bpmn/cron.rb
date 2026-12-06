@@ -7,7 +7,13 @@ module BPMN
   # numbers, names (JAN, MON), ranges, lists and steps (`*/15`, `5-55/10`);
   # the day of month also `L`, `L-3`, `15W` and `LW`, and the day of week
   # `5L` (the last Friday) and `MON#2`. When both day fields are given, a
-  # day must match both, as in Spring. Times are UTC.
+  # day must match both, as in Spring.
+  #
+  # It runs on the wall clock of a time zone: the context's (UTC unless set,
+  # see Configuration#time_zone), or one the expression names first, as in
+  # `CRON_TZ=Europe/Berlin 0 0 9 * * MON-FRI` (also `TZ=`), an extension
+  # Zeebe doesn't read. A time that a change to summer time skips is
+  # skipped; an hour the change back repeats fires the first time only.
   class Cron
     MACROS = {
       "@yearly"   => "0 0 0 1 1 *",
@@ -23,14 +29,20 @@ module BPMN
 
     class Invalid < ArgumentError; end
 
+    ZONE_PREFIX = /\A(?:CRON_)?TZ=(\S+)\s+/
+
     def self.cron?(text)
-      text = text.to_s.strip
+      text = text.to_s.strip.sub(ZONE_PREFIX, "")
       MACROS.key?(text.downcase) || text.split(/\s+/).size == 6
     end
 
-    def initialize(text)
+    attr_reader :time_zone
+
+    def initialize(text, time_zone: "UTC")
       @text = text.to_s.strip
-      fields = (MACROS[@text.downcase] || @text).split(/\s+/)
+      expression = @text.sub(ZONE_PREFIX) { time_zone = ::Regexp.last_match(1); "" }
+      @time_zone = BPMN.time_zone(time_zone) or raise Invalid, "#{@text.inspect}: no time zone #{time_zone.inspect}"
+      fields = (MACROS[expression.downcase] || expression).split(/\s+/)
       raise Invalid, "#{@text.inspect} is not a cron expression of six fields" unless fields.size == 6
 
       @seconds = values(fields[0], 0..59)
@@ -44,10 +56,13 @@ module BPMN
       day_of_week?(Date.new(2000, 1, 1))
     end
 
-    # The first time after `time` that matches, to the second; nil if none
-    # does within five years (such as the 30th of February).
+    # The first time after `time` that matches, to the second, in UTC; nil
+    # if none does within five years (such as the 30th of February).
     def next_after(time)
-      time = time.utc.change(usec: 0) + 1
+      time = time.in_time_zone(time_zone).change(usec: 0)
+      # A time at or before this on the wall clock is an hour repeated.
+      after = wall_clock(time)
+      time += 1
       limit = time + 5.years
       while time < limit
         unless @months.include?(time.month)
@@ -66,11 +81,11 @@ module BPMN
           time = time.beginning_of_minute + 1.minute
           next
         end
-        unless @seconds.include?(time.sec)
+        unless @seconds.include?(time.sec) && wall_clock(time) > after
           time += 1
           next
         end
-        return time
+        return time.utc
       end
       nil
     end
@@ -80,6 +95,10 @@ module BPMN
     end
 
     private
+
+    def wall_clock(time)
+      time.strftime("%Y%m%d%H%M%S")
+    end
 
     def day?(date)
       day_of_month?(date) && day_of_week?(date)

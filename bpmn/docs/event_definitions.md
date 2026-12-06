@@ -102,13 +102,8 @@ context.throw_message("Order Paid", correlation_key: order.id, ttl: 1.hour, mess
 A message with the `message_id` of one still buffered under its name is
 rejected: it reaches nothing, and the listener gets `:message_rejected`.
 
-The buffer belongs to the context. A host that keeps processes between calls
-keeps it too:
-
-```ruby
-state = context.serialize_message_buffer
-context.restore_message_buffer(state)
-```
+The buffer belongs to the context, and is part of its state (see
+[Timers and the scheduler](#timers-and-the-scheduler)).
 
 ## Terminate Event Definition
 
@@ -131,6 +126,9 @@ Example (timer will expire in 4 days):
 ### Time Date
 
 When the timer fires, as an ISO 8601 date and time: `2030-01-02T09:00:00Z`.
+As in Zeebe, a zone id can follow the offset,
+`2030-01-02T10:00:00+01:00[Europe/Berlin]`; a time with neither is in the
+context's time zone (see below).
 
 ### Time Cycle
 
@@ -140,35 +138,66 @@ starts at a given time. A non-interrupting boundary event or event
 subprocess fires on each repetition while its scope is active; any other
 timer fires once, at the first.
 
+A cycle's start can carry a zone id too; days and months added to it keep
+that zone's wall clock, through summer time.
+
 A cycle can also be a cron expression, as Zeebe takes them: Spring's six
 fields, seconds first (`0 0 9 * * MON-FRI` is 9:00 each weekday). It repeats
-without end, in UTC. Spring's `L`, `W` and `#` forms and the `@daily`-style
-macros work; when both day fields are given, a day must match both.
+without end. Spring's `L`, `W` and `#` forms and the `@daily`-style macros
+work; when both day fields are given, a day must match both.
+
+A cron expression runs on the wall clock of the context's time zone, UTC
+unless set, or of one it names first with `CRON_TZ=` (or `TZ=`), an
+extension Zeebe doesn't read:
+
+```ruby
+BPMN.configure { |config| config.time_zone = "Europe/Berlin" } # every context
+BPMN.new(sources, time_zone: "America/New_York")                # this one
+```
+
+```xml
+<bpmn:timeCycle>CRON_TZ=Asia/Tokyo 0 0 9 * * MON-FRI</bpmn:timeCycle>
+```
+
+A time that the change to summer time skips is skipped; in the hour the
+change back repeats, it fires the first time only.
+
+A timer that fires late fires once, however many times it was due, then
+goes on from then: a cycle an interval after it fired (or after it was due,
+if that's still ahead), a cron expression at its next time. Camunda's docs
+say as much of a cycle whose start has passed.
 
 A date, duration or cycle can also be a FEEL expression starting with `=`,
 such as `=duration(wait)`.
 
-The engine has no clock of its own: an external scheduler calls in.
+### Timers and the scheduler
 
-Timers in a running process fire when the host calls
-`execution.check_expired_timers`; `execution.next_timer_expires_at` says
-when to call it next.
-
-### Timer Start Events
-
-A process with a timer start event is started by the scheduler too. The
-context says when one next fires, and starts those that fired since the
-scheduler last called:
+The engine has no clock of its own: an external scheduler calls in. The
+context says when it next has a timer to fire, and fires those that are
+due: it starts the processes whose timer start events are, and fires the
+timers that the processes it started or restored wait on.
 
 ```ruby
-context.next_timer_start_at(after: last_call, deployed_at: deployed_at) # => a Time, or nil
-context.start_with_timers(after: last_call, now: Time.current, deployed_at: deployed_at) # => the executions started
+context.next_timer_at  # => a Time, or nil: call check_timers then
+context.check_timers   # => the executions it started
 ```
 
-`deployed_at`, when the definitions were deployed, is what a duration and a
-cycle without a start count from, as in Zeebe; it's needed only for those. A
-timer that fired more than once since `after` starts one process, so a
-scheduler that was down doesn't start a backlog. Expressions in a timer start
-event see no variables.
+For timer start events alone, `context.next_timer_start_at` and
+`context.start_with_timers`; for one process, `execution.next_timer_expires_at`
+and `execution.check_expired_timers`.
+
+The context schedules a timer start event when it first sees it, as Zeebe
+does on deployment: a date fires then (at once if it has passed), a
+duration that long after, a cycle at its start or an interval after. A
+changed timer is scheduled anew, and the schedule drops those no longer in
+the definitions. Expressions in a timer start event see no variables.
+
+The schedule, like the buffered messages, is the context's state, which a
+host that builds a context per call keeps beside its executions':
+
+```ruby
+state = context.serialize_state
+context = BPMN.new(sources).restore_state(state)
+```
 
 [source](../lib/bpmn/event_definition.rb) | [tests](../test/bpmn/event_definition_test.rb)

@@ -72,6 +72,11 @@ module BPMN
       @children ||= []
     end
 
+    # Restored, it's ISO 8601 text.
+    def timer_expires_at=(value)
+      @timer_expires_at = value.is_a?(String) ? Time.iso8601(value) : value
+    end
+
     def started?
       started_at.present?
     end

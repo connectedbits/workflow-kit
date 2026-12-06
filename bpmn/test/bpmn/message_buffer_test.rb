@@ -84,8 +84,7 @@ module BPMN
 
     it "should keep the buffer through serialization" do
       context.throw_message("Order Paid", correlation_key: 7, ttl: 1.hour, variables: { amount: 30 })
-      restored = BPMN.new(sources)
-      restored.restore_message_buffer(context.serialize_message_buffer)
+      restored = BPMN.new(sources).restore_state(context.serialize_state)
       execution = order(restored)
       _(paid?(execution)).must_equal true
       _(execution.variables["amount"]).must_equal 30

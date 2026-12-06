@@ -27,6 +27,7 @@ require "bpmn/process"
 require "bpmn/definitions"
 
 require "bpmn/message_buffer"
+require "bpmn/timer_schedule"
 require "bpmn/context"
 require "bpmn/execution/events"
 require "bpmn/execution/timers"
@@ -61,6 +62,24 @@ module BPMN
     expression.to_s.start_with?("=")
   end
 
+  # The ActiveSupport::TimeZone for a name, such as "Europe/Berlin", or nil.
+  def self.time_zone(name)
+    name.is_a?(ActiveSupport::TimeZone) ? name : ActiveSupport::TimeZone[name.to_s]
+  end
+
+  # An ISO 8601 date and time, read as Zeebe reads one: its offset, or a
+  # zone id after it in brackets (`2030-01-01T09:00:00+01:00[Europe/Berlin]`),
+  # whose rules the time keeps when a duration is added to it. Without
+  # either it is in `time_zone`.
+  def self.parse_time(text, time_zone: config.time_zone)
+    text = text.to_s.strip
+    if (match = text.match(/\A(.+)\[([^\]]+)\]\z/))
+      text, time_zone = match[1], match[2]
+    end
+    zone = self.time_zone(time_zone) or raise ArgumentError, "No time zone #{time_zone.inspect}."
+    zone.parse(text) or raise ArgumentError, "#{text.inspect} is not a date and time."
+  end
+
   def self.config
     @config ||= Configuration.new
   end
@@ -72,15 +91,15 @@ module BPMN
   #
   # Entry point for starting a process execution.
   #
-  def self.new(sources = [])
-    Context.new(sources)
+  def self.new(sources = [], time_zone: nil)
+    Context.new(sources, time_zone: time_zone)
   end
 
   #
   # Entry point for continuing a process execution.
   #
-  def self.restore(sources = [], execution_state:)
-    Context.new(sources).restore(execution_state)
+  def self.restore(sources = [], execution_state:, time_zone: nil)
+    Context.new(sources, time_zone: time_zone).restore(execution_state)
   end
 
   #

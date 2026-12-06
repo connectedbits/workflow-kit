@@ -72,9 +72,32 @@ module BPMN
       _(fired(restored, "Nag")).must_equal 2
     end
 
+    # Camunda: a cycle started in the past "fires immediately ... and then
+    # continues with the regular interval from that point on".
+    it "should fire once when late, then go on an interval from then" do
+      execution = start(sources("R/PT10M"))
+      check(execution, started + 35.minutes)
+      _(fired(execution, "Nag")).must_equal 1
+      _(execution.children_by_step_id("Nag").find(&:waiting?).timer_expires_at).must_equal started + 45.minutes
+      check(execution, started + 46.minutes)
+      _(fired(execution, "Nag")).must_equal 2
+      _(execution.children_by_step_id("Nag").find(&:waiting?).timer_expires_at).must_equal started + 55.minutes
+    end
+
     it "should start a cycle at its start time" do
       execution = BPMN.new(sources("R2/2030-01-02T03:00:00Z/PT1H")).start
       _(execution.child_by_step_id("Nag").timer_expires_at).must_equal Time.utc(2030, 1, 2, 3)
+    end
+
+    # As in Zeebe, a zone id after the offset; a time without either is in
+    # the context's time zone. Days added keep the zone's wall clock.
+    it "should read a start time's zone" do
+      berlin = BPMN.new(sources("R/2030-03-30T10:00:00+01:00[Europe/Berlin]/P1D")).start
+      _(berlin.child_by_step_id("Nag").timer_expires_at).must_equal Time.utc(2030, 3, 30, 9)
+      check(berlin, Time.utc(2030, 3, 30, 9, 0, 1))
+      _(berlin.children_by_step_id("Nag").find(&:waiting?).timer_expires_at).must_equal Time.utc(2030, 3, 31, 8) # summer time
+      local = BPMN.new(sources("R/2030-01-02T03:00:00/PT1H"), time_zone: "Asia/Tokyo").start
+      _(local.child_by_step_id("Nag").timer_expires_at).must_equal Time.utc(2030, 1, 1, 18)
     end
 
     it "should refuse a cycle it can't read" do
@@ -93,6 +116,20 @@ module BPMN
         _(fired(execution, "Nag")).must_equal 2
       end
 
+      it "should run on the context's time zone, or the one it names" do
+        execution = travel_to(started) { BPMN.new(sources("0 0 9 * * *"), time_zone: "America/New_York").start }
+        _(execution.child_by_step_id("Nag").timer_expires_at).must_equal Time.utc(2026, 1, 1, 14)
+        execution = start(sources("CRON_TZ=Asia/Tokyo 0 0 9 * * *"))
+        _(execution.child_by_step_id("Nag").timer_expires_at).must_equal Time.utc(2026, 1, 2, 0)
+      end
+
+      it "should fire once when late, then at its next time after" do
+        execution = start(sources("0 0 * * * *"))
+        check(execution, started + 5.hours + 30.minutes)
+        _(fired(execution, "Nag")).must_equal 1
+        _(execution.children_by_step_id("Nag").find(&:waiting?).timer_expires_at).must_equal started + 6.hours
+      end
+
       it "should keep its place through serialization" do
         execution = start(sources("0 */30 * * * *"))
         check(execution, started + 31.minutes)
@@ -102,7 +139,7 @@ module BPMN
 
       it "should start a process on a timer start event" do
         xml = sources("R/PT1H").sub(%(<bpmn:startEvent id="Start">), %(<bpmn:startEvent id="Start"><bpmn:timerEventDefinition><bpmn:timeCycle>0 0 6 L * ?</bpmn:timeCycle></bpmn:timerEventDefinition>))
-        _(BPMN.new(xml).next_timer_start_at(after: started)).must_equal Time.utc(2026, 1, 31, 6)
+        _(travel_to(started) { BPMN.new(xml).next_timer_start_at }).must_equal Time.utc(2026, 1, 31, 6)
       end
     end
   end

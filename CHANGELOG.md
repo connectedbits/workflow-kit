@@ -17,21 +17,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   handlers.
 - BPMN: buffered messages, as in Zeebe: `throw_message(..., ttl:,
   message_id:)` keeps a message until it expires for catchers that start
-  waiting later; a repeated `message_id` is rejected.
-  `Context#serialize_message_buffer` and `#restore_message_buffer` keep it
-  between calls.
+  waiting later; a repeated `message_id` is rejected. It is part of
+  `Context#serialize_state`.
 - BPMN: receive tasks (wait for a message, with its correlation key), send
   tasks (job workers, like service tasks) and manual tasks (complete at
   once), as in Zeebe. All three were dropped when the XML was read, leaving
   flows into them going nowhere.
 - BPMN: cron expressions in timer cycles, in Spring's six-field form as
   Zeebe takes them (`0 0 9 * * MON-FRI`), on any timer, timer start events
-  included. They used to raise.
-- BPMN: timer start events, for an external scheduler:
-  `Context#next_timer_start_at` says when one next fires and
-  `Context#start_with_timers` starts the processes whose timers fired
-  since the last call. Dates, durations and cycles; a duration or a
-  cycle without a start counts from `deployed_at`.
+  included. They used to raise. They run on the context's time zone
+  (`BPMN.config.time_zone`, or `BPMN.new(sources, time_zone:)`; UTC unless
+  set), or one named first: `CRON_TZ=Europe/Berlin 0 0 9 * * *`.
+- BPMN: a time zone id after a timer's date or cycle start, as in Zeebe
+  (`2030-01-01T10:00:00+01:00[Europe/Berlin]`); a time without an offset is
+  in the context's time zone.
+- BPMN: timer start events, scheduled by the context as Zeebe schedules
+  them on deployment. For an external scheduler, `Context#next_timer_at`
+  says when any timer next fires and `Context#check_timers` fires those
+  due, starting processes and firing timers they wait on
+  (`#next_timer_start_at` and `#start_with_timers` for start events
+  alone). The schedule and the message buffer are the context's state:
+  `Context#serialize_state` and `#restore_state`.
 - BPMN: timer cycles, ISO 8601 repeating intervals as in Zeebe
   (`R3/PT10M`, `R/PT1H` without end, `R2/2030-01-01T09:00:00Z/P1D`). A
   non-interrupting boundary event or event subprocess with one fires
@@ -315,6 +321,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- BPMN: a timer cycle that fires late fires once, then goes on an interval
+  from then, as Camunda's docs describe; it used to stay on its original
+  times, firing at each check until it caught up.
 - BPMN: an event definition written as an empty element
   (`<bpmn:terminateEventDefinition />`) is read; it was ignored.
 - DMN: a decision service can take an imported model's input data as a
