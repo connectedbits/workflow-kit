@@ -6,9 +6,8 @@ module FEEL
   # FEEL numbers are decimals: DMN 1.5 maps them to IEEE 754-2008 decimal128,
   # 34 significant digits. Inside an expression we keep a whole number as an
   # Integer and any other as a BigDecimal rounded to 34 significant digits, so
-  # `0.1 + 0.2 = 0.3` and `7 / 2` is 3.5. The result of an evaluation, and the
-  # arguments given to functions supplied from Ruby, are converted back with
-  # `external`: Integer when whole, otherwise Float.
+  # `0.1 + 0.2 = 0.3` and `7 / 2` is 3.5. FEEL::Value converts them for Ruby:
+  # Integer when whole, otherwise Float.
   module Number
     PRECISION = 34
 
@@ -90,53 +89,6 @@ module FEEL
 
     def negate(number)
       result(-decimal(number))
-    end
-
-    # A value for Ruby: BigDecimals, also inside lists and contexts, become an
-    # Integer when whole, otherwise a Float.
-    def external(value)
-      case value
-      when BigDecimal then value.frac.zero? ? value.to_i : value.to_f
-      when Array then value.map { |item| external(item) }
-      when Hash then value.transform_values { |item| external(item) }
-      when FEEL::Range then value.map_endpoints { |endpoint| external(endpoint) }
-      when FEEL::Function then external_results(value)
-      when FEEL::DateAndTime, FEEL::Duration then value.to_ruby
-      else value
-      end
-    end
-
-    # A value from Ruby, also inside lists and contexts: a Float or Rational
-    # is a decimal as arithmetic leaves it (see result), NaN and infinity
-    # null; a Ruby range is a FEEL::Range, a proc a function, and a Ruby
-    # Time, DateTime, TimeWithZone or ActiveSupport::Duration a FEEL
-    # temporal value (see FEEL::Temporal).
-    def internal(value)
-      case value
-      when Float, Rational then result(value)
-      when Proc then external_function(value)
-      when ::Range then FEEL::Range.from_ruby(value).map_endpoints { |endpoint| internal(endpoint) }
-      when Hash then value.transform_values { |item| internal(item) }
-      when Array then value.map { |item| internal(item) }
-      else Temporal.internal(value)
-      end
-    end
-
-    # A function supplied from Ruby, called with external arguments.
-    def external_function(function)
-      return function unless function.respond_to?(:call)
-
-      wrapper = ->(*args) { internal(function.call(*args.map { |arg| external(arg) })) }
-      # Its parameters name the arguments of a call with named ones.
-      wrapper.define_singleton_method(:feel_parameters) { function.parameters }
-      wrapper
-    end
-
-    # A FEEL function for Ruby, whose results are external values.
-    def external_results(function)
-      wrapper = ->(*args) { external(function.call(*args)) }
-      wrapper.define_singleton_method(:feel_signatures) { function.feel_signatures }
-      wrapper
     end
 
     # A number as text, e.g. "3.5" rather than BigDecimal's "0.35e1".

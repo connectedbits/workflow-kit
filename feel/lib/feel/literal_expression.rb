@@ -64,7 +64,7 @@ module FEEL
 
     # Numbers that aren't whole come out as Floats (see FEEL::Number).
     def evaluate(variables = {})
-      Number.external(evaluate_feel(variables))
+      Value.to_ruby(evaluate_feel(variables))
     end
 
     # The value as FEEL holds it, not converted for Ruby: decimals as
@@ -96,7 +96,7 @@ module FEEL
       cached_key, table = @functions
       return table if cached_key == key
 
-      custom = custom.transform_values { |function| Number.external_function(function) }
+      custom = custom.transform_values { |function| Value.function_from_ruby(function) }
       table = ActiveSupport::HashWithIndifferentAccess.new(builtin_functions.merge(custom)).freeze
       @functions = [key, table]
       table
@@ -105,7 +105,7 @@ module FEEL
     # The names an expression sees: the functions, then the variables. Ruby
     # procs, ranges and temporal values become FEEL ones.
     def scope(variables)
-      functions.merge(variables.to_h.transform_values { |value| Number.internal(value) })
+      functions.merge(variables.to_h.transform_values { |value| Value.from_ruby(value) })
     end
 
     def parse(scope_names)

@@ -103,27 +103,6 @@ module FEEL
       total = (date.year * 12) + date.month - 1 + months
       date(total.div(12), (total % 12) + 1, date.day)
     end
-
-    # Ruby values as FEEL values: a Ruby Time, DateTime or TimeWithZone is a
-    # date and time, and an ActiveSupport::Duration a duration of the kind
-    # its parts make.
-    def internal(value)
-      case value
-      when ActiveSupport::TimeWithZone, ::Time, ::DateTime then DateAndTime.from_ruby(value)
-      when ActiveSupport::Duration then Duration.from_ruby(value)
-      else value
-      end
-    end
-
-    # FEEL values as Ruby values: a date and time is a DateTime, or a
-    # TimeWithZone when it has a zone ID; a duration an
-    # ActiveSupport::Duration. A time of day stays a TimeOfDay.
-    def external(value)
-      case value
-      when DateAndTime, Duration then value.to_ruby
-      else value
-      end
-    end
   end
 
   # A time of day, with an offset, a zone ID, or neither (local).
@@ -527,7 +506,7 @@ module FEEL
         ActiveSupport::Duration.years(parts[:years]) + ActiveSupport::Duration.months(parts[:months])
       else
         ActiveSupport::Duration.days(parts[:days]) + ActiveSupport::Duration.hours(parts[:hours]) +
-          ActiveSupport::Duration.minutes(parts[:minutes]) + ActiveSupport::Duration.seconds(Number.external(parts[:seconds]))
+          ActiveSupport::Duration.minutes(parts[:minutes]) + ActiveSupport::Duration.seconds(Value.to_ruby(parts[:seconds]))
       end
     end
   end

@@ -42,7 +42,7 @@ module DMN
     # unnamed output (which DMN allows). It is positional, not a keyword, so
     # that variables can still be passed as keywords: evaluate(age: 21).
     def evaluate(variables = {}, default_output_name = nil)
-      FEEL::Number.external(evaluate_feel(variables, default_output_name))
+      FEEL::Value.to_ruby(evaluate_feel(variables, default_output_name))
     end
 
     # As evaluate, with values as FEEL holds them (see

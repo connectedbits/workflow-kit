@@ -35,7 +35,7 @@ module DMN
     # of them for a multiple hit policy); otherwise the value under the
     # decision's variable name.
     def evaluate(variables = {})
-      FEEL::Number.external(evaluate_feel(variables))
+      FEEL::Value.to_ruby(evaluate_feel(variables))
     end
 
     # As evaluate, with values as FEEL holds them. Unless the logic is a

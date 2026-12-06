@@ -92,17 +92,17 @@ module DMN
     # given under its name.
     def evaluate(decision_id, variables: {}, already_evaluated_decisions: {})
       inputs = collect_inputs(variables.to_h)
-      scope = with_imports(Expression.scope(functions, FEEL::Number.internal(variables.to_h)), inputs)
+      scope = with_imports(Expression.scope(functions, FEEL::Value.from_ruby(variables.to_h)), inputs)
       unless find(decisions, decision_id)
         function = find(decision_services, decision_id) || find(business_knowledge_models, decision_id)
         if function
           callable = functions[function.name]
           value = callable&.call(*callable.names.map { |name| scope[name] })
-          return FEEL::Number.external({ function.name => value })
+          return FEEL::Value.to_ruby({ function.name => value })
         end
       end
 
-      FEEL::Number.external(evaluate_with_requirements(decision_id, scope, already_evaluated_decisions, inputs))
+      FEEL::Value.to_ruby(evaluate_with_requirements(decision_id, scope, already_evaluated_decisions, inputs))
     end
 
     # The parameters of a decision service: its input data's names, then its
@@ -134,7 +134,7 @@ module DMN
     # `inputs` holds the input data of every model, by namespace.
     def imported_value(decision_id, inputs)
       decision = find(decisions, decision_id) or return nil
-      scope = with_imports(Expression.scope(functions, FEEL::Number.internal(inputs[namespace] || {})), inputs)
+      scope = with_imports(Expression.scope(functions, FEEL::Value.from_ruby(inputs[namespace] || {})), inputs)
       decision.value_of(evaluate_with_requirements(decision_id, scope, {}, inputs))
     end
 
@@ -214,7 +214,7 @@ module DMN
     # name, with its functions, or with the rest for an import without one.
     def with_imports(scope, inputs)
       linked_imports.each do |import, model|
-        values = FEEL::Number.internal(inputs[model.namespace] || {})
+        values = FEEL::Value.from_ruby(inputs[model.namespace] || {})
         if import.name.blank?
           values.each { |name, value| scope[name] = value unless scope.key?(name) }
         else
