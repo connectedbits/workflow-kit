@@ -104,6 +104,46 @@ module DMN
         _(b.evaluate("loud", variables: { person: { name: "Ann" } })).must_equal({ "loud" => "HELLO, ANN true" })
       end
 
+      it "should evaluate an imported decision whose id a local decision also has" do
+        a, = models("a")
+        b = Definitions.from_xml(<<~XML, imports: [a])
+          <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="b" name="b" namespace="http://example.com/b">
+            <import name="a" namespace="http://example.com/a" importType="https://www.omg.org/spec/DMN/20191111/MODEL/"/>
+            <decision id="greeting" name="local greeting"><variable name="local greeting"/><literalExpression><text>"hi"</text></literalExpression></decision>
+            <decision id="both" name="both">
+              <variable name="both"/>
+              <informationRequirement><requiredDecision href="#greeting"/></informationRequirement>
+              <informationRequirement><requiredDecision href="http://example.com/a#greeting"/></informationRequirement>
+              <literalExpression><text>local greeting + " / " + a.greeting</text></literalExpression>
+            </decision>
+          </definitions>
+        XML
+        _(b.evaluate("both", variables: { a: { person: { name: "Ann" } } })).must_equal({ "both" => "hi / Hello, Ann" })
+      end
+
+      it "should convert a function's result to an imported function type's output" do
+        a = Definitions.from_xml(<<~XML)
+          <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="a" name="a" namespace="http://example.com/a">
+            <itemDefinition name="tNumberFn"><functionItem outputTypeRef="number"/></itemDefinition>
+          </definitions>
+        XML
+        b = Definitions.from_xml(<<~XML, imports: [a])
+          <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="b" name="b" namespace="http://example.com/b">
+            <import name="a" namespace="http://example.com/a" importType="https://www.omg.org/spec/DMN/20191111/MODEL/"/>
+            <businessKnowledgeModel id="f" name="f">
+              <variable name="f" typeRef="a.tNumberFn"/>
+              <encapsulatedLogic><literalExpression><text>"not a number"</text></literalExpression></encapsulatedLogic>
+            </businessKnowledgeModel>
+            <decision id="d" name="d">
+              <variable name="d"/>
+              <knowledgeRequirement><requiredKnowledge href="#f"/></knowledgeRequirement>
+              <literalExpression><text>f()</text></literalExpression>
+            </decision>
+          </definitions>
+        XML
+        _(b.evaluate("d")).must_equal({ "d" => nil })
+      end
+
       it "should leave an import unresolved until its model is given" do
         a, b = models("a")
         b = Definitions.from_json(b.as_json)

@@ -280,6 +280,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- DMN: a decision table output entry that uses a name in scope read
+  whole (`decision A 2.1 + 1`) is evaluated; it was dropped.
+- DMN: a decision that requires an imported decision gets its value even
+  when a decision of its own model has the same id.
+- DMN: a function typed with an imported function item definition
+  (`a.tNumberFn`) has its result converted to that type's output.
 - BPMN: a step other than a joining gateway that is reached again while
   still active runs again; the second token joined the first execution.
 - BPMN: a non-interrupting message, signal or escalation boundary event

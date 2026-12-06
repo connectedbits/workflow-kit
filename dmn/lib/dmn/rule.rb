@@ -38,7 +38,7 @@ module DMN
     def output_value(outputs, variables, default_output_name: nil)
       HashWithIndifferentAccess.new.tap do |ov|
         output_entries.each_with_index do |output_entry, index|
-          if output_entry.valid?
+          if output_entry.valid?(variables)
             val = output_entry.evaluate_feel(variables)
             nested_hash_value(ov, output_name(outputs, index, default_output_name), val)
           end

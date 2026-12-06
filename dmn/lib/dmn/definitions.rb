@@ -236,13 +236,15 @@ module DMN
 
       decision.information_requirements&.each do |requirement|
         required_decision_id = requirement.required_decision_id or next
-        next if already_evaluated_decisions[required_decision_id]
 
+        # Before the cache of this model's decisions, which go by id alone.
         required_namespace = requirement.required_decision_namespace
         if required_namespace && required_namespace != namespace
           evaluate_imported(required_namespace, required_decision_id, scope, inputs)
           next
         end
+
+        next if already_evaluated_decisions[required_decision_id]
 
         required = find(decisions, required_decision_id) or next
         result = evaluate_with_requirements(required_decision_id, scope, already_evaluated_decisions, inputs)

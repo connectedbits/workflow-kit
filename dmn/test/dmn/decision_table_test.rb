@@ -210,4 +210,20 @@ module DMN
       end
     end
   end
+  describe "output entries" do
+    it "should read a name in scope whole" do
+      definitions = Definitions.from_xml(<<~XML)
+        <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="d" name="d" namespace="http://example.com/d">
+          <decision id="t" name="t">
+            <decisionTable>
+              <input><inputExpression typeRef="number"><text>x</text></inputExpression></input>
+              <output name="o" />
+              <rule><inputEntry><text>-</text></inputEntry><outputEntry><text>decision A 2.1 + 1</text></outputEntry></rule>
+            </decisionTable>
+          </decision>
+        </definitions>
+      XML
+      _(definitions.evaluate("t", variables: { "x" => 1, "decision A 2.1" => 1 })).must_equal({ "o" => 2 })
+    end
+  end
 end

@@ -104,10 +104,14 @@ module DMN
       type.coerce(value, self)
     end
 
-    # The typeRef of a function item definition's result.
+    # The typeRef of a function item definition's result, its own or an
+    # imported model's.
     def function_output(type_ref)
       definition = @definitions[type_ref.to_s]
-      definition.function_output_type_ref if definition&.function_item?
+      return definition.function_output_type_ref if definition&.function_item?
+
+      each_import(type_ref.to_s) { |local, types| return types.function_output(local) }
+      nil
     end
 
     def inspect
@@ -119,12 +123,21 @@ module DMN
     # An imported model's type, checked with that model's types, since its
     # own item definitions may refer to others there.
     def imported_type(name)
-      @imports.each do |import_name, types|
-        local = import_name.blank? ? name : (name.delete_prefix("#{import_name}.") if name.start_with?("#{import_name}."))
-        type = local && types.type(local)
+      each_import(name) do |local, types|
+        type = types.type(local)
         return @types[name] ||= FEEL::AST::TypeExpression.new(name) { |value, _types| type.conforms?(value, types) } if type
       end
       nil
+    end
+
+    # Yields the name as each imported model would know it, with that
+    # model's types: without the import's prefix, or as it is for an import
+    # without a name.
+    def each_import(name)
+      @imports.each do |import_name, types|
+        local = import_name.blank? ? name : (name.delete_prefix("#{import_name}.") if name.start_with?("#{import_name}."))
+        yield local, types if local
+      end
     end
   end
 end
