@@ -18,18 +18,6 @@ module BPMN
     def signal(execution)
       leave(execution)
     end
-
-    def result_to_variables(result)
-      if result_variable
-        return { "#{result_variable}": result }
-      else
-        if result.is_a? Hash
-          result
-        else
-          {}.tap { |h| h[id.underscore] = result }
-        end
-      end
-    end
   end
 
   class UserTask < Task
@@ -66,6 +54,12 @@ module BPMN
       true
     end
 
+    # A service that returns nothing hasn't finished: the task waits for a
+    # signal.
+    def completes_on_run?
+      false
+    end
+
     def is_manual?
       false
     end
@@ -96,6 +90,11 @@ module BPMN
 
   class ScriptTask < ServiceTask
 
+    # A script's result is its value, whatever it is, so it never waits.
+    def completes_on_run?
+      true
+    end
+
     def script
       extension_elements&.script&.expression
     end
@@ -110,6 +109,11 @@ module BPMN
   end
 
   class BusinessRuleTask < ServiceTask
+
+    # A decision that matches nothing still decides.
+    def completes_on_run?
+      true
+    end
 
     def decision_id
       extension_elements&.called_decision&.decision_id

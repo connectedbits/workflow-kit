@@ -157,7 +157,7 @@ module BPMN
       raise ExecutionError.new("Cannot signal a step execution that has ended.") if ended?
 
       with_condition_checks do
-        @variables.merge!(result_to_variables(result)) if result.present?
+        @variables.merge!(result_to_variables(result)) unless result.nil?
         step.signal(self)
       end
     end
@@ -321,7 +321,7 @@ module BPMN
 
       result = step.run(self)
 
-      if result.present?
+      if step.completes_on_run? || result.present?
         signal(result)
       else
         wait

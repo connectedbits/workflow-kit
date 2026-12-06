@@ -241,6 +241,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- BPMN: a script or business rule task completes whatever its result.
+  One whose result was `false`, `0`, `""`, empty or nil (a decision that
+  matched nothing) stayed waiting. A result of `false` or `0` is kept in
+  the result variable. A service task that returns nothing still waits.
 - BPMN: a timer with a `timeDate` waits until that date and time; it was
   never read, so the timer was due at once. A timer's date or duration
   can be a FEEL expression starting with `=`, such as
