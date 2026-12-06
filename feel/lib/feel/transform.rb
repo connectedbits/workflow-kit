@@ -196,7 +196,27 @@ module FEEL
           when '"' then result << '"'
           when "'" then result << "'"
           when "\\" then result << "\\"
-          else result << raw[i].to_s
+          # Code points (DMN 1.5 grammar rule 64): \u and 4 hex digits, or
+          # \U and 6. A UTF-16 surrogate pair, 🐎, is one
+          # character.
+          when "u", "U"
+            digits = raw[i] == "u" ? 4 : 6
+            hex = raw[(i + 1), digits]
+            if hex&.match?(/\A\h{#{digits}}\z/)
+              code = hex.to_i(16)
+              i += digits
+              low = raw[(i + 1), 6]
+              if code.between?(0xD800, 0xDBFF) && low&.match?(/\A\\u[dD][c-fC-F]\h{2}\z/)
+                code = 0x10000 + ((code - 0xD800) << 10) + (low[2, 4].to_i(16) - 0xDC00)
+                i += 6
+              end
+              result << code.chr(Encoding::UTF_8)
+            else
+              result << raw[i]
+            end
+          # Any other escape is kept as written, as regular expressions need
+          # (`split(s, "\s")`).
+          else result << "\\" << raw[i].to_s
           end
         else
           result << raw[i]

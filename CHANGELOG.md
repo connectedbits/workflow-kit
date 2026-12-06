@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- FEEL: string escapes for code points: `"A"`, `"\U01F40E"`, and
+  surrogate pairs like `"🐎"`.
 - FEEL: `and` and `or`, with three-valued logic: a non-boolean operand counts
   as null, so `5 and true` is null.
 - FEEL: `for` expressions over lists and ranges, counting up or down and over
@@ -76,6 +78,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- FEEL: an unknown string escape, like `"\s"`, keeps its backslash, so it
+  can be passed to a regular expression.
 - FEEL: a Ruby `Range` passed as a variable becomes a `FEEL::Range`
   (`1...10` is `[1..10)`, `..10` is `<= 10`), so an expression that returns
   it returns a `FEEL::Range`.
