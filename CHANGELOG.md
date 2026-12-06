@@ -199,6 +199,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- FEEL: `named_variables` leaves out `?`, the special variable a unary test
+  binds to the value it tests: the caller never supplies it.
 - BPMN: `Context#throw_message` reaches at most one instance of each
   process, as in Zeebe; it reached every instance waiting with the key.
 - BPMN: predicates drop their `is_` prefix: `automated?`, `manual?`,
@@ -325,6 +327,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- FEEL: `named_variables` and `named_functions` skipped everything inside a
+  filter (`xs[item > y]` gave only `xs`). A bare name in a filter is listed,
+  as it may be a variable; `item` isn't.
 - FEEL: a string escape for half a UTF-16 surrogate pair (`"\uD83D"`), or a
   code point past Unicode, raised RangeError; it is the replacement
   character, U+FFFD.

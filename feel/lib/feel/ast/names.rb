@@ -113,8 +113,9 @@ module FEEL
         @names = names
       end
 
+      # The target, and the filters among the steps.
       def children
-        [target]
+        [target] + names.grep(Node)
       end
 
       def eval(context = {})

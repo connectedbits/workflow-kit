@@ -1340,6 +1340,10 @@ module FEEL
         _(LiteralExpression.new(text: "for i in xs, j in 1..i return j + partial").named_variables).must_equal %w[xs]
         _(LiteralExpression.new(text: "some x in xs satisfies x > y").named_variables).must_equal %w[xs y]
         _(LiteralExpression.new(text: "{a: 1, b: a + c}").named_variables).must_equal %w[c]
+        _(LiteralExpression.new(text: "xs[item > y]").named_variables).must_equal %w[xs y]
+        _(LiteralExpression.new(text: "xs[a > 1]").named_variables).must_equal %w[xs a]
+        _(LiteralExpression.new(text: "xs[sum(item) > 1]").named_functions).must_equal %w[sum]
+        _(UnaryTests.new(text: "count(?) > x").named_variables).must_equal %w[x]
       end
     end
 

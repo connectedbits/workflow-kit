@@ -129,7 +129,9 @@ module FEEL
       return [] if text.blank?
       qualified_names = Set.new
       # `bound` holds names the expression defines itself (loop variables,
-      # context keys), which aren't inputs.
+      # context keys), which aren't inputs; and from the start `?`, the
+      # special variable a unary test binds to its implicit value (DMN 1.5
+      # section 7.3.2).
       walk_tree = lambda do |node, bound|
         case node
         when AST::QualifiedName
@@ -143,6 +145,11 @@ module FEEL
           scope += ["partial"] if node.is_a?(AST::ForExpression)
           body = node.is_a?(AST::ForExpression) ? node.return_expr : node.expression
           walk_tree.call(body, scope)
+        # `item` is the filter's own. A bare name in a filter may be an
+        # entry of each item instead of a variable, which only the data can
+        # tell: it is listed.
+        when AST::Filter
+          walk_tree.call(node.expression, bound + ["item"])
         when AST::Context
           scope = bound
           node.entries.each do |key, value|
@@ -154,7 +161,7 @@ module FEEL
           node.children.each { |child| walk_tree.call(child, bound) }
         end
       end
-      walk_tree.call(tree, Set.new)
+      walk_tree.call(tree, Set["?"])
       qualified_names.to_a
     end
 
