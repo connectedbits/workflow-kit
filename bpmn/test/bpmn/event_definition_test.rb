@@ -13,9 +13,9 @@ module BPMN
       let(:boundary_event) { process.element_by_id("Boundary") }
 
       it "should parse the conditions" do
-        _(catch_event.is_conditional?).must_equal true
+        _(catch_event.conditional?).must_equal true
         _(catch_event.conditional_event_definition.condition).must_equal "=shall_pass = true"
-        _(boundary_event.is_conditional?).must_equal true
+        _(boundary_event.conditional?).must_equal true
         _(boundary_event.conditional_event_definition.condition).must_equal "=interrupt = true"
       end
 
@@ -470,7 +470,7 @@ module BPMN
       let(:end_event) { context.process_by_id("SignalEndEventTest").element_by_id("EndSignal") }
 
       it "should parse the signal event definitions and wire their signals" do
-        _(catch_event.is_signal?).must_equal true
+        _(catch_event.signal?).must_equal true
         _(catch_event.signal_event_definitions.first.signal_ref).must_equal "Signal_Go"
         _(catch_event.signal_event_definitions.first.signal_id).must_equal "Signal_Go"
         _(catch_event.signal_event_definitions.first.signal_name).must_equal "Go"

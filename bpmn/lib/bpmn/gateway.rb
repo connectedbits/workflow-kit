@@ -5,7 +5,7 @@ module BPMN
 
     def execute(execution)
       if converging?
-        if is_enabled?(execution)
+        if enabled?(execution)
           return leave(execution)
         else
           execution.wait
@@ -18,7 +18,7 @@ module BPMN
     #
     # Algorithm from https://researcher.watson.ibm.com/researcher/files/zurich-hvo/bpm2010-1.pdf
     #
-    def is_enabled?(execution)
+    def enabled?(execution)
       filled = []
       empty = []
 

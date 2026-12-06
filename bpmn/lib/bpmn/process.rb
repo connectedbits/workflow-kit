@@ -2,7 +2,11 @@
 
 module BPMN
   class Process < Step
-    attr_accessor :is_executable
+    attr_writer :executable
+
+    def executable?
+      @executable
+    end
 
     attr_accessor :start_events, :end_events, :intermediate_catch_events, :intermediate_throw_events, :boundary_events
     attr_accessor :tasks, :user_tasks, :service_tasks, :script_tasks, :send_tasks, :receive_tasks, :manual_tasks, :business_rule_tasks, :call_activities
@@ -16,7 +20,7 @@ module BPMN
     def initialize(attributes = {})
       super(attributes.slice(:id, :name, :extension_elements, :incoming, :outgoing, :default, :multi_instance_loop_characteristics))
 
-      @is_executable = BPMN.boolean(attributes[:is_executable], default: false)
+      @executable = BPMN.boolean(attributes[:is_executable], default: false)
 
       @start_events = Array.wrap(attributes[:start_event]).map { |se| StartEvent.new(se) }
       @end_events = Array.wrap(attributes[:end_event]).map { |ee| EndEvent.new(ee) }
@@ -151,7 +155,7 @@ module BPMN
     end
 
     def inspect
-      parts = ["#<#{self.class.name.gsub(/BPMN::/, "")} @id=#{id.inspect} @name=#{name.inspect} @is_executable=#{is_executable.inspect}"]
+      parts = ["#<#{self.class.name.gsub(/BPMN::/, "")} @id=#{id.inspect} @name=#{name.inspect} @executable=#{executable?.inspect}"]
       parts << "@parent=#{parent.inspect}" if parent
       event_attrs = (start_events + intermediate_catch_events + intermediate_throw_events + boundary_events + end_events).compact
       parts << "@events=#{event_attrs.inspect}" unless event_attrs.blank?
@@ -172,7 +176,7 @@ module BPMN
     def initialize(attributes = {})
       super(attributes.except(:triggered_by_event, :attachments))
 
-      @is_executable = false
+      @executable = false
       @triggered_by_event = attributes[:triggered_by_event]
       @attachments = []
     end

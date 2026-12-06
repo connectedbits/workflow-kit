@@ -3,11 +3,11 @@
 module BPMN
   class Task < Activity
 
-    def is_automated?
+    def automated?
       false
     end
 
-    def is_manual?
+    def manual?
       true
     end
 
@@ -50,7 +50,7 @@ module BPMN
   class ServiceTask < Task
     attr_accessor :service
 
-    def is_automated?
+    def automated?
       true
     end
 
@@ -60,7 +60,7 @@ module BPMN
       false
     end
 
-    def is_manual?
+    def manual?
       false
     end
 

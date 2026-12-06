@@ -80,7 +80,7 @@ module BPMN
       [].tap do |executions|
         processes.each do |process|
           process.start_events.each do |start_event|
-            if start_event.is_conditional? && start_condition_met?(start_event, variables.with_indifferent_access)
+            if start_event.conditional? && start_condition_met?(start_event, variables.with_indifferent_access)
               Execution.start(context: self, process: process, variables: variables, start_event_id: start_event.id).tap { |execution| executions.push execution }
             end
           end

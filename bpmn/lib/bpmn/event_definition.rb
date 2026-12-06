@@ -18,7 +18,7 @@ module BPMN
     end
 
     def execute(execution)
-      return unless execution.step.is_catching?
+      return unless execution.step.catching?
 
       execution.condition = condition
       # Reported once, as the event starts waiting: such a condition is never met.
@@ -55,7 +55,7 @@ module BPMN
     end
 
     def execute(execution)
-      if execution.step.is_throwing?
+      if execution.step.throwing?
         execution.throw_escalation(escalation_name)
       else
         execution.escalation_names.push escalation_name
@@ -84,7 +84,7 @@ module BPMN
     end
 
     def execute(execution)
-      if execution.step.is_throwing?
+      if execution.step.throwing?
         execution.throw_error(error_name)
       else
         execution.error_names.push error_name
@@ -110,7 +110,7 @@ module BPMN
     end
 
     def execute(execution)
-      if execution.step.is_throwing?
+      if execution.step.throwing?
         execution.throw_message(message_name, correlation_key: correlation_key(execution))
       else
         execution.message_names.push message_name
@@ -144,7 +144,7 @@ module BPMN
     end
 
     def execute(execution)
-      if execution.step.is_throwing?
+      if execution.step.throwing?
         execution.throw_signal(signal_name)
       else
         execution.signal_names.push signal_name
@@ -181,7 +181,7 @@ module BPMN
     CYCLE = %r{\AR(\d*)/(?:([^/]+)/)?(P[^/]+)\z}
 
     def execute(execution)
-      return unless execution.step.is_catching?
+      return unless execution.step.catching?
 
       if time_cycle
         count, start, interval = cycle(execution)

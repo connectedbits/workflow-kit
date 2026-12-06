@@ -197,7 +197,7 @@ module BPMN
     end
 
     def run
-      return unless step.is_automated?
+      return unless step.automated?
 
       result = step.run(self)
 
@@ -221,7 +221,7 @@ module BPMN
     def has_ended(child)
       return if ended?
 
-      if child.step.is_a?(BPMN::EndEvent) && child.step.is_terminate?
+      if child.step.is_a?(BPMN::EndEvent) && child.step.terminate?
         @status = "terminated"
       elsif children.any? { |c| !c.ended? && !c.event_trigger? } || tokens_in_flight?
         return
@@ -262,7 +262,7 @@ module BPMN
     end
 
     def waiting_automated_tasks
-      waiting_tasks.select { |child| child.step.is_automated? }
+      waiting_tasks.select { |child| child.step.automated? }
     end
 
     def tokens(active_tokens = [])

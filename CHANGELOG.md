@@ -171,6 +171,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- BPMN: predicates drop their `is_` prefix: `automated?`, `manual?`,
+  `catching?`, `throwing?`, `none?`, `enabled?`, and each event
+  definition kind (`timer?`, `message?`, `error?`, `terminate?`, ...).
+  `Process#is_executable` is `executable?` and `StartEvent#is_interrupting`
+  is `interrupting?`. The `is_` names are gone.
 - BPMN: an error nothing catches raises an incident where it was thrown,
   as in Zeebe (`Execution#incident`, `#incidents`, serialized; the
   listener gets `:incident_raised`). An error end event with one doesn't

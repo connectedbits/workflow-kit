@@ -36,7 +36,7 @@ module BPMN
       _(BPMN.boolean(false, default: true)).must_equal false
       _(BPMN.boolean(nil, default: true)).must_equal true
       _(BPMN.boolean("maybe", default: false)).must_equal false
-      _(Process.new(id: "P", is_executable: true).is_executable).must_equal true
+      _(Process.new(id: "P", is_executable: true)).must_be :executable?
     end
   end
 end
