@@ -483,6 +483,9 @@ module FEEL
     # A parser that knows the current function names containing a keyword,
     # and the given names in scope that do. Configured functions can change
     # at any time, so one parser is cached per set of names.
+    # A parser for each set of names to read whole, kept for reuse. The
+    # sets come from names that appear in an expression's text (see
+    # LiteralExpression#tree_for), so there are only so many.
     def self.parser(scope_names = [])
       names = keyword_names(FEEL.config.functions&.keys || []) | builtin_keyword_names
       scope_names = whole_names(scope_names).sort

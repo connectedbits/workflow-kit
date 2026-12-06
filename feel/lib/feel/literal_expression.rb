@@ -26,9 +26,11 @@ module FEEL
 
     # The tree for these variables: names in scope like `values in a list`
     # or `decision A 2.1` are read whole (see Parser.whole_names), so it can
-    # differ from `tree`.
+    # differ from `tree`. Each set of such names needs its own parser, so
+    # only those whose words all appear in the text count: the parsers and
+    # trees are then bounded by the text, not by the variables' names.
     def tree_for(variables)
-      names = Parser.whole_names(variables.to_h.keys)
+      names = Parser.whole_names(variables.to_h.keys).select { |name| name.split.all? { |word| text.to_s.include?(word) } }
       return tree if names.empty?
 
       @trees ||= {}

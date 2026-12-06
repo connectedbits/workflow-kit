@@ -47,6 +47,15 @@ module FEEL
         _(evaluate("Person's age * 2", "Person's age" => 3)).must_equal 6
       end
 
+      # Each set of names read whole needs its own parser, kept for reuse.
+      it "should build no parser for such names the text doesn't use" do
+        expression = LiteralExpression.new(text: "a + 1")
+        expression.evaluate(a: 1)
+        parsers = Parser.instance_variable_get(:@parsers).size
+        5.times { |i| _(expression.evaluate(:a => 1, "id-#{i}" => 0, "x.#{i}" => 0)).must_equal 2 }
+        _(Parser.instance_variable_get(:@parsers).size).must_equal parsers
+      end
+
       it "should read operators and paths as before when no such name is in scope" do
         _(evaluate("a-b", a: 3, b: 1)).must_equal 2
         _(evaluate("p.x", p: { x: 2 })).must_equal 2
