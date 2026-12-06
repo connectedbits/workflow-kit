@@ -186,25 +186,11 @@ module FEEL
     module Arithmetic
       module_function
 
-      # The FEEL type of a value, as far as arithmetic cares.
+      # The kind of a value (see FEEL::Kind), with both kinds of duration as
+      # :duration: the tables below check that durations match where it
+      # matters.
       def type_of(value)
-        case value
-        when Duration then :duration
-        when ActiveSupport::Duration then nil # converted on the way in
-        when Numeric then :number
-        when String then :string
-        when DateAndTime then :date_time
-        when Date then :date
-        when TimeOfDay then :time
-        end
-      end
-
-      # Which of FEEL's two duration types a value is: :years_and_months,
-      # :days_and_time, or nil when it isn't a duration.
-      def duration_kind(value)
-        return unless value.is_a?(Duration)
-
-        value.years_months? ? :years_and_months : :days_and_time
+        Kind.duration?(value) ? :duration : Kind.of(value)
       end
 
       # DMN 1.5 Table 57.
@@ -213,8 +199,8 @@ module FEEL
         when [:number, :number] then Number.add(left, right)
         when [:string, :string] then left + right
         when [:duration, :duration] then combine(left, right) { |a, b| Number.add(a, b) }
-        when [:date, :duration], [:date_time, :duration], [:time, :duration] then shift(left, right)
-        when [:duration, :date], [:duration, :date_time], [:duration, :time] then shift(right, left)
+        when [:date, :duration], [:date_and_time, :duration], [:time, :duration] then shift(left, right)
+        when [:duration, :date], [:duration, :date_and_time], [:duration, :time] then shift(right, left)
         end
       end
 
@@ -222,9 +208,9 @@ module FEEL
         case [type_of(left), type_of(right)]
         when [:number, :number] then Number.subtract(left, right)
         when [:duration, :duration] then combine(left, right) { |a, b| Number.subtract(a, b) }
-        when [:date, :duration], [:date_time, :duration], [:time, :duration] then shift(left, -right)
+        when [:date, :duration], [:date_and_time, :duration], [:time, :duration] then shift(left, -right)
         when [:date, :date] then Duration.days_time((left - right).to_i * 86_400)
-        when [:date, :date_time], [:date_time, :date], [:date_time, :date_time]
+        when [:date, :date_and_time], [:date_and_time, :date], [:date_and_time, :date_and_time]
           date_time(left).minus(date_time(right))
         when [:time, :time] then left.minus(right)
         end
@@ -452,14 +438,9 @@ module FEEL
       end
       private_class_method :all_equal
 
+      # A value FEEL doesn't know is its own kind, by its class.
       def self.kind_of(value)
-        case value
-        when true, false then :boolean
-        when Array then :list
-        when Hash then :context
-        when FEEL::Range then :range
-        else Arithmetic.duration_kind(value) || Arithmetic.type_of(value) || (value.respond_to?(:call) ? :function : value.class)
-        end
+        Kind.of(value) || value.class
       end
       private_class_method :kind_of
     end
@@ -1139,21 +1120,12 @@ module FEEL
     # gives its TypeExpression, or nil. DMN puts it in the scope under
     # FEEL::TYPES. A type with a name neither knows isn't mapped.
     class TypeExpression
-      # Numbers, strings and temporal values are classified the way arithmetic
-      # classifies them (see Arithmetic.type_of), so a duration isn't a number
-      # and a Rails timestamp is a date and time.
+      # The built-in types, by name: a value is one when it is of that kind
+      # (see FEEL::Kind). Null holds only null, which every type holds anyway.
       NAMED = {
-        "Any"                       => ->(_value) { true },
-        "Null"                      => ->(_value) { false },
-        "number"                    => ->(value) { Arithmetic.type_of(value) == :number },
-        "string"                    => ->(value) { Arithmetic.type_of(value) == :string },
-        "boolean"                   => ->(value) { value == true || value == false },
-        "date"                      => ->(value) { Arithmetic.type_of(value) == :date },
-        "time"                      => ->(value) { Arithmetic.type_of(value) == :time },
-        "date and time"             => ->(value) { Arithmetic.type_of(value) == :date_time },
-        "days and time duration"    => ->(value) { Arithmetic.duration_kind(value) == :days_and_time },
-        "years and months duration" => ->(value) { Arithmetic.duration_kind(value) == :years_and_months },
-      }.freeze
+        "Any"  => ->(_value) { true },
+        "Null" => ->(_value) { false },
+      }.merge(Kind::NAMES.transform_values { |kind| ->(value) { Kind.of(value) == kind } }).freeze
 
       # The type resolver in a scope, if any.
       def self.types_in(context)
@@ -1249,7 +1221,7 @@ module FEEL
         candidates = [value]
         candidates << value.first if value.is_a?(Array) && value.size == 1
         candidates << [value] unless value.is_a?(Array)
-        candidates << DateAndTime.new(value, TimeOfDay.new(0, 0, 0, 0)) if Arithmetic.type_of(value) == :date
+        candidates << DateAndTime.new(value, TimeOfDay.new(0, 0, 0, 0)) if Kind.of(value) == :date
         candidates.compact.find { |candidate| conforms?(candidate, types) }
       end
     end

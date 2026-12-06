@@ -127,7 +127,7 @@ module FEEL
     end
 
     def number?(value)
-      AST::Arithmetic.type_of(value) == :number
+      Kind.of(value) == :number
     end
 
     def integer?(value)
@@ -140,7 +140,7 @@ module FEEL
     end
 
     def feel_type(value)
-      AST::Arithmetic.type_of(value) || value.class
+      Kind.of(value) || value.class
     end
 
     # For the range functions: comparisons that are null when the values
@@ -347,7 +347,7 @@ module FEEL
       elsif high_text.empty?
         FEEL::Range.from_operator(text[0] == "[" ? ">=" : ">", low)
       else
-        return nil unless AST::Arithmetic.type_of(low) == AST::Arithmetic.type_of(high) && low <= high
+        return nil unless Kind.of(low) == Kind.of(high) && low <= high
 
         FEEL::Range.new(low, high, text[0] == "[", text[-1] == "]")
       end
