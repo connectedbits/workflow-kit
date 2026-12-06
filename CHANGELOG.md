@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- BPMN: compensation, as in Zeebe: compensation boundary events linked to
+  handlers (`isForCompensation`), thrown by intermediate throw and end
+  events (optionally for one `activityRef`), reaching into completed
+  subprocesses and out of event subprocesses; the thrower waits for the
+  handlers.
 - BPMN: buffered messages, as in Zeebe: `throw_message(..., ttl:,
   message_id:)` keeps a message until it expires for catchers that start
   waiting later; a repeated `message_id` is rejected.
@@ -310,6 +315,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- BPMN: an event definition written as an empty element
+  (`<bpmn:terminateEventDefinition />`) is read; it was ignored.
 - DMN: a decision service can take an imported model's input data as a
   parameter (`<inputData href="http://example.com/a#person"/>`), named
   after the import (`a.person`), and passes it to the imported decisions

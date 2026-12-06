@@ -16,6 +16,12 @@ module BPMN
       @outgoing = Array.wrap(attributes[:outgoing]) || []
       @default_ref = attributes[:default]
       @multi_instance = MultiInstance.new(attributes[:multi_instance_loop_characteristics]) if attributes[:multi_instance_loop_characteristics]
+      @for_compensation = BPMN.boolean(attributes[:is_for_compensation], default: false)
+    end
+
+    # A compensation handler, run only by compensation (isForCompensation).
+    def for_compensation?
+      @for_compensation
     end
 
     def diverging?

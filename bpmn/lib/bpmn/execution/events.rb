@@ -80,7 +80,66 @@ module BPMN
         end
       end
 
+      # Throws compensation from this execution, a throw or end event, as
+      # Zeebe does: starts the handler of each activity completed in its
+      # scope and not yet compensated, all at once and in no promised order
+      # (see compensation_targets), and waits until they have all ended.
+      # With `activity_ref`, only that activity is compensated. Thrown in an
+      # event subprocess, it reaches the scope around it. With nothing to
+      # compensate it goes on at once.
+      def compensate(activity_ref = nil)
+        scope = parent
+        scope = scope.parent if scope.step.is_a?(SubProcess) && scope.step.triggered_by_event? && scope.parent
+        targets = scope.compensation_targets(activity_ref)
+        context.notify_listener(:compensation_thrown, execution: self, activity_ids: targets.map { |target, _handler| target.step.id })
+        return if targets.empty?
+
+        wait
+        handlers = targets.map do |target, handler|
+          target.compensated = true
+          Execution.new(context: context, step: handler, parent: scope, compensation_thrower_id: id).tap { |execution| scope.children.push execution }
+        end
+        # All are in the scope before any starts, so one that ends at once
+        # doesn't find the others missing and resume the thrower early.
+        handlers.each { |handler| handler.start unless handler.ended? || ended? }
+      end
+
+      # The completed activities here that compensation reaches, with their
+      # handlers. A completed subprocess without a handler of its own stands
+      # for the activities inside it, at any depth. A multi-instance
+      # activity with a handler is compensated once, as a whole, and only if
+      # it completed, all its instances with it (Zeebe: mark the handler
+      # multi-instance to run it per item).
+      def compensation_targets(activity_ref = nil)
+        candidates = children.select { |child| child.completed? && !child.compensated && child.compensation_thrower_id.nil? }
+        # Restored, ended_at is text; ties keep the order the children began.
+        order = candidates.each_with_index.sort_by { |child, index| [child.ended_at.is_a?(String) ? Time.parse(child.ended_at) : child.ended_at, index] }
+        order.map(&:first).reverse.flat_map do |child|
+          next [] if activity_ref && child.step.id != activity_ref
+
+          handler = child.step.attachments.find(&:compensate?)&.compensation_handler if child.step.respond_to?(:attachments)
+          if handler then [[child, handler]]
+          elsif child.multi_instance_body? || child.step.is_a?(SubProcess) then child.compensation_targets
+          else []
+          end
+        end
+      end
+
       private
+
+      # Called as a compensation handler ends: once every handler the
+      # thrower started has ended, the thrower goes on. The thrower is here,
+      # or in an event subprocess here.
+      def resume_compensation_thrower(handler)
+        thrower = children.find { |child| child.id == handler.compensation_thrower_id } ||
+                  children.lazy.flat_map(&:children).find { |child| child.id == handler.compensation_thrower_id }
+        return unless thrower&.waiting?
+        return if children.any? { |child| child.compensation_thrower_id == thrower.id && !child.ended? }
+
+        thrower.status = "started"
+        thrower.step.leave(thrower)
+      end
+
 
       # The catcher for an error or escalation thrown by this execution: a
       # waiting boundary event attached to it, or else to the nearest scope

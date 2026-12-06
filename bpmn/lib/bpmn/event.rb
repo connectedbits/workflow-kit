@@ -15,6 +15,7 @@ module BPMN
       escalation:  EscalationEventDefinition,
       terminate:   TerminateEventDefinition,
       timer:       TimerEventDefinition,
+      compensate:  CompensateEventDefinition,
     }.freeze
 
     DEFINITIONS.each do |kind, klass|
@@ -27,9 +28,13 @@ module BPMN
       keys = DEFINITIONS.keys.map { |kind| :"#{kind}_event_definition" }
       super(attributes.except(*keys))
 
+      # An empty element (`<bpmn:compensateEventDefinition />`) is read as
+      # nil: a definition with no attributes.
       @event_definitions = DEFINITIONS.flat_map do |kind, klass|
-        definitions = attributes[:"#{kind}_event_definition"]
-        definitions.present? ? Array.wrap(definitions).map { |definition| klass.new(definition) } : []
+        key = :"#{kind}_event_definition"
+        next [] unless attributes.key?(key)
+
+        Array.wrap(attributes[key] || {}).map { |definition| klass.new(definition.presence || {}) }
       end
     end
 
@@ -140,10 +145,11 @@ module BPMN
       true
     end
 
-    # An interrupting catcher around the thrower ends it.
+    # An interrupting catcher around the thrower ends it; one throwing
+    # compensation waits for the handlers.
     def execute(execution)
       super
-      leave(execution) unless execution.ended?
+      leave(execution) unless execution.ended? || execution.waiting?
     end
   end
 
@@ -176,6 +182,9 @@ module BPMN
 
   class BoundaryEvent < Event
     attr_accessor :attached_to_ref, :attached_to, :cancel_activity
+    # For a compensation boundary event: the activity that compensates its
+    # host, linked by an association.
+    attr_accessor :compensation_handler
 
     def initialize(attributes = {})
       super(attributes.except(:attached_to_ref, :cancel_activity))
@@ -226,10 +235,11 @@ module BPMN
     end
 
     # An interrupting catcher around the thrower ends it; an error nothing
-    # catches leaves it with an incident, not ended.
+    # catches leaves it with an incident, not ended; one throwing
+    # compensation waits for the handlers.
     def execute(execution)
       super
-      execution.end(true) unless execution.ended? || execution.incident?
+      execution.end(true) unless execution.ended? || execution.incident? || execution.waiting?
     end
   end
 end

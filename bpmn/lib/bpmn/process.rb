@@ -43,6 +43,7 @@ module BPMN
       @inclusive_gateways = Array.wrap(attributes[:inclusive_gateway]).map { |ig| InclusiveGateway.new(ig) }
       @event_based_gateways = Array.wrap(attributes[:event_based_gateway]).map { |ebg| EventBasedGateway.new(ebg) }
       @sequence_flows = Array.wrap(attributes[:sequence_flow]).map { |sf| SequenceFlow.new(sf) }
+      @associations = Array.wrap(attributes[:association]).map { |association| Association.new(association) }
     end
 
     def elements
@@ -95,6 +96,10 @@ module BPMN
               host_element = element_by_id(element.attached_to_ref)
               host_element.attachments << element
               element.attached_to = host_element
+              if element.compensate?
+                association = associations.find { |candidate| candidate.source_ref == element.id }
+                element.compensation_handler = element_by_id(association&.target_ref)
+              end
             end
 
           end

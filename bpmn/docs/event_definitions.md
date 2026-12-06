@@ -2,6 +2,40 @@
 
 Event definitions futher describe the behavior of an event.
 
+## Compensate Event Definition
+
+Compensation undoes work already done, as in Zeebe. An activity's
+compensation boundary event is linked by an association to its handler, an
+activity marked `isForCompensation="true"` that no flow reaches:
+
+```xml
+<bpmn:userTask id="BookHotel" />
+<bpmn:boundaryEvent id="BookHotelCompensation" attachedToRef="BookHotel">
+  <bpmn:compensateEventDefinition />
+</bpmn:boundaryEvent>
+<bpmn:userTask id="CancelHotel" isForCompensation="true" />
+<bpmn:association sourceRef="BookHotelCompensation" targetRef="CancelHotel" />
+```
+
+The boundary event never waits while its activity runs. As in Zeebe:
+
+- A compensation intermediate throw event or end event starts the handler of
+  each activity completed in its scope, all at once and in no promised order,
+  and waits until they have all ended before going on. To set an order, throw
+  one event per activity, each with an `activityRef`.
+- An activity completed twice is compensated twice. Active and terminated
+  activities aren't compensated.
+- A completed subprocess stands for the activities inside it, at any depth.
+  Compensation stops at a call activity.
+- A multi-instance activity is compensated once, and only if all its
+  instances completed; mark the handler multi-instance to run it per item.
+- Thrown in an event subprocess, compensation reaches the scope around it.
+
+An activity is compensated once, however many events throw compensation. The
+handlers run in the scope compensation was thrown for, so they see its
+variables, with their input mappings applied. The listener gets
+`:compensation_thrown` with the activities.
+
 ## Error Event Definition
 
 An error thrown by an error end event, or by `execution.throw_error(name)` at

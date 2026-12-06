@@ -6,6 +6,24 @@ module BPMN
     end
   end
 
+  # Compensation: thrown, it runs the compensation handlers of the
+  # activities completed in the thrower's scope (see Execution#compensate),
+  # or only of `activity_ref`; on a boundary event, it links the activity
+  # to its handler, through an association.
+  class CompensateEventDefinition < EventDefinition
+    attr_accessor :activity_ref
+
+    def initialize(attributes = {})
+      super(attributes.except(:activity_ref, :wait_for_completion))
+
+      @activity_ref = attributes[:activity_ref]
+    end
+
+    def execute(execution)
+      execution.compensate(activity_ref) if execution.step.throwing?
+    end
+  end
+
   class ConditionalEventDefinition < EventDefinition
     attr_accessor :variable_name, :variable_events, :condition
 

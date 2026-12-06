@@ -8,7 +8,8 @@ module BPMN
     include Variables
     include MultiInstance
 
-    attr_accessor :id, :status, :started_at, :ended_at, :variables, :tokens_in, :tokens_out, :start_event_id, :timer_expires_at, :message_names, :signal_names, :error_names, :escalation_names, :condition, :condition_disarmed, :correlation_key, :loop_counter, :loop_items, :timer_cycles_left, :incident
+    attr_accessor :id, :status, :started_at, :ended_at, :variables, :tokens_in, :tokens_out, :start_event_id, :timer_expires_at, :message_names, :signal_names, :error_names, :escalation_names, :condition, :condition_disarmed, :correlation_key, :loop_counter, :loop_items, :timer_cycles_left, :incident,
+                  :compensated, :compensation_thrower_id
     attr_accessor :step, :parent, :children, :context, :attached_to_id
 
     delegate :print, to: :printer
@@ -118,7 +119,7 @@ module BPMN
         map_input_variables if step&.input_mappings.present?
       end
       context.notify_listener(:execution_started, execution: self)
-      step.attachments.each { |attachment| parent.execute_step(attachment, attached_to: self) unless ended? } if (step.is_a?(BPMN::Activity) || step.is_a?(BPMN::SubProcess)) && !loop_counter
+      step.attachments.reject(&:compensate?).each { |attachment| parent.execute_step(attachment, attached_to: self) unless ended? } if (step.is_a?(BPMN::Activity) || step.is_a?(BPMN::SubProcess)) && !loop_counter
       return if ended? # an interrupting boundary event may already have fired
 
       multi_instance_body? ? start_instances : continue
@@ -221,6 +222,9 @@ module BPMN
     def has_ended(child)
       return if ended?
 
+      resume_compensation_thrower(child) if child.compensation_thrower_id
+      return if ended?
+
       if child.step.is_a?(BPMN::EndEvent) && child.step.terminate?
         @status = "terminated"
       elsif children.any? { |c| !c.ended? && !c.event_trigger? } || tokens_in_flight?
@@ -280,29 +284,31 @@ module BPMN
 
     def as_json(_options = {})
       {
-        id:                 id,
-        step_id:            step&.id,
-        step_type:          step&.class&.name&.demodulize,
-        attached_to_id:     attached_to_id,
-        status:             status,
-        started_at:         started_at,
-        ended_at:           ended_at,
-        variables:          variables.as_json,
-        tokens_in:          tokens_in,
-        tokens_out:         tokens_out,
-        message_names:      message_names,
-        signal_names:       signal_names,
-        error_names:        error_names,
-        escalation_names:   escalation_names,
-        timer_expires_at:   timer_expires_at,
-        timer_cycles_left:  timer_cycles_left,
-        incident:           incident,
-        condition:          condition,
-        condition_disarmed: condition_disarmed,
-        correlation_key:    correlation_key,
-        loop_counter:       loop_counter,
-        loop_items:         loop_items,
-        children:           children.map { |child| child.as_json },
+        id:                      id,
+        step_id:                 step&.id,
+        step_type:               step&.class&.name&.demodulize,
+        attached_to_id:          attached_to_id,
+        status:                  status,
+        started_at:              started_at,
+        ended_at:                ended_at,
+        variables:               variables.as_json,
+        tokens_in:               tokens_in,
+        tokens_out:              tokens_out,
+        message_names:           message_names,
+        signal_names:            signal_names,
+        error_names:             error_names,
+        escalation_names:        escalation_names,
+        timer_expires_at:        timer_expires_at,
+        timer_cycles_left:       timer_cycles_left,
+        incident:                incident,
+        condition:               condition,
+        condition_disarmed:      condition_disarmed,
+        correlation_key:         correlation_key,
+        loop_counter:            loop_counter,
+        loop_items:              loop_items,
+        compensated:             compensated,
+        compensation_thrower_id: compensation_thrower_id,
+        children:                children.map { |child| child.as_json },
       }.transform_values(&:presence).compact
     end
 
