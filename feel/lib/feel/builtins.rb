@@ -156,15 +156,11 @@ module FEEL
     end
 
     def all(*values)
-      return false if values.include?(false)
-
-      values.all?(true) ? true : nil
+      Logic.all(values)
     end
 
     def any(*values)
-      return true if values.include?(true)
-
-      values.all?(false) ? false : nil
+      Logic.any(values)
     end
 
     # Whether the point is in the range, or the inner range in the outer.
@@ -497,16 +493,8 @@ module FEEL
 
       Number.divide(list.reduce { |total, n| Number.add(total, n) }, list.size)
     end
-    list_or_varargs("all") do |list|
-      if list.include?(false) then false
-      elsif list.all? { |item| item == true } then true
-      end
-    end
-    list_or_varargs("any") do |list|
-      if list.include?(true) then true
-      elsif list.all? { |item| item == false } then false
-      end
-    end
+    list_or_varargs("all") { |list| Logic.all(list) }
+    list_or_varargs("any") { |list| Logic.any(list) }
     define("sublist", :list, :number, [:opt, :number]) { |list, start, length = nil| slice(list, start, length) }
     define("append", :list, [:rest, :any]) { |list, *items| list + items }
     define("append", :list) { |list| list }

@@ -458,12 +458,7 @@ module FEEL
       end
 
       def eval(context = {})
-        a = @head.eval(context)
-        return true if a == true
-        b = @tail.eval(context)
-        return true if b == true
-        # Anything that isn't a boolean (null, 5, "x") counts as null.
-        a == false && b == false ? false : nil
+        Logic.either(@head.eval(context)) { @tail.eval(context) }
       end
     end
 
@@ -484,8 +479,9 @@ module FEEL
 
       def eval(context = {})
         value = @value.eval(context)
-        Conjunction.combine(Comparison.compare(">=", value, @low.eval(context)),
-          -> { Comparison.compare("<=", value, @high.eval(context)) })
+        Logic.both(Comparison.compare(">=", value, @low.eval(context))) do
+          Comparison.compare("<=", value, @high.eval(context))
+        end
       end
     end
 
@@ -502,17 +498,7 @@ module FEEL
       end
 
       def eval(context = {})
-        Conjunction.combine(@head.eval(context), -> { @tail.eval(context) })
-      end
-
-      # Three-valued and: `tail` is a lambda, evaluated only when `a` isn't
-      # false.
-      def self.combine(a, tail)
-        return false if a == false
-        b = tail.call
-        return false if b == false
-        # Anything that isn't a boolean (null, 5, "x") counts as null.
-        a == true && b == true ? true : nil
+        Logic.both(@head.eval(context)) { @tail.eval(context) }
       end
     end
 
@@ -632,32 +618,10 @@ module FEEL
       def eval(context = {})
         results = collect_results(context, @iterators, 0)
         return nil if results.nil?
-        if @quantifier == "some"
-          fold_or(results)
-        else
-          fold_and(results)
-        end
+        @quantifier == "some" ? Logic.any(results) : Logic.all(results)
       end
 
       private
-
-      def fold_or(results)
-        result = false
-        results.each do |r|
-          return true if r == true
-          result = nil if r.nil? || (r != false && r != true)
-        end
-        result
-      end
-
-      def fold_and(results)
-        result = true
-        results.each do |r|
-          return false if r == false
-          result = nil if r.nil? || (r != false && r != true)
-        end
-        result
-      end
 
       def collect_results(context, iterators, index)
         var_name, list_expr = iterators[index]
