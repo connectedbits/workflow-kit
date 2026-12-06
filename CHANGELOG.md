@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- FEEL: built-in functions follow DMN 1.5's parameter domains: an argument
+  outside its domain, or the wrong number of arguments, makes the result
+  null instead of raising. New: `range`, `context`, `round half up`,
+  `round half down`, `list replace`, `context put` with a key path, `sort`
+  with a precedes function, `string join` without a delimiter, `number` with
+  separators, and several-argument forms of `min`, `max`, `sum`, `mean`,
+  `all`, `any`, `product`, `median`, `stddev` and `mode`. `matches`,
+  `replace` and `split` use XPath regular expressions, with the flags
+  `s`, `m`, `i`, `x` and `q`.
 - FEEL: string escapes for code points: `"A"`, `"\U01F40E"`, and
   surrogate pairs like `"🐎"`.
 - FEEL: `and` and `or`, with three-valued logic: a non-boolean operand counts
@@ -78,6 +87,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- FEEL: built-ins now return what the spec says: `index of` every
+  position, as a list; `mode` a list; `stddev` the sample standard
+  deviation; `day of week` and `month of year` names ("Tuesday",
+  "September"); `get entries` a list of `{key, value}` contexts; `median`
+  the mean of the middle two of an even count. `round up` and `round down`
+  round away from and toward zero (they were ceiling and floor). A null
+  where a list or number is required makes the result null, e.g.
+  `concatenate([1], null)` and `substring("a", 1, null)`. `substring
+  before` and `substring after` are "" when there's no match. `context
+  merge` takes a list of contexts (two contexts still work). `extract`,
+  which isn't in the spec, returns every match of the pattern, as in
+  Camunda, rather than the first match's groups.
 - FEEL: an unknown string escape, like `"\s"`, keeps its backslash, so it
   can be passed to a regular expression.
 - FEEL: a Ruby `Range` passed as a variable becomes a `FEEL::Range`
@@ -133,6 +154,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- FEEL: `insert before`, `remove` and `context put` no longer change the
+  list or context passed to them; `sqrt`, `log`, `exp`, `modulo`, `stddev`
+  and the rounding functions compute with decimals.
 - FEEL: a context literal that gives a key twice is null.
 - FEEL: the middle dot (U+00B7) is allowed within a name, as the spec
   says, rather than U+0B70.

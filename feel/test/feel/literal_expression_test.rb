@@ -1346,7 +1346,7 @@ module FEEL
           _(LiteralExpression.new(text: 'substring("Hello world", 1, 4)').evaluate).must_equal "Hell"
           _(LiteralExpression.new(text: "substring(null, 1, 4)").evaluate).must_be_nil
           _(LiteralExpression.new(text: 'substring("Hello world", null, 4)').evaluate).must_be_nil
-          _(LiteralExpression.new(text: 'substring("Hello world", 1, null)').evaluate).must_equal ""
+          _(LiteralExpression.new(text: 'substring("Hello world", 1, null)').evaluate).must_be_nil
         end
 
         it "should eval substring before" do
@@ -1419,7 +1419,7 @@ module FEEL
         end
 
         it "should eval extract" do
-          _(LiteralExpression.new(text: 'extract("Hello world", "(Hello) (world)")').evaluate).must_equal ["Hello", "world"]
+          _(LiteralExpression.new(text: 'extract("Hello world", "[a-z]+")').evaluate).must_equal ["ello", "world"]
           _(LiteralExpression.new(text: 'extract(null, "(Hello) (world)")').evaluate).must_be_nil
           _(LiteralExpression.new(text: 'extract("Hello world", null)').evaluate).must_be_nil
         end
@@ -1539,12 +1539,12 @@ module FEEL
         end
 
         it "should eval stddev" do
-          _(LiteralExpression.new(text: "stddev([1, 2, 3])").evaluate).must_equal 0.816496580927726
+          _(LiteralExpression.new(text: "stddev([1, 2, 3])").evaluate).must_equal 1
           _(LiteralExpression.new(text: "stddev(null)").evaluate).must_be_nil
         end
 
         it "should eval mode" do
-          _(LiteralExpression.new(text: "mode([1, 2, 2, 3])").evaluate).must_equal 2
+          _(LiteralExpression.new(text: "mode([1, 2, 2, 3])").evaluate).must_equal [2]
           _(LiteralExpression.new(text: "mode(null)").evaluate).must_be_nil
         end
 
@@ -1562,7 +1562,7 @@ module FEEL
 
         it "should eval sublist" do
           _(LiteralExpression.new(text: "sublist([1, 2, 3], 1, 2)").evaluate).must_equal [1, 2]
-          _(LiteralExpression.new(text: "sublist([1, 2, 3], 1, null)").evaluate).must_equal []
+          _(LiteralExpression.new(text: "sublist([1, 2, 3], 1, null)").evaluate).must_be_nil
           _(LiteralExpression.new(text: "sublist([1, 2, 3], null, 2)").evaluate).must_be_nil
           _(LiteralExpression.new(text: "sublist(null, 1, 2)").evaluate).must_be_nil
           _(LiteralExpression.new(text: "sublist(null, null, null)").evaluate).must_be_nil
@@ -1577,9 +1577,9 @@ module FEEL
 
         it "should eval concatenate" do
           _(LiteralExpression.new(text: "concatenate([1, 2, 3], [4, 5, 6])").evaluate).must_equal [1, 2, 3, 4, 5, 6]
-          _(LiteralExpression.new(text: "concatenate([1, 2, 3], null)").evaluate).must_equal [1, 2, 3, nil]
-          _(LiteralExpression.new(text: "concatenate(null, [4, 5, 6])").evaluate).must_equal [nil, 4, 5, 6]
-          _(LiteralExpression.new(text: "concatenate(null, null)").evaluate).must_equal [nil, nil]
+          _(LiteralExpression.new(text: "concatenate([1, 2, 3], null)").evaluate).must_be_nil
+          _(LiteralExpression.new(text: "concatenate([1, 2, 3], 4)").evaluate).must_equal [1, 2, 3, 4]
+          _(LiteralExpression.new(text: "concatenate(null, null)").evaluate).must_be_nil
         end
 
         it "should eval insert before" do
@@ -1602,7 +1602,7 @@ module FEEL
         end
 
         it "should eval index of" do
-          _(LiteralExpression.new(text: "index of([1, 2, 3], 2)").evaluate).must_equal 2
+          _(LiteralExpression.new(text: "index of([1, 2, 3, 2], 2)").evaluate).must_equal [2, 4]
           _(LiteralExpression.new(text: "index of([1, 2, 3], null)").evaluate).must_equal []
           _(LiteralExpression.new(text: "index of(null, 2)").evaluate).must_be_nil
           _(LiteralExpression.new(text: "index of(null, null)").evaluate).must_be_nil
@@ -1666,7 +1666,7 @@ module FEEL
         end
 
         it "should eval get entries" do
-          _(LiteralExpression.new(text: 'get entries({"foo": "bar"})').evaluate).must_equal({ "foo" => "bar" }.entries)
+          _(LiteralExpression.new(text: 'get entries({"foo": "bar"})').evaluate).must_equal [{ "key" => "foo", "value" => "bar" }]
           _(LiteralExpression.new(text: "get entries(null)").evaluate).must_be_nil
         end
       end
@@ -1696,7 +1696,7 @@ module FEEL
         end
 
         it "should eval day of week" do
-          _(LiteralExpression.new(text: 'day of week(date("1963-1-1"))').evaluate).must_equal 2
+          _(LiteralExpression.new(text: 'day of week(date("1963-01-01"))').evaluate).must_equal "Tuesday"
           _(LiteralExpression.new(text: "day of week(null)").evaluate).must_be_nil
         end
 
@@ -1711,7 +1711,7 @@ module FEEL
         end
 
         it "should eval month of year" do
-          _(LiteralExpression.new(text: 'month of year(date("1963-1-1"))').evaluate).must_equal 1
+          _(LiteralExpression.new(text: 'month of year(date("1963-01-01"))').evaluate).must_equal "January"
           _(LiteralExpression.new(text: "month of year(null)").evaluate).must_be_nil
         end
       end

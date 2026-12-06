@@ -22,6 +22,7 @@ require "feel/parameters"
 require "feel/ast"
 require "feel/transform"
 require "feel/parser"
+require "feel/builtins"
 
 require "feel/literal_expression"
 require "feel/unary_tests"
