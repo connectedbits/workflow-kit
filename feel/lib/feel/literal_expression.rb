@@ -23,9 +23,20 @@ module FEEL
       @tree ||= FEEL::Parser.parse(text)
     end
 
-    def valid?
+    # The tree for these variables: names in scope that contain a keyword,
+    # like `values in a list`, are read whole, so it can differ from `tree`.
+    def tree_for(variables)
+      names = Parser.keyword_names(variables.to_h.keys)
+      return tree if names.empty?
+
+      @trees ||= {}
+      @trees[names.sort] ||= parse(names)
+    end
+
+    # With variables, names in scope that contain a keyword are read whole.
+    def valid?(variables = {})
       return false if blank?
-      tree.present?
+      tree_for(variables).present?
     rescue SyntaxError
       false
     end
@@ -49,7 +60,13 @@ module FEEL
 
     # Numbers that aren't whole come out as Floats (see FEEL::Number).
     def evaluate(variables = {})
-      validate!
+      raise Invalid, "Cannot parse: #{@text.inspect}" if blank?
+
+      tree = begin
+        tree_for(variables)
+      rescue SyntaxError => e
+        raise Invalid, e.message
+      end
       Number.external(tree.eval(scope(variables)))
     end
 
@@ -73,6 +90,10 @@ module FEEL
       when ::Range then FEEL::Range.from_ruby(value)
       else value
       end
+    end
+
+    def parse(scope_names)
+      FEEL::Parser.parse(text, scope_names: scope_names)
     end
 
     def named_functions

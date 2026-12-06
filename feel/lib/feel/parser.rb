@@ -17,10 +17,10 @@ module FEEL
     rule(:digits) { digit.repeat(1) }
 
     rule(:name_start_unicode_char) {
-      match["\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD"]
+      match["\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD\u{10000}-\u{EFFFF}"]
     }
     rule(:name_part_unicode_char) {
-      match["\u0B70\u0300-\u036F\u203F-\u2040"]
+      match["\u00B7\u0300-\u036F\u203F-\u2040"]
     }
     rule(:name_start_char) { str("?") | match["A-Za-z_"] | name_start_unicode_char }
     rule(:name_part_char)  { name_start_char | digit | name_part_unicode_char | str("'") }
@@ -48,14 +48,28 @@ module FEEL
     # function named `a or b` doesn't change what `a or b` means. Longest
     # first, so a name isn't cut short by another name that starts the same way.
     rule(:keyword_name) {
-      names = @keyword_names.sort_by { |n| -n.length }.map do |n|
-        n.split.map { |word| str(word) }.reduce { |acc, word| acc >> space.repeat(1) >> word }
-      end
-      names.empty? ? str("").absent? : names.reduce(:|) >> name_part_char.absent? >> (spaces >> str("(")).present?
+      names = words(@keyword_names)
+      names ? names >> name_part_char.absent? >> (spaces >> str("(")).present? : str("").absent?
+    }
+
+    # Names in scope that contain a keyword, such as a decision named
+    # `values in a list`, matched whole wherever they appear. The spec reads
+    # a name by what is in scope; without that, the keyword ends the name.
+    rule(:scope_name) {
+      names = words(@scope_names)
+      names ? names >> name_part_char.absent? : str("").absent?
     }
 
     rule(:regular_name) {
-      (keyword_name | keyword.absent? >> name_start >> (space.repeat >> keyword.absent? >> name_part).repeat).as(:name)
+      (keyword_name | scope_name |
+       keyword.absent? >> name_start >> (space.repeat >> keyword.absent? >> name_part).repeat).as(:name)
+    }
+
+    # A context key may also use the spec's additional name symbols
+    # (DMN 1.5 grammar rules 27 and 30), e.g. `{foo+bar: 1}`, where they
+    # can't be read as operators.
+    rule(:context_key_name) {
+      (name_start >> (name_part_char | match["./\\-'+*’"] | space).repeat).as(:name) >> (spaces >> str(":")).present?
     }
     rule(:backtick_name) {
       str("`") >> (str("`").absent? >> any).repeat(1).as(:backtick) >> str("`")
@@ -383,7 +397,7 @@ module FEEL
       context_entry >> (spaces >> str(",") >> spaces >> context_entry).repeat >> (str(",")).maybe
     }
     rule(:context_entry) {
-      (null_literal | name | string_literal).as(:ctx_key) >> spaces >> str(":") >> spaces >> expression.as(:ctx_value)
+      (null_literal | name >> (spaces >> str(":")).present? | context_key_name | string_literal).as(:ctx_key) >> spaces >> str(":") >> spaces >> expression.as(:ctx_value)
     }
 
     rule(:boxed_expression) { list | context }
@@ -450,18 +464,29 @@ module FEEL
 
     root(:start)
 
-    def initialize(keyword_names = [])
-      super()
-      @keyword_names = keyword_names
+    # Matches any of the names, word by word with any whitespace between,
+    # longest first so a name isn't cut short by another that starts the same
+    # way; nil when there are none.
+    def words(names)
+      names.sort_by { |n| -n.length }.map do |n|
+        n.split.map { |word| str(word) }.reduce { |acc, word| acc >> space.repeat(1) >> word }
+      end.reduce(:|)
     end
 
-    # A parser that knows the current function names containing a keyword.
-    # Configured functions can change at any time, so one parser is cached
-    # per set of names.
-    def self.parser
+    def initialize(keyword_names = [], scope_names = [])
+      super()
+      @keyword_names = keyword_names
+      @scope_names = scope_names
+    end
+
+    # A parser that knows the current function names containing a keyword,
+    # and the given names in scope that do. Configured functions can change
+    # at any time, so one parser is cached per set of names.
+    def self.parser(scope_names = [])
       names = keyword_names(FEEL.config.functions&.keys || []) | builtin_keyword_names
+      scope_names = keyword_names(scope_names).sort
       @parsers ||= {}
-      @parsers[names.sort] ||= new(names)
+      @parsers[[names.sort, scope_names]] ||= new(names, scope_names)
     end
 
     def self.builtin_keyword_names
@@ -472,8 +497,10 @@ module FEEL
       names.map(&:to_s).select { |name| name.split.any? { |word| KEYWORDS.include?(word) } }
     end
 
-    def self.parse(expression, root: nil)
-      parser = self.parser
+    # `scope_names` are the names of the variables in scope; those containing
+    # a keyword are read whole.
+    def self.parse(expression, root: nil, scope_names: [])
+      parser = self.parser(scope_names)
       begin
         raw = if root == :simple_unary_tests
           parser.start_unary.parse(expression)
@@ -486,8 +513,8 @@ module FEEL
       end
     end
 
-    def self.parse_test(expression)
-      parse(expression || "-", root: :simple_unary_tests)
+    def self.parse_test(expression, scope_names: [])
+      parse(expression || "-", root: :simple_unary_tests, scope_names: scope_names)
     rescue SyntaxError
       raise SyntaxError, "Invalid unary test: #{expression.inspect}"
     end

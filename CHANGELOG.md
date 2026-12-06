@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: path expressions on any expression, e.g. `{a: 1}.a`, `(x).a.b`,
   `f(x).a.b` and `@"2020-03-04".month`. A path on a list of contexts maps
   over it, so `[{x: 1}, {x: 2}].x` is `[1, 2]`.
+- FEEL: names in the supplementary planes (e.g. `{🐎: 1}`), and context keys
+  with the additional name symbols `. / - + * '`, e.g. `{foo+bar: 1}`.
 - FEEL: function definitions, e.g. `function(a, b: number) a + b`, closures
   that can be stored, passed and called with positional or named
   arguments; and invoking any expression, e.g. `f(2)(3)`. A function
@@ -81,8 +83,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from evaluation.
 - FEEL: multi-word names end at a keyword (`and`, `or`, `in`, `instance`,
   `return`, `satisfies`, `if`, `then`, `else`, `for`, `some`, `every`,
-  `between`), so a
-  variable like `order and shipping` must now be written in backticks.
+  `between`), so `a and b` isn't read as one name. A variable whose name
+  contains a keyword, like `order and shipping`, is still read whole when
+  it is in scope (passed in, or a decision's result); otherwise it needs
+  backticks.
   Built-in and configured function names that contain a keyword, such as
   `get or else`, still work when called.
 - FEEL: a bare `not` in a unary test negates, so `not 1` no longer matches 1.
@@ -125,6 +129,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- FEEL: the middle dot (U+00B7) is allowed within a name, as the spec
+  says, rather than U+0B70.
 - DMN, BPMN: expressions keep their line breaks when read from XML. They
   were collapsed to spaces, so a `//` comment swallowed the rest of the
   expression.

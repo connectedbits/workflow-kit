@@ -46,8 +46,6 @@ compliance-level-3/0012-list-functions/0012-list-functions-test-01#016  # ERROR:
 compliance-level-3/0013-sort/0013-sort-test-01#001  # ERROR: sort1: ArgumentError wrong number of arguments (given 2, expected 1) | sort2: ArgumentError wrong number of arguments (given 2, expected 1) | sort3: ArgumentErr
 compliance-level-3/0014-loan-comparison/0014-loan-comparison-test-01#001  # FAILURE: Bankrates: expected [{"lenderName" => "Oceans Capital", "rate" => 0.35e-1, "points" => 0, "fee" => 0}, {"lenderName" => "eClick Lending", "rate" => 0.32e-1, "po
 compliance-level-3/0016-some-every/0016-some-every-test-01#001  # FAILURE: priceTable1: expected [{"itemName" => "widget", "price" => 25}, {"itemName" => "sprocket", "price" => 15}, {"itemName" => "trinket", "price" => 0.15e1}], got ni
-compliance-level-3/0016-some-every/0016-some-every-test-01#decision_014  # ERROR: decision_014: FEEL::LiteralExpression::Invalid Invalid expression: "every i in values in a list satisfies even(i)"
-compliance-level-3/0016-some-every/0016-some-every-test-01#decision_014a  # ERROR: decision_014a: FEEL::LiteralExpression::Invalid Invalid expression: "some i in values in a list satisfies even(i)"
 compliance-level-3/0017-tableTests/0017-tableTests-test-01#002  # FAILURE: priceInRange: expected "Not in range", got ["Not in range"]
 compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#001  # ERROR: Total Vacation Days: ArgumentError wrong number of arguments (given 2, expected 1)
 compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#002  # ERROR: Total Vacation Days: ArgumentError wrong number of arguments (given 2, expected 1)
@@ -66,9 +64,6 @@ compliance-level-3/0034-drg-scopes/0034-drg-scopes-test-01#001  # FAILURE: decis
 compliance-level-3/0035-test-structure-output/0035-test-structure-output-test-01#001  # FAILURE: Profile of Color: expected {"RGB notation" => {"R" => 0, "G" => 65, "B" => 83}, "Hex notation" => "#004153", "CMYK notation" => {"C" => 100, "M" => 22, "Y" => 0
 compliance-level-3/0035-test-structure-output/0035-test-structure-output-test-01#002  # FAILURE: Profile of Color: expected {"RGB notation" => {"R" => 0, "G" => 0, "B" => 0}, "Hex notation" => "#000000", "CMYK notation" => {"C" => 0, "M" => 0, "Y" => 0, "K"
 compliance-level-3/0035-test-structure-output/0035-test-structure-output-test-01#003  # FAILURE: Profile of Color: expected {"RGB notation" => {"R" => 204, "G" => 0, "B" => 0}, "Hex notation" => "#CC0000", "CMYK notation" => {"C" => 0, "M" => 100, "Y" => 10
-compliance-level-3/0036-dt-variable-input/0036-dt-variable-input-test-01#_20445ee0-744d-4488-a90e-136701510871  # FAILURE: Compare Date and Time: expected "Future date time", got nil | Compare Days and Time Duration: expected "Longer duration", got nil | Compare Years and Months Dur
-compliance-level-3/0036-dt-variable-input/0036-dt-variable-input-test-01#_58109f16-2e9b-496e-bfff-5f0adbfa0279  # FAILURE: Compare Date and Time: expected "Past date time", got nil | Compare Days and Time Duration: expected "Shorter duration", got nil | Compare Years and Months Dura
-compliance-level-3/0036-dt-variable-input/0036-dt-variable-input-test-01#_9d09e1a1-d573-42f0-a026-da811bb73eeb  # FAILURE: Compare Date and Time: expected "Same date time", got nil | Compare Days and Time Duration: expected "Same duration", got nil | Compare Years and Months Duratio
 compliance-level-3/0037-dt-on-bkm-implicit-params/0037-dt-on-bkm-implicit-params-test-01#_0de87bf9-0269-40b1-b7ac-767ae9a99b89  # FAILURE: Person's description: expected "Bob is a dad of 3 children.", got nil
 compliance-level-3/0037-dt-on-bkm-implicit-params/0037-dt-on-bkm-implicit-params-test-01#_20d7e21f-f58f-4a78-8074-a70cbf13de83  # FAILURE: Person's description: expected "Alice is a mother of 2 children.", got nil
 compliance-level-3/0038-dt-on-bkm-explicit-params/0038-dt-on-bkm-explicit-params-test-01#_b224d5f5-006f-43bb-9ace-e6af924dc2b3  # FAILURE: Person's description: expected "Alice is a mother of 2 children.", got nil
@@ -87,7 +82,6 @@ compliance-level-3/0055-feel-odd-function/0055-feel-odd-function-test-01#012  # 
 compliance-level-3/0056-feel-modulo-function/0056-feel-modulo-function-test-01#009  # FAILURE: decision009: expected nil, got "10"
 compliance-level-3/0056-feel-modulo-function/0056-feel-modulo-function-test-01#011  # FAILURE: decision011: expected nil, got 0 seconds
 compliance-level-3/0056-feel-modulo-function/0056-feel-modulo-function-test-01#012  # FAILURE: decision012: expected nil, got 0 seconds
-compliance-level-3/0057-feel-context/0057-feel-context-test-01#005  # ERROR: decision005: FEEL::LiteralExpression::Invalid Invalid expression: "{foo+bar: \"foo\"}"
 compliance-level-3/0057-feel-context/0057-feel-context-test-01#008  # FAILURE: decision008: expected nil, got {"foo" => "baz"}
 compliance-level-3/0058-feel-number-function/0058-feel-number-function-test-01#001  # ERROR: decision001: ArgumentError wrong number of arguments (given 3, expected 1)
 compliance-level-3/0058-feel-number-function/0058-feel-number-function-test-01#002  # ERROR: decision002: ArgumentError wrong number of arguments (given 3, expected 1)
@@ -226,10 +220,7 @@ compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#decision_003  # F
 compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#decision_003_a  # FAILURE: decision_003_a: expected 1, got 10
 compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#decision_004  # FAILURE: decision_004: expected 2, got 20
 compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#decision_005_a  # FAILURE: decision_005_a: expected true, got false
-compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#decision_006  # ERROR: decision_006: FEEL::LiteralExpression::Invalid Invalid expression: "{🐎: \"bar\"}"
-compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#decision_007  # ERROR: decision_007: FEEL::LiteralExpression::Invalid Invalid expression: "{🐎: \"😀\"}"
 compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#substring_004  # ERROR: substring_004: ArgumentError wrong number of arguments (given 2, expected 3)
-compliance-level-3/0084-feel-for-loops/0084-feel-for-loops-test-01#decision_014  # ERROR: decision_014: FEEL::LiteralExpression::Invalid Invalid expression: "for i in days in weekend return if i = \"sunday\" then true else false"
 compliance-level-3/0084-feel-for-loops/0084-feel-for-loops-test-01#decision_020  # FAILURE: decision_020: expected nil, got [Thu, 03 Jan 1980 00:00:00 +0000, Wed, 02 Jan 1980 00:00:00 +0000, Tue, 01 Jan 1980 00:00:00 +0000]
 compliance-level-3/0085-decision-services/0085-decision-services-test-01#001  # UNSUPPORTED: decision service invocation
 compliance-level-3/0085-decision-services/0085-decision-services-test-01#002  # UNSUPPORTED: decision service invocation

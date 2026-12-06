@@ -12,16 +12,20 @@ module FEEL
       @tree ||= Parser.parse_test(text)
     end
 
-    def valid?
+    def parse(scope_names)
+      Parser.parse_test(text, scope_names: scope_names)
+    end
+
+    def valid?(variables = {})
       return true if text.nil? || text == "-"
-      tree.present?
+      tree_for(variables).present?
     rescue SyntaxError
       false
     end
 
     def test(input, variables = {})
       return true if text.nil? || text == "-"
-      tree.eval(scope(variables)).call(input)
+      tree_for(variables).eval(scope(variables)).call(input)
     end
   end
 end

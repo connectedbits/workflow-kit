@@ -30,7 +30,7 @@ module DMN
 
   def self.evaluate(expression_text, variables: {})
     literal_expression = FEEL::LiteralExpression.new(text: expression_text)
-    raise SyntaxError, "Expression is not valid" unless literal_expression.valid?
+    raise SyntaxError, "Expression is not valid" unless literal_expression.valid?(variables)
     literal_expression.evaluate(variables)
   end
 
