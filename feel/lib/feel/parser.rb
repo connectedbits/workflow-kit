@@ -77,7 +77,10 @@ module FEEL
     rule(:boolean_literal) { (str("true") | str("false")).as(:boolean) >> name_part_char.absent? }
     rule(:null_literal)    { str("null").as(:null) >> name_part_char.absent? }
     rule(:numeric_literal) {
-      (str("-").maybe >> digits >> (str(".") >> digits).maybe).as(:number)
+      # DMN 1.5 grammar rule 35: the integer part may be left out (`.5`), and
+      # an exponent added (`1.2e3`).
+      (str("-").maybe >> (digits >> (str(".") >> digits).maybe | str(".") >> digits) >>
+       (match["eE"] >> match["+-"].maybe >> digits).maybe).as(:number)
     }
 
     rule(:double_string_character) {
@@ -155,11 +158,15 @@ module FEEL
     # above 2.e), so `-(1) instance of number` negates the instance of.
     rule(:arithmetic_negation) {
       (str("-") >> spaces >> instance_of.as(:negation)) |
-      (str("-") >> spaces >> str("(") >> spaces >> expression.as(:negation) >> spaces >> str(")"))
+      (str("-") >> spaces >> str("(") >> spaces >> expression.as(:negation) >> spaces >> str(")")) |
+      (str("-") >> spaces >> arithmetic_atom.as(:negation))
     }
 
     rule(:exponential_expression) {
-      (arithmetic_atom.as(:exp_base) >> spaces >> str("**") >> spaces >> exponential_expression.as(:exp_power)) |
+      # Left-associative, "like all FEEL infix binary operators" (DMN 1.5, the
+      # additional syntax rules after the grammar): `3 ** 4 ** 5` is
+      # `(3 ** 4) ** 5`.
+      (arithmetic_atom.as(:exp_base) >> (spaces >> str("**") >> spaces >> arithmetic_atom.as(:exp_power)).repeat(1).as(:exp_tail)) |
       arithmetic_atom
     }
 

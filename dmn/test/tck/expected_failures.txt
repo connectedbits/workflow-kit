@@ -9,16 +9,9 @@ compliance-level-2/0006-simpletable-P1/0006-simpletable-P1-test-01#003  # FAILUR
 compliance-level-2/0007-simpletable-P2/0007-simpletable-P2-test-01#001  # FAILURE: Approval Status: expected "Approved", got ["Approved", "Declined"]
 compliance-level-2/0007-simpletable-P2/0007-simpletable-P2-test-01#002  # FAILURE: Approval Status: expected "Declined", got ["Declined"]
 compliance-level-2/0007-simpletable-P2/0007-simpletable-P2-test-01#003  # FAILURE: Approval Status: expected "Declined", got ["Declined"]
-compliance-level-2/0008-LX-arithmetic/0008-LX-arithmetic-test-01#001  # ERROR: payment: FEEL::LiteralExpression::Invalid Invalid expression: "(loan.principal*loan.rate/12)/(1-(1+loan.rate/12)**-loan.termMonths)"
-compliance-level-2/0008-LX-arithmetic/0008-LX-arithmetic-test-01#002  # ERROR: payment: FEEL::LiteralExpression::Invalid Invalid expression: "(loan.principal*loan.rate/12)/(1-(1+loan.rate/12)**-loan.termMonths)"
-compliance-level-2/0008-LX-arithmetic/0008-LX-arithmetic-test-01#003  # ERROR: payment: FEEL::LiteralExpression::Invalid Invalid expression: "(loan.principal*loan.rate/12)/(1-(1+loan.rate/12)**-loan.termMonths)"
 compliance-level-2/0009-invocation-arithmetic/0009-invocation-arithmetic-test-01#001  # FAILURE: MonthlyPayment: expected 0.287869354943277e4, got nil
 compliance-level-2/0009-invocation-arithmetic/0009-invocation-arithmetic-test-01#002  # FAILURE: MonthlyPayment: expected 0.662707359373292e3, got nil
 compliance-level-2/0009-invocation-arithmetic/0009-invocation-arithmetic-test-01#003  # FAILURE: MonthlyPayment: expected 0.296103377700389e4, got nil
-compliance-level-2/0101-feel-constants/0101-feel-constants-test-01#001  # ERROR: Decision1: FEEL::LiteralExpression::Invalid Invalid expression: ".872"
-compliance-level-2/0101-feel-constants/0101-feel-constants-test-01#002  # ERROR: Decision2: FEEL::LiteralExpression::Invalid Invalid expression: "-.872"
-compliance-level-2/0105-feel-math/0105-feel-math-test-01#018  # FAILURE: Decision18: expected 0.1e-4, got (1/100000)
-compliance-level-2/0105-feel-math/0105-feel-math-test-01#032  # FAILURE: Decision32: expected 0.75e1, got 7
 compliance-level-2/0110-outputOrder-hitpolicy/0110-outputOrder-hitpolicy-test-01#001  # FAILURE: Approval Status: expected [{"Approved/Declined" => "Approved", "Rate" => "Standard"}, {"Approved/Declined" => "Declined", "Rate" => "Standard"}], got [{"Approve
 compliance-level-2/0113-outputOrder-hitpolicy-singleinoutcol/0113-outputOrder-hitpolicy-singleinoutcol-test-01#001  # FAILURE: Approval Status: expected ["Approved", "Declined"], got ["Declined", "Approved"]
 compliance-level-2/0113-outputOrder-hitpolicy-singleinoutcol/0113-outputOrder-hitpolicy-singleinoutcol-test-01#003  # FAILURE: Approval Status: expected ["Approved", "Declined"], got ["Declined", "Approved"]
@@ -48,7 +41,6 @@ compliance-level-3/0005-literal-invocation/0005-literal-invocation-test-01#003  
 compliance-level-3/0006-join/0006-join-test-01#001  # ERROR: Join: FEEL::LiteralExpression::Invalid Invalid expression: "DeptTable[number = EmployeeTable[name=LastName].deptNum[1]].manager[1]"
 compliance-level-3/0007-date-time/0007-date-time-test-01#001  # FAILURE: Date: expected {"fromString" => Thu, 24 Dec 2015, "fromDateTime" => Sat, 24 Dec 2016, "fromYearMonthDay" => Mon, 22 Nov 1999}, got nil | Date-Time2: expected Th
 compliance-level-3/0008-listGen/0008-listGen-test-01#010  # FAILURE: listGen10: expected ["a", "b", "c", "w", "x", "y", "z"], got [nil, "w", "x", "y", "z"]
-compliance-level-3/0012-list-functions/0012-list-functions-test-01#006  # FAILURE: mean1: expected 0.566666666666667e1, got 5
 compliance-level-3/0012-list-functions/0012-list-functions-test-01#007  # ERROR: mean2: ArgumentError wrong number of arguments (given 3, expected 1)
 compliance-level-3/0012-list-functions/0012-list-functions-test-01#009  # FAILURE: sublistLast: expected ["c"], got ["b"]
 compliance-level-3/0012-list-functions/0012-list-functions-test-01#010  # ERROR: append1: ArgumentError wrong number of arguments (given 3, expected 2)
@@ -157,9 +149,6 @@ compliance-level-3/0067-feel-split-function/0067-feel-split-function-test-01#006
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#boolean_008  # FAILURE: boolean_008: expected nil, got false
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#boolean_009  # FAILURE: boolean_009: expected nil, got false
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#number_007  # FAILURE: number_007: expected nil, got false
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#number_008  # ERROR: number_008: FEEL::LiteralExpression::Invalid Invalid expression: "12300 = 1.23e4"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#number_009  # ERROR: number_009: FEEL::LiteralExpression::Invalid Invalid expression: "12300 = 1.23e+4"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#number_010  # ERROR: number_010: FEEL::LiteralExpression::Invalid Invalid expression: "0.000123 = 1.23e-4"
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#string_005  # FAILURE: string_005: expected nil, got false
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#list_006  # ERROR: list_006: FEEL::LiteralExpression::Invalid Invalid expression: "true[1] = true"
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#list_007  # ERROR: list_007: FEEL::LiteralExpression::Invalid Invalid expression: "100[1] = 100"
@@ -377,7 +366,6 @@ compliance-level-3/0074-feel-properties/0074-feel-properties-test-01#range_007  
 compliance-level-3/0074-feel-properties/0074-feel-properties-test-01#range_009  # FAILURE: range_009: expected {"start included" => false, "start" => 10, "end" => nil, "end included" => false}, got nil
 compliance-level-3/0074-feel-properties/0074-feel-properties-test-01#range_010  # FAILURE: range_010: expected {"start included" => true, "start" => 10, "end" => nil, "end included" => false}, got nil
 compliance-level-3/0074-feel-properties/0074-feel-properties-test-01#range_011  # FAILURE: range_011: expected {"start included" => true, "start" => 10, "end" => 10, "end included" => true}, got nil
-compliance-level-3/0075-feel-exponent/0075-feel-exponent-test-01#decision_001  # FAILURE: decision_001: expected 3486784401, got 3733918487410200435329597541848665882254097767837340077506369317220790406172652512299936889388039772204687650654314751581
 compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#boxed_001  # FAILURE: boxed_001: expected 456, got nil
 compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#literal_001  # FAILURE: literal_001: expected -0.8879689e0, got nil
 compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#literal_002  # FAILURE: literal_002: expected 0.45678e3, got nil
@@ -492,11 +480,8 @@ compliance-level-3/0097-feel-month-of-year-function/0097-feel-month-of-year-func
 compliance-level-3/0098-feel-week-of-year-function/0098-feel-week-of-year-function-test-01#date_007  # ERROR: date_007: FEEL::LiteralExpression::Invalid Invalid expression: "week of year(date: @\"2019-09-17\")"
 compliance-level-3/0098-feel-week-of-year-function/0098-feel-week-of-year-function-test-01#date_008  # FAILURE: date_008: expected [53, 1, 1], got nil
 compliance-level-3/0098-feel-week-of-year-function/0098-feel-week-of-year-function-test-01#datetime_005  # ERROR: datetime_005: FEEL::LiteralExpression::Invalid Invalid expression: "week of year(date: @\"2019-09-17T10:10:10\")"
-compliance-level-3/0099-arithmetic-negation/0099-arithmetic-negation-test-01#decision_002  # ERROR: decision_002: FEEL::LiteralExpression::Invalid Invalid expression: "--10"
-compliance-level-3/0099-arithmetic-negation/0099-arithmetic-negation-test-01#decision_003  # ERROR: decision_003: FEEL::LiteralExpression::Invalid Invalid expression: "-@\"P1D\""
-compliance-level-3/0099-arithmetic-negation/0099-arithmetic-negation-test-01#decision_003_a  # ERROR: decision_003_a: FEEL::LiteralExpression::Invalid Invalid expression: "-@\"-P1D\""
-compliance-level-3/0099-arithmetic-negation/0099-arithmetic-negation-test-01#decision_004  # ERROR: decision_004: FEEL::LiteralExpression::Invalid Invalid expression: "-@\"P1Y\""
-compliance-level-3/0099-arithmetic-negation/0099-arithmetic-negation-test-01#decision_004_a  # ERROR: decision_004_a: FEEL::LiteralExpression::Invalid Invalid expression: "-@\"-P1Y\""
+compliance-level-3/0099-arithmetic-negation/0099-arithmetic-negation-test-01#decision_003_a  # FAILURE: decision_003_a: expected 1 day, got nil
+compliance-level-3/0099-arithmetic-negation/0099-arithmetic-negation-test-01#decision_004_a  # FAILURE: decision_004_a: expected 1 year, got nil
 compliance-level-3/0099-arithmetic-negation/0099-arithmetic-negation-test-01#decision_012  # ERROR: decision_012: FEEL::LiteralExpression::Invalid Invalid expression: "-(function(a) a)(10)"
 compliance-level-3/0100-arithmetic/0100-arithmetic-test-01#multiply_lhs_number_by_rhs_dtDuration_002  # FAILURE: multiply_lhs_number_by_rhs_dtDuration_002: expected -10 days, got nil
 compliance-level-3/0100-arithmetic/0100-arithmetic-test-01#multiply_lhs_number_by_rhs_dtDuration_003  # FAILURE: multiply_lhs_number_by_rhs_dtDuration_003: expected 10 days, got nil
@@ -640,8 +625,6 @@ compliance-level-3/0100-arithmetic/0100-arithmetic-test-01#subtract_lhs_dtDurati
 compliance-level-3/0100-arithmetic/0100-arithmetic-test-01#subtract_lhs_dtDuration_minus_rhs_dtDuration_003  # FAILURE: subtract_lhs_dtDuration_minus_rhs_dtDuration_003: expected -22 hours, got nil
 compliance-level-3/0100-arithmetic/0100-arithmetic-test-01#subtract_lhs_dtDuration_minus_rhs_dtDuration_004  # FAILURE: subtract_lhs_dtDuration_minus_rhs_dtDuration_004: expected 1 day and 2 hours, got nil
 compliance-level-3/0100-arithmetic/0100-arithmetic-test-01#subtract_lhs_dtDuration_minus_rhs_dtDuration_006  # FAILURE: subtract_lhs_dtDuration_minus_rhs_dtDuration_006: expected 1 day, got nil
-compliance-level-3/0100-arithmetic/0100-arithmetic-test-01#exponent_lhs_number_exp_rhs_number_002  # FAILURE: exponent_lhs_number_exp_rhs_number_002: expected 0.4e-1, got (1/25)
-compliance-level-3/0100-arithmetic/0100-arithmetic-test-01#exponent_lhs_number_exp_rhs_number_003  # FAILURE: exponent_lhs_number_exp_rhs_number_003: expected 3486784401, got 37339184874102004353295975418486658822540977678373400775063693172207904061726525122999368893880
 compliance-level-3/0100-arithmetic/0100-arithmetic-test-01#error_when_divide_lhs_dtDuration_by_rhs_ymDuration  # FAILURE: error_when_divide_lhs_dtDuration_by_rhs_ymDuration: expected nil, got 0
 compliance-level-3/0100-arithmetic/0100-arithmetic-test-01#error_when_divide_lhs_ymDuration_by_rhs_dtDuration  # FAILURE: error_when_divide_lhs_ymDuration_by_rhs_dtDuration: expected nil, got 365
 compliance-level-3/0100-arithmetic/0100-arithmetic-test-01#error_when_add_lhs_time_to_rhs_ymDuration  # FAILURE: error_when_add_lhs_time_to_rhs_ymDuration: expected nil, got 2027-12-05 10:10:10 -0500
@@ -700,8 +683,6 @@ compliance-level-3/0103-feel-is-function/0103-feel-is-function-test-01#zero_dura
 compliance-level-3/0103-feel-is-function/0103-feel-is-function-test-01#named_params_001  # ERROR: named_params_001: FEEL::LiteralExpression::Invalid Invalid expression: "is(value1: @\"2021-02-13\" , value2: @\"2021-02-13\")"
 compliance-level-3/0103-feel-is-function/0103-feel-is-function-test-01#named_params_002  # ERROR: named_params_002: FEEL::LiteralExpression::Invalid Invalid expression: "is(value1: @\"2021-02-13\")"
 compliance-level-3/0103-feel-is-function/0103-feel-is-function-test-01#named_params_003  # ERROR: named_params_003: FEEL::LiteralExpression::Invalid Invalid expression: "is(value2: @\"2021-02-13\")"
-compliance-level-3/1100-feel-decimal-function/1100-feel-decimal-function-test-01#001_af177e63fc  # FAILURE: feel-decimal-function_001_af177e63fc: expected 0.33e0, got 0
-compliance-level-3/1100-feel-decimal-function/1100-feel-decimal-function-test-01#002_f4ed9cd487  # FAILURE: feel-decimal-function_002_f4ed9cd487: expected 0.33e0, got 0
 compliance-level-3/1100-feel-decimal-function/1100-feel-decimal-function-test-01#004_bb6f445d2c  # FAILURE: feel-decimal-function_004_bb6f445d2c: expected 2, got 3
 compliance-level-3/1100-feel-decimal-function/1100-feel-decimal-function-test-01#009_398b94286e  # ERROR: feel-decimal-function_009_398b94286e: FEEL::LiteralExpression::Invalid Invalid expression: "decimal(n:15/7,scale:3)"
 compliance-level-3/1100-feel-decimal-function/1100-feel-decimal-function-test-01#010_4b46e59c8b  # ERROR: feel-decimal-function_010_4b46e59c8b: FEEL::LiteralExpression::Invalid Invalid expression: "decimal(n:15/78*2,scale:3)"

@@ -77,7 +77,35 @@ module FEEL
       end
     end
 
+    describe "literals" do
+      it "should read a number without its integer part" do
+        _(evaluate(".872")).must_equal 0.872
+        _(evaluate("-.872")).must_equal(-0.872)
+      end
 
+      it "should read scientific notation" do
+        _(evaluate("1.2e3")).must_equal 1200
+        _(evaluate("1E-2")).must_equal 0.01
+        _(evaluate("-2.5E+2")).must_equal(-250)
+        _(evaluate(".5e1")).must_equal 5
+      end
+
+      it "should read a whole decimal as an Integer" do
+        _(evaluate("1.0")).must_equal 1
+        _(evaluate("1.0")).must_be_kind_of Integer
+      end
+    end
+
+    describe "negation" do
+      it "should negate names, paths and invocations" do
+        _(evaluate("-y", y: 1)).must_equal(-1)
+        _(evaluate("1 - -y", y: 1)).must_equal 2
+        _(evaluate("2 * -y", y: 1)).must_equal(-2)
+        _(evaluate("-loan.rate", loan: { rate: 0.5 })).must_equal(-0.5)
+        _(evaluate("-abs(-3)")).must_equal(-3)
+        _(evaluate("- - y", y: 1)).must_equal 1
+      end
+    end
 
     describe "results" do
       it "should convert decimals inside lists and contexts" do

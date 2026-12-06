@@ -458,9 +458,17 @@ module FEEL
           _(LiteralExpression.new(text: "6 * 4 / 8").evaluate).must_equal 3
         end
 
-        it "should evaluate exponentiation right-to-left (right-associative)" do
-          # 2 ** 3 ** 2 = 2 ** (3 ** 2) = 2 ** 9 = 512
-          _(LiteralExpression.new(text: "2 ** 3 ** 2").evaluate).must_equal 512
+        # DMN 1.5, the additional syntax rules after the grammar: "like all
+        # FEEL infix binary operators, [they] are left associative".
+        it "should evaluate exponentiation left-to-right (left-associative)" do
+          # 2 ** 3 ** 2 = (2 ** 3) ** 2 = 8 ** 2 = 64
+          _(LiteralExpression.new(text: "2 ** 3 ** 2").evaluate).must_equal 64
+          _(LiteralExpression.new(text: "3 ** 4 ** 5").evaluate).must_equal 3_486_784_401
+        end
+
+        it "should negate before exponentiation, so -4 ** 2 is 16" do
+          _(LiteralExpression.new(text: "-4 ** 2").evaluate).must_equal 16
+          _(LiteralExpression.new(text: "-x ** 2").evaluate(x: 4)).must_equal 16
         end
       end
     end

@@ -93,6 +93,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is an `Integer`: `1.0` and `2.5 * 2` return `1` and `5`. Functions supplied
   from Ruby, configured or passed as variables, get `Integer`s and `Float`s
   too. A number beyond decimal128's range is null.
+- FEEL: `**` is left-associative, like FEEL's other infix operators (DMN 1.5),
+  so `2 ** 3 ** 2` is `64`, not `512`.
 
 ### Fixed
 
@@ -148,6 +150,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and no longer depends on them. XmlHasher keeps the settings of its first
   parse, so an application that used XmlHasher with other settings first
   made DMN and BPMN misread their XML.
+- FEEL: negating a name, path or invocation, e.g. `-y`, `2 * -y` or
+  `-loan.rate`. Only numbers and parentheses could be negated.
+- FEEL: numbers without an integer part (`.5`) and in scientific notation
+  (`1.2e3`), which DMN 1.5 grammar rule 35 allows.
 - FEEL: `10 ** 999999999` is null at once, instead of building a
   billion-digit number and hanging the thread. Expressions from DMN and BPMN
   models could trigger this.

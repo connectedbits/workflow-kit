@@ -44,7 +44,10 @@ module FEEL
 
     # Arithmetic
     rule(negation: simple(:expr)) { AST::ArithmeticNegation.new(expr) }
-    rule(exp_base: simple(:base), exp_power: simple(:power)) { AST::Exponentiation.new(base, power) }
+    rule(exp_power: simple(:power)) { power }
+    rule(exp_base: simple(:base), exp_tail: sequence(:powers)) do
+      powers.reduce(base) { |result, power| AST::Exponentiation.new(result, power) }
+    end
 
     rule(mul_op: simple(:op), mul_operand: simple(:operand)) { [op.to_s, operand] }
     rule(add_op: simple(:op), add_operand: simple(:operand)) { [op.to_s, operand] }
