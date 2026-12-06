@@ -12,6 +12,11 @@ require "parslet"
 module FEEL
   class SyntaxError < StandardError; end
   class EvaluationError < StandardError; end
+
+  # The scope key for the types that names in type expressions refer to,
+  # such as DMN item definitions (see AST::TypeExpression). A FEEL name
+  # cannot contain the colon, so it is never a variable.
+  TYPES = "feel:types"
 end
 
 require "feel/configuration"

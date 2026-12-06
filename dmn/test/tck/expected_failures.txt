@@ -2,7 +2,7 @@
 # the reason. Regenerate with: rake tck:accept
 compliance-level-3/0004-lending/0004-lending-test-01#001  # FAILURE: Pre-bureauRiskCategory: expected "LOW", got nil | BureauCallType: expected "MINI", got nil | Post-bureauRiskCategory: expected "LOW", got nil | Pre-bureauAfford
 compliance-level-3/0007-date-time/0007-date-time-test-01#001  # FAILURE: Date: expected {"fromString" => Thu, 24 Dec 2015, "fromDateTime" => Sat, 24 Dec 2016, "fromYearMonthDay" => Mon, 22 Nov 1999}, got {"fromString" => Thu, 24 Dec 
-compliance-level-3/0021-singleton-list/0021-singleton-list-test-01#001  # FAILURE: decision2: expected "John", got ["John"] | decision4: expected "Bob", got ["Bob"] | decision5: expected "BOB", got nil
+compliance-level-3/0021-singleton-list/0021-singleton-list-test-01#001  # FAILURE: decision5: expected "BOB", got nil
 compliance-level-3/0031-user-defined-functions/0031-user-defined-functions-test-01#001  # FAILURE: fn invocation positional parameters: expected {"sumResult" => 15, "divisionResultPositional" => 2, "multiplicationResultPositional" => 50}, got {"sumResult" => 
 compliance-level-3/0031-user-defined-functions/0031-user-defined-functions-test-01#002  # FAILURE: fn invocation named parameters: expected {"subResult" => 5, "subResultMixed" => -5, "divisionResultNamed" => 2, "multiplicationResultNamed" => 50}, got {"subRes
 compliance-level-3/0031-user-defined-functions/0031-user-defined-functions-test-01#003  # FAILURE: fn invocation complex parameters: expected {"functionInvocationLiteralExpressionInParameter" => 500, "functionInvocationInParameter" => 200, "circumference" => 
@@ -11,19 +11,6 @@ compliance-level-3/0037-dt-on-bkm-implicit-params/0037-dt-on-bkm-implicit-params
 compliance-level-3/0037-dt-on-bkm-implicit-params/0037-dt-on-bkm-implicit-params-test-01#_20d7e21f-f58f-4a78-8074-a70cbf13de83  # FAILURE: Person's description: expected "Alice is a mother of 2 children.", got nil
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#time_005  # FAILURE: time_005: expected true, got false
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#datetime_003_a  # FAILURE: datetime_003_a: expected true, got false
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#number_013  # FAILURE: number_013: expected true, got nil
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#string_013  # FAILURE: string_013: expected true, got nil
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#list_013  # FAILURE: list_013: expected true, got nil
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#list_014  # FAILURE: list_014: expected true, got nil
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#list_014_a  # FAILURE: list_014_a: expected true, got nil
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#list_015  # FAILURE: list_015: expected false, got nil
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#list_017  # FAILURE: list_017: expected false, got nil
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#list_018  # FAILURE: list_018: expected true, got nil
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#list_019  # FAILURE: list_019: expected false, got nil
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#context_013  # FAILURE: context_013: expected true, got nil
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#context_014  # FAILURE: context_014: expected true, got nil
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#context_015  # FAILURE: context_015: expected false, got nil
-compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#context_016  # FAILURE: context_016: expected false, got nil
 compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#boxed_001  # FAILURE: boxed_001: expected 456, got nil
 compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#literal_001  # ERROR: literal_001: FEEL::LiteralExpression::Invalid Invalid expression: "function(n1) external {java:{class:\"java.lang.Math\",method signature:\"cos(double)\"}}"
 compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#literal_002  # ERROR: literal_002: FEEL::LiteralExpression::Invalid Invalid expression: "function(n1,n2) external {java:{class:\"java.lang.Math\",method signature:\"max(double,double
@@ -38,33 +25,7 @@ compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#liter
 compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#literal_011  # ERROR: literal_011: FEEL::LiteralExpression::Invalid Invalid expression: "function(n1) external {java:{class:\"java.lang.Float\",method signature:\"valueOf(java.lang.S
 compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#literal_012  # ERROR: literal_012: FEEL::LiteralExpression::Invalid Invalid expression: "function(n1) external {java:{class:\"java.lang.Double\",method signature:\"valueOf(java.lang.
 compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#varargs_001  # ERROR: varargs_001: FEEL::LiteralExpression::Invalid Invalid expression: "function(s1, n1) external {java:{class:\"java.lang.String\",method signature:\"format(java.la
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_001  # FAILURE: decision_001: expected nil, got 2
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_003  # FAILURE: decision_003: expected nil, got [1, 2, "foo"]
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_005  # FAILURE: decision_005: expected nil, got {"name" => "foo"}
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_006_a  # FAILURE: decision_006_a: expected nil, got "foo"
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_007  # FAILURE: decision_007: expected "foo", got ["foo"]
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_007_a  # FAILURE: decision_007_a: expected nil, got [1]
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_bkm_002  # FAILURE: decision_bkm_002: expected nil, got true
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_bkm_003  # FAILURE: decision_bkm_003: expected nil, got true
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_bkm_004_a  # FAILURE: decision_bkm_004_a: expected nil, got "foo"
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_bkm_005  # FAILURE: decision_bkm_005: expected 10, got [10]
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_bkm_005_a  # FAILURE: decision_bkm_005_a: expected nil, got ["foo"]
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#invoke_001  # FAILURE: invoke_001: expected nil, got true
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#invoke_002  # FAILURE: invoke_002: expected nil, got true
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#invoke_004  # FAILURE: invoke_004: expected nil, got ["foo"]
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#invoke_005  # FAILURE: invoke_005: expected nil, got [[10]]
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#invoke_006  # FAILURE: invoke_006: expected nil, got [["foo"]]
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#literal_002  # FAILURE: literal_002: expected nil, got "foo"
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#literal_004  # FAILURE: literal_004: expected nil, got "foo"
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#literal_005  # FAILURE: literal_005: expected 10, got [10]
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#literal_006  # FAILURE: literal_006: expected nil, got ["foo"]
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decisionService_001  # FAILURE: decision_ds_001: expected nil, got 1000
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decisionService_002  # FAILURE: decision_ds_002: expected nil, got 10
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decisionService_002_a  # FAILURE: ds_invoke_002_with_number: expected nil, got 10
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decisionService_002_b  # FAILURE: decision_ds_002: expected "foo", got ["foo"]
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decisionService_002_c  # FAILURE: ds_invoke_002_with_singleton_list: expected "foo", got ["foo"]
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_context_03  # FAILURE: decision_context_03: expected nil, got {"a" => 1, "b" => 2}
-compliance-level-3/0085-decision-services/0085-decision-services-test-01#007  # FAILURE: decision_007_1: expected nil, got false
+compliance-level-3/0085-decision-services/0085-decision-services-test-01#007  # FAILURE: decision_007_1: expected nil, got true
 compliance-level-3/0086-import/0086-import-test-01#test_001  # FAILURE: A Decision Ctx with DT: expected "Hello John Doe!", got nil
 compliance-level-3/0086-import/0086-import-test-01#test_002  # FAILURE: A Decision Ctx with DT: expected "Respectfully, Hello John Doe!", got nil
 compliance-level-3/0087-chapter-11-example/0087-chapter-11-example-test-01#001  # FAILURE: Strategy: expected "THROUGH", got nil
@@ -75,16 +36,6 @@ compliance-level-3/0087-chapter-11-example/0087-chapter-11-example-test-01#004  
 compliance-level-3/0089-nested-inputdata-imports/0089-nested-inputdata-imports-test-01#001  # FAILURE: Model C Decision based on Bs: expected "B: Evaluating Say Hello to: Hello, B.A.John; B2: Evaluating Say Hello to: Hello, B.A.John", got nil
 compliance-level-3/0091-local-hrefs/0091-local-hrefs-test-01#001  # FAILURE: decision_002: expected "decision_001 input_001 bkm_001", got nil
 compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested008  # FAILURE: nested008: expected nil, got {"x" => 1, "y" => {"a" => 2}}
-compliance-level-3/1157-implicit-conversions/1157-implicit-conversions-test-01#001  # FAILURE: To Singleton List: expected ["abc"], got "abc"
-compliance-level-3/1157-implicit-conversions/1157-implicit-conversions-test-01#002  # FAILURE: From Singleton List: expected "abc", got ["abc"]
-compliance-level-3/1157-implicit-conversions/1157-implicit-conversions-test-01#002_a  # FAILURE: From Singleton List Error: expected nil, got ["abc", "bcd"]
-compliance-level-3/1157-implicit-conversions/1157-implicit-conversions-test-01#004  # ERROR: To Singleton List BKM: DMN::EvaluationError Decision To Singleton List BKM not found
-compliance-level-3/1157-implicit-conversions/1157-implicit-conversions-test-01#005  # ERROR: From Singleton List BKM: DMN::EvaluationError Decision From Singleton List BKM not found
-compliance-level-3/1157-implicit-conversions/1157-implicit-conversions-test-01#006  # ERROR: From Date To Date and Time BKM: DMN::EvaluationError Decision From Date To Date and Time BKM not found
-compliance-level-3/1157-implicit-conversions/1157-implicit-conversions-test-01#007  # FAILURE: Body 1: expected [Sun, 02 Jan 2000], got Sun, 02 Jan 2000
-compliance-level-3/1157-implicit-conversions/1157-implicit-conversions-test-01#008  # FAILURE: Body 2: expected Sun, 02 Jan 2000, got [Sun, 02 Jan 2000]
-compliance-level-3/1157-implicit-conversions/1157-implicit-conversions-test-01#010  # FAILURE: Implicit Conversions CE: expected [[1], 2, Fri, 01 Dec 2000 00:00:00 +0000], got [1, [2], Fri, 01 Dec 2000]
-compliance-level-3/1157-implicit-conversions/1157-implicit-conversions-test-01#011  # FAILURE: Implicit Conversions FUNCT: expected [[1], 2, Tue, 01 Feb 2000 00:00:00 +0000], got [1, [2], Tue, 01 Feb 2000]
 compliance-level-3/1160-multiple-imports/1160-multiple-imports-test-01#001  # FAILURE: DecisionB: expected "Peter", got nil
 compliance-level-3/1160-multiple-imports/1160-multiple-imports-test-02#001  # FAILURE: DecisionC: expected "PeterPeter", got nil
 compliance-level-3/1160-multiple-imports/1160-multiple-imports-test-04#001  # FAILURE: DecisionC: expected "PeterPeter", got nil

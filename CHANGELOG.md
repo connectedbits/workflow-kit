@@ -10,6 +10,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- DMN: item definitions and typeRefs. A value is converted to the type of
+  the decision, context entry, expression, parameter or function result it
+  is bound to, by DMN 1.5's implicit conversions: a single value to a
+  singleton list and back, and a date to a date and time. A value that
+  still doesn't conform is null, and a business knowledge model given an
+  argument that doesn't is not called. `instance of` knows the item
+  definitions, and a business knowledge model can be evaluated by name.
+- FEEL: a function's arguments are converted to its parameters' types the
+  same way. `instance of` looks up a type it doesn't know in the scope
+  under `FEEL::TYPES`, and `FEEL::AST::TypeExpression` parses a type and
+  converts a value to it.
 - DMN: boxed expressions as decision logic, context entries and function
   bodies: contexts, invocations, lists, relations, function definitions,
   conditionals, filters, and `for`, `some` and `every`. Business knowledge

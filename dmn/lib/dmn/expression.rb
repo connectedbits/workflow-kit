@@ -9,13 +9,14 @@ module DMN
   # An expression's JSON, like its XML, is a hash keyed by its kind:
   # `{ context: { context_entries: [...] } }`. `value` evaluates one in a
   # scope (a hash of names to values) and gives its value as FEEL holds it:
-  # see FEEL::LiteralExpression#evaluate_feel.
+  # see FEEL::LiteralExpression#evaluate_feel. An expression's typeRef
+  # converts its value to that type (see Types#coerce).
   module Expression
     module_function
 
     def kinds
       @kinds ||= {
-        literal_expression:  FEEL::LiteralExpression,
+        literal_expression:  LiteralExpression,
         decision_table:      DecisionTable,
         context:             Context,
         invocation:          Invocation,
@@ -39,21 +40,32 @@ module DMN
 
       present = kinds.keys.select { |kind| json.key?(kind) }
       key = present.find { |kind| !json[kind].nil? } || present.first or return nil
-      kinds[key].from_json(json[key] || {})
+      expression = kinds[key].from_json(json[key] || {})
+      expression.type_ref = json[key][:type_ref] if expression.respond_to?(:type_ref=) && json[key].is_a?(Hash)
+      expression
     end
 
     def as_json(expression)
       return nil if expression.nil?
 
-      { kinds.key(expression.class) => expression.as_json }
+      json = expression.as_json
+      json = json.merge(type_ref: expression.type_ref) if expression.respond_to?(:type_ref) && expression.type_ref && !json.key?(:type_ref)
+      { kinds.key(expression.class) => json }
     end
 
     def value(expression, scope)
-      case expression
+      result = case expression
       when nil then nil
       when FEEL::LiteralExpression then expression.evaluate_feel(scope)
       else expression.value(scope)
       end
+      expression.respond_to?(:type_ref) ? coerce(result, expression.type_ref, scope) : result
+    end
+
+    # The value converted to a typeRef's type with the types in scope.
+    def coerce(value, type_ref, scope)
+      types = FEEL::AST::TypeExpression.types_in(scope)
+      types && type_ref.present? ? types.coerce(value, type_ref) : value
     end
 
     # A copy of a scope to add names to, read by name as string or symbol.
@@ -71,9 +83,29 @@ module DMN
     end
   end
 
+  # The typeRef of a boxed expression.
+  module Typed
+    attr_accessor :type_ref
+  end
+
+  # A boxed literal expression: FEEL text, with a typeRef.
+  class LiteralExpression < FEEL::LiteralExpression
+    include Typed
+
+    def self.from_json(json)
+      new(id: json[:id], text: json[:text]).tap { |expression| expression.type_ref = json[:type_ref] }
+    end
+
+    def as_json
+      type_ref ? super.merge(type_ref: type_ref) : super
+    end
+  end
+
   # A boxed context (10.2.1.4): entries evaluated in order, each seeing
   # those before it. An entry without a name is the context's result.
   class Context
+    include Typed
+
     Entry = Struct.new(:name, :type_ref, :expression)
 
     attr_reader :id, :entries
@@ -97,7 +129,7 @@ module DMN
     def value(scope)
       local = Expression.scope(scope)
       entries.each_with_object({}) do |entry, result|
-        value = Expression.value(entry.expression, local)
+        value = Expression.coerce(Expression.value(entry.expression, local), entry.type_ref, local)
         return value if entry.name.nil?
 
         local[entry.name] = value
@@ -118,6 +150,8 @@ module DMN
   # A boxed invocation (10.2.1.3): a function called with named arguments.
   # An argument that isn't bound is null.
   class Invocation
+    include Typed
+
     Binding = Struct.new(:name, :expression)
 
     attr_reader :id, :function, :bindings
@@ -166,6 +200,8 @@ module DMN
 
   # A boxed list (10.2.1.5).
   class List
+    include Typed
+
     attr_reader :id, :items
 
     def self.from_json(json)
@@ -189,6 +225,8 @@ module DMN
   # A relation (10.2.1.6): a list of contexts with the same keys, its
   # columns, one per row.
   class Relation
+    include Typed
+
     attr_reader :id, :columns, :rows
 
     def self.from_json(json)
@@ -220,22 +258,37 @@ module DMN
   # parameters, a closure over the scope it's evaluated in. Only FEEL
   # functions are supported; a Java or PMML function is null.
   class FunctionDefinition
+    include Typed
+
     Parameter = Struct.new(:name, :type_ref)
 
-    # A function defined in DMN, callable from FEEL.
+    # A function defined in DMN, callable from FEEL. Its arguments are
+    # converted to its parameters' types, and if one can't be it isn't
+    # called: its value is null. A business knowledge model's function type
+    # (a function item definition) gives the type of its result.
     class Closure
       attr_reader :names
 
-      def initialize(names, body, scope)
+      def initialize(names, body, scope, type_refs: [], function_type_ref: nil)
         @names = names
         @body = body
         @scope = scope
+        @type_refs = type_refs
+        @function_type_ref = function_type_ref
       end
 
       def call(*args)
         return nil unless args.size == @names.size
 
-        Expression.value(@body, Expression.scope(@scope, @names.zip(args).to_h))
+        types = FEEL::AST::TypeExpression.types_in(@scope)
+        if types
+          coerced = @type_refs.zip(args).map { |type_ref, value| types.coerce(value, type_ref) }
+          return nil if coerced.zip(args).any? { |converted, value| converted.nil? && !value.nil? }
+
+          args = coerced
+        end
+        result = Expression.value(@body, Expression.scope(@scope, @names.zip(args).to_h))
+        types ? types.coerce(result, types.function_output(@function_type_ref)) : result
       end
 
       def arity
@@ -268,10 +321,11 @@ module DMN
       @body = body
     end
 
-    def value(scope)
+    # `function_type_ref` is a business knowledge model's type.
+    def value(scope, function_type_ref: nil)
       return nil unless kind.blank? || kind == "FEEL"
 
-      Closure.new(parameters.map(&:name), body, scope)
+      Closure.new(parameters.map(&:name), body, scope, type_refs: parameters.map(&:type_ref), function_type_ref: function_type_ref)
     end
 
     def as_json
@@ -287,6 +341,8 @@ module DMN
   # A boxed conditional (10.2.1.8): `if`, `then` and `else` expressions. A
   # condition that isn't a boolean or null makes it null.
   class Conditional
+    include Typed
+
     attr_reader :id, :condition, :then_expression, :else_expression
 
     def self.from_json(json)
@@ -318,6 +374,8 @@ module DMN
   # entries in scope too, as in a FEEL filter. A match that isn't a boolean
   # or null, for any item, makes it null.
   class Filter
+    include Typed
+
     attr_reader :id, :in_expression, :match
 
     def self.from_json(json)
@@ -351,6 +409,8 @@ module DMN
   # list, `return` an expression for each item; or whether `some` or
   # `every` item `satisfies` one.
   class Iterator
+    include Typed
+
     attr_reader :id, :variable, :in_expression, :body
 
     def self.from_json(json)

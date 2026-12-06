@@ -37,14 +37,15 @@ module DMN
       FEEL::Number.external(evaluate_feel(variables))
     end
 
-    # As evaluate, with values as FEEL holds them.
+    # As evaluate, with values as FEEL holds them. Unless the logic is a
+    # decision table, the value is converted to the variable's type.
     def evaluate_feel(variables = {})
       case expression
       when nil then nil
       # A table's single output may be unnamed: its value is the decision's.
       when DecisionTable then expression.evaluate_feel(variables, variable&.name || name)
       else
-        result = Expression.value(expression, variables)
+        result = Expression.coerce(Expression.value(expression, variables), variable&.type_ref, variables)
         variable.present? ? { variable.name => result } : result
       end
     end

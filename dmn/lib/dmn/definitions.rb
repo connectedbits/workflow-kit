@@ -3,7 +3,7 @@
 module DMN
   class Definitions
     attr_reader :id, :name, :namespace, :exporter, :exporter_version, :execution_platform, :execution_platform_version
-    attr_reader :decisions, :business_knowledge_models, :decision_services, :input_data
+    attr_reader :decisions, :business_knowledge_models, :decision_services, :input_data, :item_definitions
 
     # Elements whose children are kept in order: a list's items and a
     # relation row's cells can be different kinds of expression.
@@ -30,11 +30,12 @@ module DMN
         business_knowledge_models: elements.call(:business_knowledge_models, :business_knowledge_model, BusinessKnowledgeModel),
         decision_services: elements.call(:decision_services, :decision_service, DecisionService),
         input_data: elements.call(:input_data, :input_data, InputData),
+        item_definitions: elements.call(:item_definitions, :item_definition, ItemDefinition),
       )
     end
 
     def initialize(id:, name:, namespace:, exporter:, exporter_version:, execution_platform:, execution_platform_version:, decisions:,
-                   business_knowledge_models: [], decision_services: [], input_data: [])
+                   business_knowledge_models: [], decision_services: [], input_data: [], item_definitions: [])
       @id = id
       @name = name
       @namespace = namespace
@@ -46,17 +47,28 @@ module DMN
       @business_knowledge_models = business_knowledge_models
       @decision_services = decision_services
       @input_data = input_data
+      @item_definitions = item_definitions
+    end
+
+    # The model's types, for its typeRefs.
+    def types
+      @types ||= Types.new(item_definitions)
     end
 
     # Evaluates a decision, by id or name, after the decisions it requires.
     # The variables are the input data; the caller's hash is left as it was.
-    # A decision service, by id or name, is called with the variables named
-    # as its parameters, and its value is given under its name.
+    # A decision service or business knowledge model, by id or name, is
+    # called with the variables named as its parameters, and its value is
+    # given under its name.
     def evaluate(decision_id, variables: {}, already_evaluated_decisions: {})
       scope = Expression.scope(functions, FEEL::Number.internal(variables.to_h))
-      if (service = find(decision_services, decision_id)) && !find(decisions, decision_id)
-        names = parameter_names(service)
-        return FEEL::Number.external({ service.name => functions[service.name].call(*names.map { |name| scope[name] }) })
+      unless find(decisions, decision_id)
+        function = find(decision_services, decision_id) || find(business_knowledge_models, decision_id)
+        if function
+          callable = functions[function.name]
+          value = callable&.call(*callable.names.map { |name| scope[name] })
+          return FEEL::Number.external({ function.name => value })
+        end
       end
 
       FEEL::Number.external(evaluate_with_requirements(decision_id, scope, already_evaluated_decisions))
@@ -67,6 +79,12 @@ module DMN
     def parameter_names(service)
       service.input_data_ids.map { |id| find(input_data, id)&.name || id } +
         service.input_decision_ids.map { |id| find(decisions, id)&.variable_name || id }
+    end
+
+    # The typeRefs of a decision service's parameters.
+    def parameter_type_refs(service)
+      service.input_data_ids.map { |id| find(input_data, id)&.type_ref } +
+        service.input_decision_ids.map { |id| find(decisions, id)&.variable&.type_ref }
     end
 
     # Calls a decision service whose parameters are in the scope: the input
@@ -94,6 +112,7 @@ module DMN
         business_knowledge_models:  business_knowledge_models.map(&:as_json),
         decision_services:          decision_services.map(&:as_json),
         input_data:                 input_data.map(&:as_json),
+        item_definitions:           item_definitions.map(&:as_json),
       }
     end
 
@@ -105,9 +124,11 @@ module DMN
     end
 
     # The business knowledge models and decision services, as functions by
-    # name. They close over this same hash, so each can call the others.
+    # name, and the model's types. They close over this same hash, so each
+    # can call the others.
     def functions
       @functions ||= ActiveSupport::HashWithIndifferentAccess.new.tap do |functions|
+        functions[FEEL::TYPES] = types
         business_knowledge_models.each { |bkm| functions[bkm.name] = bkm.function(functions) }
         decision_services.each { |service| functions[service.name] = DecisionService::Function.new(service, self, functions) }
       end

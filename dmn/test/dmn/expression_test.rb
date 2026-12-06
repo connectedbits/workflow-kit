@@ -168,18 +168,81 @@ module DMN
       end
     end
 
+    describe "types" do
+      let(:item_definitions) do
+        <<~XML
+          <itemDefinition name="tNumbers" isCollection="true"><typeRef>number</typeRef></itemDefinition>
+          <itemDefinition name="t-person">
+            <itemComponent name="name"><typeRef>string</typeRef></itemComponent>
+            <itemComponent name="ages"><typeRef>tNumbers</typeRef></itemComponent>
+          </itemDefinition>
+          <itemDefinition name="tReturnsNumber"><functionItem outputTypeRef="number"/></itemDefinition>
+        XML
+      end
+
+      # The value of a decision `x` whose variable's type is `type_ref`.
+      def typed(type_ref, text, extra = "")
+        definitions(%(<decision id="x" name="x"><variable name="x" typeRef="#{type_ref}"/>#{literal(text)}</decision>#{item_definitions}#{extra}))
+          .evaluate("x")["x"]
+      end
+
+      it "should convert a decision's value to its variable's type, or null" do
+        _(typed("tNumbers", "1")).must_equal [1]
+        _(typed("number", "[1]")).must_equal 1
+        _(typed("string", "1")).must_be_nil
+        _(typed("t-person", '{name: "Ann", ages: 3, other: true}')).must_be_nil
+        _(typed("t-person", '{name: "Ann", ages: [3], other: true}')).must_equal({ "name" => "Ann", "ages" => [3], "other" => true })
+        _(typed("date and time", "date(2000, 1, 2)")).must_equal DateTime.new(2000, 1, 2)
+      end
+
+      it "should test against item definitions with instance of" do
+        _(typed("boolean", "[1, 2] instance of tNumbers")).must_equal true
+        _(typed("boolean", '[1, "2"] instance of tNumbers')).must_equal false
+      end
+
+      it "should convert a typed expression's value" do
+        xml = %(<decision id="x" name="x"><variable name="x"/><literalExpression typeRef="tNumbers"><text>1</text></literalExpression></decision>)
+        _(definitions(xml + item_definitions).evaluate("x")["x"]).must_equal [1]
+      end
+
+      it "should not call a business knowledge model with an argument it can't convert" do
+        bkm = <<~XML
+          <businessKnowledgeModel id="b" name="half">
+            <variable name="half" typeRef="tReturnsNumber"/>
+            <encapsulatedLogic>
+              <formalParameter name="n" typeRef="number"/>
+              #{literal('if n = 0 then "zero" else n / 2')}
+            </encapsulatedLogic>
+          </businessKnowledgeModel>
+        XML
+        _(typed("Any", "half([4])", bkm)).must_equal 2
+        _(typed("Any", 'half("4")', bkm)).must_be_nil
+        _(typed("Any", "half(0)", bkm)).must_be_nil
+      end
+
+      it "should call a business knowledge model by name" do
+        bkm = <<~XML
+          <businessKnowledgeModel id="b" name="double">
+            <encapsulatedLogic><formalParameter name="n"/>#{literal("n * 2")}</encapsulatedLogic>
+          </businessKnowledgeModel>
+        XML
+        _(definitions(bkm).evaluate("double", variables: { n: 3 })).must_equal({ "double" => 6 })
+      end
+    end
+
     it "should round trip through as_json" do
       xml = <<~XML
         <decision id="x" name="x">
           <variable name="x"/>
           <context>
-            <contextEntry><variable name="l"/><list>#{literal("1")}#{literal("n")}</list></contextEntry>
+            <contextEntry><variable name="l" typeRef="tNumbers"/><list typeRef="tNumbers">#{literal("1")}#{literal("n")}</list></contextEntry>
             <contextEntry><variable name="f"/><functionDefinition><formalParameter name="v"/>#{literal("v + 1")}</functionDefinition></contextEntry>
             <contextEntry>
               <for iteratorVariable="i"><in>#{literal("l")}</in><return>#{literal("f(i)")}</return></for>
             </contextEntry>
           </context>
         </decision>
+        <itemDefinition name="tNumbers" isCollection="true"><typeRef>number</typeRef></itemDefinition>
       XML
       original = definitions(xml)
       copy = Definitions.from_json(original.as_json)

@@ -2,9 +2,10 @@
 
 module FEEL
   # A user-defined function, `function(a, b: number) a + b` (DMN 1.5 section
-  # 10.3.2.13.2): a lexical closure over the scope it was defined in. Calling
-  # it with arguments that don't conform to its parameters' types, or with
-  # the wrong number of them, is null.
+  # 10.3.2.13.2): a lexical closure over the scope it was defined in. Its
+  # arguments are converted to its parameters' types (see
+  # TypeExpression#coerce); calling it with one that can't be, or with the
+  # wrong number of them, is null.
   class Function
     attr_reader :names, :types
 
@@ -19,8 +20,8 @@ module FEEL
 
     def call(*args)
       return nil unless args.size == @names.size
-      return nil unless conforms?(args)
 
+      args = coerce(args) or return nil
       scope = @scope.dup
       @names.zip(args) do |name, value|
         scope[name] = value
@@ -45,10 +46,11 @@ module FEEL
 
     private
 
-    def conforms?(args)
-      @types.zip(args).all? do |type, value|
-        type.nil? || !type.mapped? || value.nil? || type.conforms?(value)
-      end
+    # The arguments converted to the parameters' types, or nil if one can't be.
+    def coerce(args)
+      types = AST::TypeExpression.types_in(@scope)
+      coerced = @types.zip(args).map { |type, value| type ? type.coerce(value, types) : value }
+      coerced unless coerced.zip(args).any? { |converted, value| converted.nil? && !value.nil? }
     end
   end
 end

@@ -29,6 +29,13 @@ module FEEL
       _(evaluate("(function(a) a)(1, 2)")).must_be_nil
     end
 
+    it "should convert arguments to the parameters' types" do
+      _(evaluate("(function(a: number) a)([3])")).must_equal 3
+      _(evaluate("(function(a: list<number>) a)(3)")).must_equal [3]
+      _(evaluate('(function(a: date and time) a)(date("2000-01-02"))')).must_equal DateTime.new(2000, 1, 2)
+      _(evaluate("(function(a: number) a)([3, 4])")).must_be_nil
+    end
+
     it "should close over the scope it's defined in" do
       _(evaluate("{f: function(x) x * n, r: f(4)}.r", n: 3)).must_equal 12
       _(evaluate("(function(a) function(b) a + b)(1)(2)")).must_equal 3

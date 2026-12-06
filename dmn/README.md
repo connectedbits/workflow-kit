@@ -31,7 +31,7 @@ result = DMN.decide('fine_decision', definitions_xml: fixture_source("fine.dmn")
 - [x] Boxed expressions: contexts, invocations, lists, relations, function definitions, conditionals, filters, and for, some and every iterators
 - [x] Business knowledge models, called from FEEL or a boxed invocation
 - [x] Decision services, evaluated by name or called from FEEL
-- [ ] Item definitions and type checking
+- [x] Item definitions and typeRefs, with DMN's implicit conversions (to and from singleton lists, date to date and time), and null for a value that doesn't conform
 - [ ] Imports
 
 ## Installation
