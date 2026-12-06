@@ -171,6 +171,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- BPMN: an error nothing catches raises an incident where it was thrown,
+  as in Zeebe (`Execution#incident`, `#incidents`, serialized; the
+  listener gets `:incident_raised`). An error end event with one doesn't
+  end, so its process doesn't complete; before, it ended its path as if
+  nothing had happened. A task with one stays waiting, and signaling it
+  clears it.
 - BPMN: variables pass between scopes as in Zeebe (see
   `bpmn/docs/data_flow.md`). Input mappings are local to their activity,
   and an activity with output mappings passes on only those: a task's

@@ -272,10 +272,11 @@ module BPMN
       true
     end
 
-    # An interrupting catcher around the thrower ends it.
+    # An interrupting catcher around the thrower ends it; an error nothing
+    # catches leaves it with an incident, not ended.
     def execute(execution)
       super
-      execution.end(true) unless execution.ended?
+      execution.end(true) unless execution.ended? || execution.incident?
     end
   end
 end

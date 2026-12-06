@@ -2,7 +2,7 @@
 
 module BPMN
   class Execution
-    attr_accessor :id, :status, :started_at, :ended_at, :variables, :tokens_in, :tokens_out, :start_event_id, :timer_expires_at, :message_names, :signal_names, :error_names, :escalation_names, :condition, :condition_disarmed, :correlation_key, :loop_counter, :loop_items, :timer_cycles_left
+    attr_accessor :id, :status, :started_at, :ended_at, :variables, :tokens_in, :tokens_out, :start_event_id, :timer_expires_at, :message_names, :signal_names, :error_names, :escalation_names, :condition, :condition_disarmed, :correlation_key, :loop_counter, :loop_items, :timer_cycles_left, :incident
     attr_accessor :step, :parent, :children, :context, :attached_to_id
 
     delegate :print, to: :printer
@@ -212,6 +212,7 @@ module BPMN
       raise ExecutionError.new("Cannot signal a step execution that has ended.") if ended?
 
       with_condition_checks do
+        self.incident = nil
         @variables.merge!(result_to_variables(result)) unless result.nil?
         step.signal(self)
       end
@@ -247,10 +248,34 @@ module BPMN
 
     # An error goes to the boundary event on this execution or on the nearest
     # activity around it that catches it (see #catcher_for). An interrupting
-    # one ends that activity, and with it the thrower.
+    # one ends that activity, and with it the thrower. An error nothing
+    # catches raises an incident here, as in Zeebe.
     def throw_error(error_name, variables: {})
-      catcher_for(error_name) { |step| step.error_event_definitions.map(&:error_name) }&.signal(variables)
+      catcher = catcher_for(error_name) { |step| step.error_event_definitions.map(&:error_name) }
+      if catcher
+        catcher.signal(variables)
+      else
+        raise_incident("Error #{error_name.inspect} was thrown, but nothing catches it.", error_name: error_name)
+      end
       context.notify_listener(:error_thrown, execution: self, error_name: error_name)
+    end
+
+    # Records a problem the process can't get past without help: an end
+    # event with one doesn't end, so its process doesn't complete; a task
+    # with one stays waiting until it is signaled. The listener gets
+    # :incident_raised.
+    def raise_incident(message, **details)
+      self.incident = { "message" => message }.merge(details.stringify_keys)
+      context.notify_listener(:incident_raised, execution: self, incident: incident)
+    end
+
+    def incident?
+      incident.present?
+    end
+
+    # The executions with an incident, here and in every scope below.
+    def incidents
+      (incident? ? [self] : []) + children.flat_map(&:incidents)
     end
 
     # An escalation travels outward like an error; one nobody catches is
@@ -491,6 +516,7 @@ module BPMN
         escalation_names:   escalation_names,
         timer_expires_at:   timer_expires_at,
         timer_cycles_left:  timer_cycles_left,
+        incident:           incident,
         condition:          condition,
         condition_disarmed: condition_disarmed,
         correlation_key:    correlation_key,
@@ -519,6 +545,7 @@ module BPMN
       parts << "@condition=#{condition.inspect}" if condition
       parts << "@condition_disarmed=true" if condition_disarmed
       parts << "@correlation_key=#{correlation_key.inspect}" if correlation_key
+      parts << "@incident=#{incident.inspect}" if incident
       parts << "@children=#{children.inspect}" if children.present?
       parts.join(" ") + ">"
     end

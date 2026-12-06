@@ -4,6 +4,23 @@ Event definitions futher describe the behavior of an event.
 
 ## Error Event Definition
 
+An error thrown by an error end event, or by `execution.throw_error(name)` at
+a task, goes to the nearest catcher around the thrower: an error event
+subprocess in the scope, then a boundary event on the activity around it,
+and so on out, through call activities. A catcher with that error's name
+wins over one with no error, which catches any. An interrupting catcher ends
+the activity it's on.
+
+As in Zeebe, an error nothing catches raises an incident at the thrower: an
+end event with one doesn't end, so the process doesn't complete, and a task
+with one stays waiting until it is signaled. The listener gets
+`:incident_raised`.
+
+```ruby
+execution.incidents # => the executions with an incident, at any depth
+execution.incidents.first.incident # => { "message" => "...", "error_name" => "Failed" }
+```
+
 ## Message Event Definition
 
 A message is delivered to one waiting catcher per process: an intermediate catch
