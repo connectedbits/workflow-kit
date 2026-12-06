@@ -39,22 +39,17 @@ compliance-level-3/0005-literal-invocation/0005-literal-invocation-test-01#002  
 compliance-level-3/0005-literal-invocation/0005-literal-invocation-test-01#003  # FAILURE: MonthlyPayment: expected 0.296103377700389e4, got nil
 compliance-level-3/0007-date-time/0007-date-time-test-01#001  # FAILURE: Date: expected {"fromString" => Thu, 24 Dec 2015, "fromDateTime" => Sat, 24 Dec 2016, "fromYearMonthDay" => Mon, 22 Nov 1999}, got nil | Date-Time2: expected Th
 compliance-level-3/0008-listGen/0008-listGen-test-01#010  # FAILURE: listGen10: expected ["a", "b", "c", "w", "x", "y", "z"], got [nil, "w", "x", "y", "z"]
-compliance-level-3/0012-list-functions/0012-list-functions-test-01#007  # ERROR: mean2: ArgumentError wrong number of arguments (given 3, expected 1)
-compliance-level-3/0012-list-functions/0012-list-functions-test-01#009  # FAILURE: sublistLast: expected ["c"], got ["b"]
-compliance-level-3/0012-list-functions/0012-list-functions-test-01#010  # ERROR: append1: ArgumentError wrong number of arguments (given 3, expected 2)
-compliance-level-3/0012-list-functions/0012-list-functions-test-01#016  # ERROR: indexOf1: NoMethodError undefined method '+' for nil
-compliance-level-3/0013-sort/0013-sort-test-01#001  # ERROR: sort1: ArgumentError wrong number of arguments (given 2, expected 1) | sort2: ArgumentError wrong number of arguments (given 2, expected 1) | sort3: ArgumentErr
 compliance-level-3/0014-loan-comparison/0014-loan-comparison-test-01#001  # FAILURE: Bankrates: expected [{"lenderName" => "Oceans Capital", "rate" => 0.35e-1, "points" => 0, "fee" => 0}, {"lenderName" => "eClick Lending", "rate" => 0.32e-1, "po
 compliance-level-3/0016-some-every/0016-some-every-test-01#001  # FAILURE: priceTable1: expected [{"itemName" => "widget", "price" => 25}, {"itemName" => "sprocket", "price" => 15}, {"itemName" => "trinket", "price" => 0.15e1}], got ni
 compliance-level-3/0017-tableTests/0017-tableTests-test-01#002  # FAILURE: priceInRange: expected "Not in range", got ["Not in range"]
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#001  # ERROR: Total Vacation Days: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#002  # ERROR: Total Vacation Days: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#003  # ERROR: Total Vacation Days: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#004  # ERROR: Total Vacation Days: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#005  # ERROR: Total Vacation Days: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#006  # ERROR: Total Vacation Days: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#007  # ERROR: Total Vacation Days: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/0021-singleton-list/0021-singleton-list-test-01#001  # ERROR: decision2: expected "John", got ["John"] | decision4: expected "Bob", got ["Bob"] | decision5: NoMethodError undefined method 'upcase' for an instance of Array
+compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#001  # FAILURE: Total Vacation Days: expected 27, got nil
+compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#002  # FAILURE: Total Vacation Days: expected 22, got nil
+compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#003  # FAILURE: Total Vacation Days: expected 24, got nil
+compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#004  # FAILURE: Total Vacation Days: expected 30, got nil
+compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#005  # FAILURE: Total Vacation Days: expected 24, got nil
+compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#006  # FAILURE: Total Vacation Days: expected 30, got nil
+compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#007  # FAILURE: Total Vacation Days: expected 30, got nil
+compliance-level-3/0021-singleton-list/0021-singleton-list-test-01#001  # FAILURE: decision2: expected "John", got ["John"] | decision4: expected "Bob", got ["Bob"] | decision5: expected "BOB", got nil
 compliance-level-3/0030-user-defined-functions/0030-user-defined-functions-test-01#001  # FAILURE: simple function invocation: expected "feel#feel#", got nil | named function invocation: expected "#feel#feel", got nil
 compliance-level-3/0031-user-defined-functions/0031-user-defined-functions-test-01#001  # FAILURE: fn invocation positional parameters: expected {"sumResult" => 15, "divisionResultPositional" => 2, "multiplicationResultPositional" => 50}, got nil
 compliance-level-3/0031-user-defined-functions/0031-user-defined-functions-test-01#002  # FAILURE: fn invocation named parameters: expected {"subResult" => 5, "subResultMixed" => -5, "divisionResultNamed" => 2, "multiplicationResultNamed" => 50}, got nil
@@ -74,58 +69,6 @@ compliance-level-3/0040-singlenestedcontext/0040-singlenestedcontext-test-01#003
 compliance-level-3/0041-multiple-nestedcontext/0041-multiple-nestedcontext-test-01#001  # FAILURE: Boxed Context: expected 0.27786935494327668e4, got nil
 compliance-level-3/0041-multiple-nestedcontext/0041-multiple-nestedcontext-test-01#002  # FAILURE: Boxed Context: expected 0.5491175498364003e3, got nil
 compliance-level-3/0041-multiple-nestedcontext/0041-multiple-nestedcontext-test-01#003  # FAILURE: Boxed Context: expected 0.27581160998965915e4, got nil
-compliance-level-3/0053-feel-log-function/0053-feel-log-function-test-01#003  # FAILURE: decision003: expected nil, got -Infinity
-compliance-level-3/0054-feel-even-function/0054-feel-even-function-test-01#011  # FAILURE: decision011: expected nil, got true
-compliance-level-3/0054-feel-even-function/0054-feel-even-function-test-01#012  # FAILURE: decision012: expected nil, got true
-compliance-level-3/0055-feel-odd-function/0055-feel-odd-function-test-01#011  # FAILURE: decision011: expected nil, got false
-compliance-level-3/0055-feel-odd-function/0055-feel-odd-function-test-01#012  # FAILURE: decision012: expected nil, got false
-compliance-level-3/0056-feel-modulo-function/0056-feel-modulo-function-test-01#009  # FAILURE: decision009: expected nil, got "10"
-compliance-level-3/0056-feel-modulo-function/0056-feel-modulo-function-test-01#011  # FAILURE: decision011: expected nil, got 0 seconds
-compliance-level-3/0056-feel-modulo-function/0056-feel-modulo-function-test-01#012  # FAILURE: decision012: expected nil, got 0 seconds
-compliance-level-3/0057-feel-context/0057-feel-context-test-01#008  # FAILURE: decision008: expected nil, got {"foo" => "baz"}
-compliance-level-3/0058-feel-number-function/0058-feel-number-function-test-01#001  # ERROR: decision001: ArgumentError wrong number of arguments (given 3, expected 1)
-compliance-level-3/0058-feel-number-function/0058-feel-number-function-test-01#002  # ERROR: decision002: ArgumentError wrong number of arguments (given 3, expected 1)
-compliance-level-3/0058-feel-number-function/0058-feel-number-function-test-01#003  # ERROR: decision003: ArgumentError wrong number of arguments (given 3, expected 1)
-compliance-level-3/0058-feel-number-function/0058-feel-number-function-test-01#005  # ERROR: decision005: ArgumentError wrong number of arguments (given 3, expected 1)
-compliance-level-3/0058-feel-number-function/0058-feel-number-function-test-01#006  # ERROR: decision006: ArgumentError wrong number of arguments (given 3, expected 1)
-compliance-level-3/0058-feel-number-function/0058-feel-number-function-test-01#007  # ERROR: decision007: ArgumentError wrong number of arguments (given 3, expected 1)
-compliance-level-3/0058-feel-number-function/0058-feel-number-function-test-01#008  # ERROR: decision008: ArgumentError wrong number of arguments (given 3, expected 1)
-compliance-level-3/0058-feel-number-function/0058-feel-number-function-test-01#013  # ERROR: decision013: ArgumentError wrong number of arguments (given 3, expected 1)
-compliance-level-3/0059-feel-all-function/0059-feel-all-function-test-01#003  # FAILURE: decision003: expected nil, got false
-compliance-level-3/0059-feel-all-function/0059-feel-all-function-test-01#004  # FAILURE: decision004: expected nil, got true
-compliance-level-3/0059-feel-all-function/0059-feel-all-function-test-01#006  # ERROR: decision006: NoMethodError undefined method 'all?' for true
-compliance-level-3/0059-feel-all-function/0059-feel-all-function-test-01#007  # ERROR: decision007: NoMethodError undefined method 'all?' for false
-compliance-level-3/0059-feel-all-function/0059-feel-all-function-test-01#010  # ERROR: decision010: ArgumentError wrong number of arguments (given 3, expected 1)
-compliance-level-3/0059-feel-all-function/0059-feel-all-function-test-01#011  # ERROR: decision011: ArgumentError wrong number of arguments (given 3, expected 1)
-compliance-level-3/0059-feel-all-function/0059-feel-all-function-test-01#012  # ERROR: decision012: ArgumentError wrong number of arguments (given 3, expected 1)
-compliance-level-3/0059-feel-all-function/0059-feel-all-function-test-01#017  # FAILURE: decision017: expected nil, got false
-compliance-level-3/0060-feel-any-function/0060-feel-any-function-test-01#004  # FAILURE: decision004: expected nil, got true
-compliance-level-3/0060-feel-any-function/0060-feel-any-function-test-01#006  # ERROR: decision006: NoMethodError undefined method 'any?' for true
-compliance-level-3/0060-feel-any-function/0060-feel-any-function-test-01#007  # ERROR: decision007: NoMethodError undefined method 'any?' for false
-compliance-level-3/0060-feel-any-function/0060-feel-any-function-test-01#010  # ERROR: decision010: ArgumentError wrong number of arguments (given 3, expected 1)
-compliance-level-3/0060-feel-any-function/0060-feel-any-function-test-01#011  # ERROR: decision011: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/0060-feel-any-function/0060-feel-any-function-test-01#012  # ERROR: decision012: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/0060-feel-any-function/0060-feel-any-function-test-01#017  # FAILURE: decision017: expected nil, got false
-compliance-level-3/0061-feel-median-function/0061-feel-median-function-test-01#002  # FAILURE: decision002: expected 6, got 7
-compliance-level-3/0061-feel-median-function/0061-feel-median-function-test-01#006  # FAILURE: decision006: expected 0.25e1, got 3
-compliance-level-3/0061-feel-median-function/0061-feel-median-function-test-01#008  # ERROR: decision008: NoMethodError undefined method 'sort' for an instance of Integer
-compliance-level-3/0061-feel-median-function/0061-feel-median-function-test-01#009  # ERROR: decision009: ArgumentError wrong number of arguments (given 5, expected 1)
-compliance-level-3/0061-feel-median-function/0061-feel-median-function-test-01#010  # ERROR: decision010: ArgumentError wrong number of arguments (given 4, expected 1)
-compliance-level-3/0061-feel-median-function/0061-feel-median-function-test-01#011  # FAILURE: decision011: expected 6, got 7
-compliance-level-3/0062-feel-mode-function/0062-feel-mode-function-test-01#001  # FAILURE: decision001: expected [6], got 6
-compliance-level-3/0062-feel-mode-function/0062-feel-mode-function-test-01#002  # FAILURE: decision002: expected [1, 3, 6], got 3
-compliance-level-3/0062-feel-mode-function/0062-feel-mode-function-test-01#005  # FAILURE: decision005: expected nil, got 1
-compliance-level-3/0062-feel-mode-function/0062-feel-mode-function-test-01#006  # FAILURE: decision006: expected [0.25e1], got 2.5
-compliance-level-3/0062-feel-mode-function/0062-feel-mode-function-test-01#007  # ERROR: decision007: NoMethodError undefined method 'first' for nil
-compliance-level-3/0062-feel-mode-function/0062-feel-mode-function-test-01#008  # ERROR: decision008: NoMethodError undefined method 'group_by' for an instance of Integer
-compliance-level-3/0062-feel-mode-function/0062-feel-mode-function-test-01#009  # ERROR: decision009: ArgumentError wrong number of arguments (given 5, expected 1)
-compliance-level-3/0062-feel-mode-function/0062-feel-mode-function-test-01#011  # FAILURE: decision011: expected [6], got 6
-compliance-level-3/0063-feel-stddev-function/0063-feel-stddev-function-test-01#001  # FAILURE: decision001: expected 0.20816659994661e1, got 1.8027756377319946
-compliance-level-3/0063-feel-stddev-function/0063-feel-stddev-function-test-01#008_a  # FAILURE: decision008_a: expected nil, got 0.0
-compliance-level-3/0063-feel-stddev-function/0063-feel-stddev-function-test-01#009  # ERROR: decision009: ArgumentError wrong number of arguments (given 4, expected 1)
-compliance-level-3/0063-feel-stddev-function/0063-feel-stddev-function-test-01#011  # FAILURE: decision011: expected 0.20816659994661e1, got 1.8027756377319946
-compliance-level-3/0067-feel-split-function/0067-feel-split-function-test-01#001  # FAILURE: decision001: expected ["John", "Doe"], got ["John Doe"]
-compliance-level-3/0067-feel-split-function/0067-feel-split-function-test-01#001_a  # FAILURE: decision001_a: expected ["a", "b", "c", "", ""], got ["a", "b", "c"]
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#boolean_008  # FAILURE: boolean_008: expected nil, got false
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#boolean_009  # FAILURE: boolean_009: expected nil, got false
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#number_007  # FAILURE: number_007: expected nil, got false
@@ -190,10 +133,6 @@ compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#liter
 compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#literal_011  # FAILURE: literal_011: expected 0.123456e4, got nil
 compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#literal_012  # FAILURE: literal_012: expected 0.123456e4, got nil
 compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#varargs_001  # FAILURE: varargs_001: expected "foo bar", got nil
-compliance-level-3/0080-feel-getvalue-function/0080-feel-getvalue-function-test-01#decision_005  # FAILURE: decision_005: expected nil, got "foo"
-compliance-level-3/0081-feel-getentries-function/0081-feel-getentries-function-test-01#decision_004  # FAILURE: decision_004: expected [{"key" => "a", "value" => "foo"}, {"key" => "b", "value" => "bar"}], got [["a", "foo"], ["b", "bar"]]
-compliance-level-3/0081-feel-getentries-function/0081-feel-getentries-function-test-01#decision_005  # FAILURE: decision_005: expected [{"key" => "a", "value" => "foo"}, {"key" => "b", "value" => "bar"}], got [["a", "foo"], ["b", "bar"]]
-compliance-level-3/0081-feel-getentries-function/0081-feel-getentries-function-test-01#decision_008  # FAILURE: decision_008: expected nil, got [1, 2, 3]
 compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_001  # FAILURE: decision_001: expected nil, got 2
 compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_003  # FAILURE: decision_003: expected nil, got [1, 2, "foo"]
 compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_005  # FAILURE: decision_005: expected nil, got {"name" => "foo"}
@@ -211,16 +150,7 @@ compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decisionService
 compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decisionService_002  # UNSUPPORTED: decision service invocation
 compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decisionService_002_b  # UNSUPPORTED: decision service invocation
 compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decisionService_002_c  # FAILURE: ds_invoke_002_with_singleton_list: expected "foo", got nil
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_context_01  # FAILURE: decision_context_01: expected {"a" => 1, "b" => 2}, got nil
-compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_context_02  # FAILURE: decision_context_02: expected {"a" => 1, "b" => 2}, got nil
-compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#decision_001  # FAILURE: decision_001: expected 1, got 5
-compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#decision_001_a  # FAILURE: decision_001_a: expected 1, got 7
-compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#decision_001_b  # FAILURE: decision_001_b: expected true, got false
-compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#decision_003  # FAILURE: decision_003: expected 1, got 10
-compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#decision_003_a  # FAILURE: decision_003_a: expected 1, got 10
-compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#decision_004  # FAILURE: decision_004: expected 2, got 20
-compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#decision_005_a  # FAILURE: decision_005_a: expected true, got false
-compliance-level-3/0083-feel-unicode/0083-feel-unicode-test-01#substring_004  # ERROR: substring_004: ArgumentError wrong number of arguments (given 2, expected 3)
+compliance-level-3/0082-feel-coercion/0082-feel-coercion-test-01#decision_context_03  # FAILURE: decision_context_03: expected nil, got {"a" => 1, "b" => 2}
 compliance-level-3/0084-feel-for-loops/0084-feel-for-loops-test-01#decision_020  # FAILURE: decision_020: expected nil, got [Thu, 03 Jan 1980 00:00:00 +0000, Wed, 02 Jan 1980 00:00:00 +0000, Tue, 01 Jan 1980 00:00:00 +0000]
 compliance-level-3/0085-decision-services/0085-decision-services-test-01#001  # UNSUPPORTED: decision service invocation
 compliance-level-3/0085-decision-services/0085-decision-services-test-01#002  # UNSUPPORTED: decision service invocation
@@ -263,19 +193,13 @@ compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#012  # FAILURE: dec
 compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#013  # FAILURE: decision_013_1: expected 5000, got nil
 compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#014  # FAILURE: decision_014_1: expected 25, got nil
 compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#017  # FAILURE: decision_017_1: expected ["a", "a", "z", "z"], got nil
-compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#018  # ERROR: decision_018: ArgumentError wrong number of arguments (given 2, expected 1)
+compliance-level-3/0092-feel-lambda/0092-feel-lambda-test-01#018  # FAILURE: decision_018: expected ["a", "a", "z", "z"], got nil
 compliance-level-3/0093-feel-at-literals/0093-feel-at-literals-test-01#datetime_004  # FAILURE: datetime_004: expected "2018-12-08T10:30:11@Australia/Melbourne", got "2018-12-08T10:30:11+00:00"
 compliance-level-3/0093-feel-at-literals/0093-feel-at-literals-test-01#time_006  # FAILURE: time_006: expected "10:30:11@Australia/Melbourne", got "2026-12-05 10:30:11 -0500"
-compliance-level-3/0094-feel-product-function/0094-feel-product-function-test-01#007  # ERROR: decision007: ArgumentError wrong number of arguments (given 3, expected 1)
-compliance-level-3/0094-feel-product-function/0094-feel-product-function-test-01#008  # ERROR: decision008: NoMethodError undefined method 'inject' for an instance of Integer
 compliance-level-3/0096-feel-day-of-week-function/0096-feel-day-of-week-function-test-01#date_001  # FAILURE: date_001: expected {"_2021-01-11" => "Monday", "_2021-01-12" => "Tuesday", "_2021-01-13" => "Wednesday", "_2021-01-14" => "Thursday", "_2021-01-15" => "Friday",
-compliance-level-3/0096-feel-day-of-week-function/0096-feel-day-of-week-function-test-01#date_002  # FAILURE: date_002: expected "Tuesday", got 2
 compliance-level-3/0096-feel-day-of-week-function/0096-feel-day-of-week-function-test-01#datetime_001  # FAILURE: date_001: expected {"_2021-01-11" => "Monday", "_2021-01-12" => "Tuesday", "_2021-01-13" => "Wednesday", "_2021-01-14" => "Thursday", "_2021-01-15" => "Friday",
-compliance-level-3/0096-feel-day-of-week-function/0096-feel-day-of-week-function-test-01#datetime_002  # FAILURE: datetime_002: expected "Tuesday", got 2
 compliance-level-3/0097-feel-month-of-year-function/0097-feel-month-of-year-function-test-01#date_001  # FAILURE: date_001: expected {"_2021-01-01" => "January", "_2021-02-01" => "February", "_2021-03-01" => "March", "_2021-04-01" => "April", "_2021-05-01" => "May", "_2021-
-compliance-level-3/0097-feel-month-of-year-function/0097-feel-month-of-year-function-test-01#date_002  # FAILURE: date_002: expected "September", got 9
 compliance-level-3/0097-feel-month-of-year-function/0097-feel-month-of-year-function-test-01#datetime_001  # FAILURE: date_001: expected {"_2021-01-01" => "January", "_2021-02-01" => "February", "_2021-03-01" => "March", "_2021-04-01" => "April", "_2021-05-01" => "May", "_2021-
-compliance-level-3/0097-feel-month-of-year-function/0097-feel-month-of-year-function-test-01#datetime_002  # FAILURE: datetime_002: expected "September", got 9
 compliance-level-3/0098-feel-week-of-year-function/0098-feel-week-of-year-function-test-01#date_008  # FAILURE: date_008: expected [53, 1, 1], got nil
 compliance-level-3/0099-arithmetic-negation/0099-arithmetic-negation-test-01#decision_003_a  # FAILURE: decision_003_a: expected 1 day, got nil
 compliance-level-3/0099-arithmetic-negation/0099-arithmetic-negation-test-01#decision_004_a  # FAILURE: decision_004_a: expected 1 year, got nil
@@ -479,71 +403,6 @@ compliance-level-3/0103-feel-is-function/0103-feel-is-function-test-01#zero_dura
 compliance-level-3/0103-feel-is-function/0103-feel-is-function-test-01#named_params_001  # FAILURE: named_params_001: expected true, got nil
 compliance-level-3/0103-feel-is-function/0103-feel-is-function-test-01#named_params_002  # FAILURE: named_params_002: expected false, got nil
 compliance-level-3/0103-feel-is-function/0103-feel-is-function-test-01#named_params_003  # FAILURE: named_params_003: expected false, got nil
-compliance-level-3/1100-feel-decimal-function/1100-feel-decimal-function-test-01#004_bb6f445d2c  # FAILURE: feel-decimal-function_004_bb6f445d2c: expected 2, got 3
-compliance-level-3/1101-feel-floor-function/1101-feel-floor-function-test-01#004  # ERROR: decision004: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/1101-feel-floor-function/1101-feel-floor-function-test-01#005  # ERROR: decision005: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/1102-feel-ceiling-function/1102-feel-ceiling-function-test-01#004  # ERROR: decision004: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/1102-feel-ceiling-function/1102-feel-ceiling-function-test-01#005  # ERROR: decision005: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/1103-feel-substring-function/1103-feel-substring-function-test-01#001_53051b5628  # ERROR: feel-substring-function_001_53051b5628: ArgumentError wrong number of arguments (given 2, expected 3)
-compliance-level-3/1103-feel-substring-function/1103-feel-substring-function-test-01#003_6d06b1d2ec  # ERROR: feel-substring-function_003_6d06b1d2ec: ArgumentError wrong number of arguments (given 2, expected 3)
-compliance-level-3/1103-feel-substring-function/1103-feel-substring-function-test-01#005_21fcca286c  # ERROR: feel-substring-function_005_21fcca286c: ArgumentError wrong number of arguments (given 2, expected 3)
-compliance-level-3/1103-feel-substring-function/1103-feel-substring-function-test-01#007_3e021f33a8  # FAILURE: feel-substring-function_007_3e021f33a8: expected "a", got "b"
-compliance-level-3/1103-feel-substring-function/1103-feel-substring-function-test-01#008_ddeffdc93e  # FAILURE: feel-substring-function_008_ddeffdc93e: expected " ", got "b"
-compliance-level-3/1103-feel-substring-function/1103-feel-substring-function-test-01#009_b52405c384  # FAILURE: feel-substring-function_009_b52405c384: expected "foobar", got nil
-compliance-level-3/1103-feel-substring-function/1103-feel-substring-function-test-01#011_a559ce6410  # ERROR: feel-substring-function_011_a559ce6410: ArgumentError wrong number of arguments (given 2, expected 3)
-compliance-level-3/1107-feel-substring-before-function/1107-feel-substring-before-function-test-01#003_60bc15bade  # FAILURE: feel-substring-before-function_003_60bc15bade: expected "", got "foobar"
-compliance-level-3/1107-feel-substring-before-function/1107-feel-substring-before-function-test-01#004_6f93aa7654  # FAILURE: feel-substring-before-function_004_6f93aa7654: expected "", got nil
-compliance-level-3/1107-feel-substring-before-function/1107-feel-substring-before-function-test-01#005_c8e030633c  # FAILURE: feel-substring-before-function_005_c8e030633c: expected "", got "a"
-compliance-level-3/1108-feel-substring-after-function/1108-feel-substring-after-function-test-01#002_f20d66fc1e  # FAILURE: feel-substring-after-function_002_f20d66fc1e: expected "obar", got "bar"
-compliance-level-3/1108-feel-substring-after-function/1108-feel-substring-after-function-test-01#003_367612fc8b  # FAILURE: feel-substring-after-function_003_367612fc8b: expected "", got "foobar"
-compliance-level-3/1108-feel-substring-after-function/1108-feel-substring-after-function-test-01#004_e448ee2dad  # FAILURE: feel-substring-after-function_004_e448ee2dad: expected "", got nil
-compliance-level-3/1108-feel-substring-after-function/1108-feel-substring-after-function-test-01#005_429efdafd0  # FAILURE: feel-substring-after-function_005_429efdafd0: expected "", got nil
-compliance-level-3/1108-feel-substring-after-function/1108-feel-substring-after-function-test-01#006_bf89d6b618  # FAILURE: feel-substring-after-function_006_bf89d6b618: expected "abc", got "c"
-compliance-level-3/1108-feel-substring-after-function/1108-feel-substring-after-function-test-01#007_529baaeb0b  # FAILURE: feel-substring-after-function_007_529baaeb0b: expected "", got "ab"
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#001_7637e5a8ed  # FAILURE: feel-replace-function_001_7637e5a8ed: expected "[1=ab][2=]cd", got "abcd"
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#003_bf7aa95050  # FAILURE: feel-replace-function_003_bf7aa95050: expected "#", got "a"
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#006_9cd005d2e2  # FAILURE: feel-replace-function_006_9cd005d2e2: expected "#ar", got "foobar"
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#009_b1e4220bc9  # FAILURE: feel-replace-function_009_b1e4220bc9: expected "*", got "abracadabra"
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#010_cd4e7a6d9f  # FAILURE: feel-replace-function_010_cd4e7a6d9f: expected "*c*bra", got "abracadabra"
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#012_b0cf9e6723  # FAILURE: feel-replace-function_012_b0cf9e6723: expected "abbraccaddabbra", got "abracadabra"
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#013_f669d03fa9  # FAILURE: feel-replace-function_013_f669d03fa9: expected "b", got "AAAA"
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#014_cea33baeee  # FAILURE: feel-replace-function_014_cea33baeee: expected "bbbb", got "AAAA"
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#015_57ce78ec8a  # FAILURE: feel-replace-function_015_57ce78ec8a: expected "carted", got "darted"
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#016_1c38095f50  # FAILURE: feel-replace-function_016_1c38095f50: expected "Xant", got "reluctant"
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#017_b9c3c03b87  # FAILURE: feel-replace-function_017_b9c3c03b87: expected "(012) 345-6789", got "0123456789"
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#018_aba3349043  # FAILURE: feel-replace-function_018_aba3349043: expected "facet[i][o][u]sl[y]", got "facetiously"
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#019_6ef91033ad  # ERROR: feel-replace-function_019_6ef91033ad: ArgumentError wrong number of arguments (given 4, expected 3)
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#020_52d93a8851  # ERROR: feel-replace-function_020_52d93a8851: ArgumentError wrong number of arguments (given 4, expected 3)
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#021_e33828e3da  # ERROR: feel-replace-function_021_e33828e3da: ArgumentError wrong number of arguments (given 4, expected 3)
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#022_bd75fac0bd  # ERROR: feel-replace-function_022_bd75fac0bd: ArgumentError wrong number of arguments (given 4, expected 3)
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#023_5c337d3725  # ERROR: feel-replace-function_023_5c337d3725: ArgumentError wrong number of arguments (given 4, expected 3)
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#025_b7f9525875  # FAILURE: feel-replace-function_025_b7f9525875: expected "###", got "abc"
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#026_acb176590a  # ERROR: feel-replace-function_026_acb176590a: ArgumentError wrong number of arguments (given 4, expected 3)
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#027_d8d25f40e5  # ERROR: feel-replace-function_027_d8d25f40e5: ArgumentError wrong number of arguments (given 4, expected 3)
-compliance-level-3/1109-feel-replace-function/1109-feel-replace-function-test-01#028_96e8c698af  # ERROR: feel-replace-function_028_96e8c698af: ArgumentError wrong number of arguments (given 4, expected 3)
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#fn-null-flags  # FAILURE: fn-null-flags: expected true, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#fn-matches2args-1  # FAILURE: fn-matches2args-1: expected true, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#fn-matches-27  # FAILURE: fn-matches-27: expected true, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#fn-matches-28  # FAILURE: fn-matches-28: expected true, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#fn-matches-45  # FAILURE: fn-matches-45: expected false, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#caselessmatch01  # FAILURE: caselessmatch01: expected true, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#caselessmatch02  # FAILURE: caselessmatch02: expected true, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#caselessmatch03  # FAILURE: caselessmatch03: expected true, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#caselessmatch07  # FAILURE: caselessmatch07: expected true, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#caselessmatch08  # FAILURE: caselessmatch08: expected true, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#caselessmatch09  # FAILURE: caselessmatch09: expected true, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#caselessmatch10  # FAILURE: caselessmatch10: expected false, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#caselessmatch11  # FAILURE: caselessmatch11: expected false, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#caselessmatch12  # FAILURE: caselessmatch12: expected false, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#caselessmatch13  # FAILURE: caselessmatch13: expected false, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#K2-MatchesFunc-1  # FAILURE: K2-MatchesFunc-1: expected true, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#K2-MatchesFunc-2  # FAILURE: K2-MatchesFunc-2: expected true, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#K2-MatchesFunc-3  # FAILURE: K2-MatchesFunc-3: expected true, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#K2-MatchesFunc-4  # FAILURE: K2-MatchesFunc-4: expected true, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#K2-MatchesFunc-5  # FAILURE: K2-MatchesFunc-5: expected true, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#K2-MatchesFunc-6  # FAILURE: K2-MatchesFunc-6: expected true, got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#K2-MatchesFunc-15  # FAILURE: K2-MatchesFunc-15: expected [false, true], got nil
-compliance-level-3/1111-feel-matches-function/1111-feel-matches-function-test-01#K2-MatchesFunc-17  # FAILURE: K2-MatchesFunc-17: expected true, got nil
 compliance-level-3/1115-feel-date-function/1115-feel-date-function-test-01#017_887dfef005  # FAILURE: feel-date-function_017_887dfef005: expected Mon, 14 Aug 2017, got Mon, 14 Aug 2017 14:25:00 +0000
 compliance-level-3/1115-feel-date-function/1115-feel-date-function-test-01#018_fc0ef0c8cb  # FAILURE: feel-date-function_018_fc0ef0c8cb: expected Mon, 14 Aug 2017, got Mon, 14 Aug 2017 14:25:00 +0000
 compliance-level-3/1115-feel-date-function/1115-feel-date-function-test-01#019_b2b82796ce  # FAILURE: feel-date-function_019_b2b82796ce: expected Mon, 14 Aug 2017, got Mon, 14 Aug 2017 14:25:00 +0000
@@ -705,74 +564,13 @@ compliance-level-3/1130-feel-interval/1130-feel-interval-test-01#starts  # FAILU
 compliance-level-3/1130-feel-interval/1130-feel-interval-test-01#coincides  # FAILURE: coincides: expected {"coincidesPPT" => true, "coincidesPPF" => false, "coincidesRRT" => true, "coincidesRRF" => false, "coincidesRRF2" => false}, got nil
 compliance-level-3/1130-feel-interval/1130-feel-interval-test-01#overlaps after  # FAILURE: overlaps after: expected {"overlapsafterRRT" => true, "overlapsafterRRF" => false, "overlapsafterRRT2" => true, "overlapsafterRRF2" => false, "overlapsafterRRF3
 compliance-level-3/1130-feel-interval/1130-feel-interval-test-01#mmets  # FAILURE: meets: expected {"meetsRRT" => true, "meetsRRF" => false, "meetsRRF2" => false, "meetsRRF3" => false}, got nil
-compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function-test-01#001  # ERROR: decision001: ArgumentError wrong number of arguments (given 1, expected 2)
-compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function-test-01#005_a  # ERROR: decision005_a: ArgumentError wrong number of arguments (given 1, expected 2)
-compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function-test-01#006_a  # ERROR: decision006_a: ArgumentError wrong number of arguments (given 1, expected 2)
-compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function-test-01#006_b  # FAILURE: decision006_b: expected "aXc", got "aXXc"
-compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function-test-01#007_a  # ERROR: decision007_a: ArgumentError wrong number of arguments (given 1, expected 2)
-compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function-test-01#010_a  # ERROR: decision010_a: ArgumentError wrong number of arguments (given 1, expected 2)
-compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function-test-01#013  # FAILURE: decision013: expected nil, got "1X2X3"
-compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function-test-01#015  # ERROR: decision015: NoMethodError undefined method 'join' for an instance of String
-compliance-level-3/1140-feel-string-join-function/1140-feel-string-join-function-test-01#016  # ERROR: decision016: NoMethodError undefined method 'join' for an instance of String
-compliance-level-3/1141-feel-round-up-function/1141-feel-round-up-function-test-01#001  # ERROR: decision001: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/1141-feel-round-up-function/1141-feel-round-up-function-test-01#002  # ERROR: decision002: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/1141-feel-round-up-function/1141-feel-round-up-function-test-01#003  # ERROR: decision003: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/1141-feel-round-up-function/1141-feel-round-up-function-test-01#004  # ERROR: decision004: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/1141-feel-round-up-function/1141-feel-round-up-function-test-01#010  # ERROR: decision010: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/1141-feel-round-up-function/1141-feel-round-up-function-test-01#017_a  # ERROR: decision017_a: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/1142-feel-round-down-function/1142-feel-round-down-function-test-01#001  # ERROR: decision001: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/1142-feel-round-down-function/1142-feel-round-down-function-test-01#002  # ERROR: decision002: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/1142-feel-round-down-function/1142-feel-round-down-function-test-01#003  # ERROR: decision003: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/1142-feel-round-down-function/1142-feel-round-down-function-test-01#004  # ERROR: decision004: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/1142-feel-round-down-function/1142-feel-round-down-function-test-01#010  # ERROR: decision010: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/1142-feel-round-down-function/1142-feel-round-down-function-test-01#017_a  # ERROR: decision017_a: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/1143-feel-round-half-up-function/1143-feel-round-half-up-function-test-01#001  # FAILURE: decision001: expected 6, got nil
-compliance-level-3/1143-feel-round-half-up-function/1143-feel-round-half-up-function-test-01#002  # FAILURE: decision002: expected -6, got nil
-compliance-level-3/1143-feel-round-half-up-function/1143-feel-round-half-up-function-test-01#003  # FAILURE: decision003: expected 0.112e1, got nil
-compliance-level-3/1143-feel-round-half-up-function/1143-feel-round-half-up-function-test-01#004  # FAILURE: decision004: expected -0.113e1, got nil
-compliance-level-3/1143-feel-round-half-up-function/1143-feel-round-half-up-function-test-01#010  # FAILURE: decision010: expected 6, got nil
-compliance-level-3/1143-feel-round-half-up-function/1143-feel-round-half-up-function-test-01#017_a  # FAILURE: decision017_a: expected 0.55e1, got nil
-compliance-level-3/1144-feel-round-half-down-function/1144-feel-round-half-down-function-test-01#001  # FAILURE: decision001: expected 5, got nil
-compliance-level-3/1144-feel-round-half-down-function/1144-feel-round-half-down-function-test-01#002  # FAILURE: decision002: expected -5, got nil
-compliance-level-3/1144-feel-round-half-down-function/1144-feel-round-half-down-function-test-01#003  # FAILURE: decision003: expected 0.112e1, got nil
-compliance-level-3/1144-feel-round-half-down-function/1144-feel-round-half-down-function-test-01#004  # FAILURE: decision004: expected -0.113e1, got nil
-compliance-level-3/1144-feel-round-half-down-function/1144-feel-round-half-down-function-test-01#010  # FAILURE: decision010: expected 5, got nil
-compliance-level-3/1144-feel-round-half-down-function/1144-feel-round-half-down-function-test-01#017_a  # FAILURE: decision017_a: expected 0.55e1, got nil
-compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#001  # FAILURE: decision001: expected {"a" => 1, "b" => 2}, got nil
-compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#002  # FAILURE: decision002: expected {"a" => 1}, got nil
-compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#004  # FAILURE: decision004: expected true, got false
-compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#005  # FAILURE: decision005: expected {"a" => 1}, got nil
-compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#009  # FAILURE: decision009: expected {"a" => nil}, got nil
-compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#010  # FAILURE: decision010: expected {"" => 1}, got nil
-compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#014_a  # FAILURE: decision014_a: expected {"a" => 1}, got nil
-compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#014_b  # FAILURE: decision014_b: expected {"a" => 1}, got nil
-compliance-level-3/1145-feel-context-function/1145-feel-context-function-test-01#017  # FAILURE: decision017: expected {"a" => 1}, got nil
-compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#002  # FAILURE: decision002: expected [{"key" => "a", "value" => 1}, {"key" => "b", "value" => 2}], got [["a", 1], ["b", 2]]
-compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#013  # FAILURE: decision013: expected nil, got {1 => 1}
 compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#014  # FAILURE: decision014: expected {"a" => 2}, got nil
 compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#015  # FAILURE: decision015: expected {"context01" => {"a" => 1}, "copied" => {"a" => 2}}, got nil
 compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#016  # FAILURE: decision016: expected {"original" => {"a" => 1}, "copied" => {"a" => 2}}, got nil
-compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested001  # FAILURE: nested001: expected {"x" => 1, "y" => {"a" => 2}}, got {"x" => 1, "y" => {"a" => 0}, ["y", "a"] => 2}
-compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested001_a  # FAILURE: nested001_a: expected {"x" => 1, "y" => {"a" => 0, "b" => 2}}, got {"x" => 1, "y" => {"a" => 0}, ["y", "b"] => 2}
-compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested002  # FAILURE: nested002: expected nil, got {"x" => 1, "y" => {"a" => 0}, ["y", nil] => 2}
-compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested003  # FAILURE: nested003: expected nil, got {"x" => 1, "y" => {"a" => 0}, [nil, "a"] => 2}
-compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested004  # FAILURE: nested004: expected nil, got {"x" => 1, "y" => {"a" => 0}, [nil] => 2}
-compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested005  # FAILURE: nested005: expected nil, got {"x" => 1, "y" => {"a" => 0}, [] => 2}
-compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested006  # FAILURE: nested006: expected {"x" => 1, "y" => {"a" => {"b" => {"c" => 2}}}}, got {"x" => 1, "y" => {"a" => {"b" => {"c" => 1}}}, ["y", "a", "b", "c"] => 2}
-compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested007  # FAILURE: nested007: expected {"x" => 1, "y" => {"a" => 2}}, got {"x" => 1, "y" => {"a" => 0}, ["y", "a"] => 2}
-compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested008  # FAILURE: nested008: expected nil, got {"x" => 1, "y" => {"a" => 0}, ["y", "a"] => 2}
-compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested009  # FAILURE: nested009: expected nil, got {"x" => 1, "y" => {"a" => 0}, ["y", "a", "b", "c"] => 2}
+compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested008  # FAILURE: nested008: expected nil, got {"x" => 1, "y" => {"a" => 2}}
 compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested010  # FAILURE: nested010: expected {"a" => {"b" => 2}}, got nil
 compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested011  # FAILURE: nested011: expected {"nestedContext01" => {"a" => {"b" => 1}}, "copied" => {"a" => {"b" => 2}}}, got nil
 compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested012  # FAILURE: nested012: expected {"original" => {"a" => {"b" => 1}}, "copied" => {"a" => {"b" => 2}}}, got nil
-compliance-level-3/1147-feel-context-merge-function/1147-feel-context-merge-function-test-01#001  # ERROR: decision001: ArgumentError wrong number of arguments (given 1, expected 2)
-compliance-level-3/1147-feel-context-merge-function/1147-feel-context-merge-function-test-01#001_a  # ERROR: decision001_a: ArgumentError wrong number of arguments (given 1, expected 2)
-compliance-level-3/1147-feel-context-merge-function/1147-feel-context-merge-function-test-01#002  # ERROR: decision002: ArgumentError wrong number of arguments (given 1, expected 2)
-compliance-level-3/1147-feel-context-merge-function/1147-feel-context-merge-function-test-01#003  # ERROR: decision003: ArgumentError wrong number of arguments (given 1, expected 2)
-compliance-level-3/1147-feel-context-merge-function/1147-feel-context-merge-function-test-01#004  # ERROR: decision004: ArgumentError wrong number of arguments (given 1, expected 2)
-compliance-level-3/1147-feel-context-merge-function/1147-feel-context-merge-function-test-01#008  # ERROR: decision008: ArgumentError wrong number of arguments (given 1, expected 2)
-compliance-level-3/1147-feel-context-merge-function/1147-feel-context-merge-function-test-01#012  # ERROR: decision012: ArgumentError wrong number of arguments (given 1, expected 2)
-compliance-level-3/1147-feel-context-merge-function/1147-feel-context-merge-function-test-01#013  # ERROR: decision013: ArgumentError wrong number of arguments (given 1, expected 2)
 compliance-level-3/1150-boxed-conditional/1150-boxed-conditional-test-01#001  # FAILURE: decision001: expected "then", got nil
 compliance-level-3/1150-boxed-conditional/1150-boxed-conditional-test-01#002  # FAILURE: decision002: expected "else", got nil
 compliance-level-3/1151-boxed-filter/1151-boxed-filter-test-01#001  # FAILURE: decision001: expected [3, 4, 5], got nil
@@ -785,43 +583,6 @@ compliance-level-3/1153-boxed-some/1153-boxed-some-test-01#007  # FAILURE: decis
 compliance-level-3/1154-boxed-every/1154-boxed-every-test-01#001  # FAILURE: decision001: expected true, got nil
 compliance-level-3/1154-boxed-every/1154-boxed-every-test-01#002  # FAILURE: decision002: expected false, got nil
 compliance-level-3/1154-boxed-every/1154-boxed-every-test-01#007  # FAILURE: decision007: expected true, got nil
-compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#001  # FAILURE: decision001: expected [1, 4, 3], got nil
-compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#002  # FAILURE: decision002: expected [1, 2, 4], got nil
-compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#008  # FAILURE: decision008: expected [1, 2, nil], got nil
-compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#009  # FAILURE: decision009: expected [5, 5, 7, 8], got nil
-compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#011  # FAILURE: decision011: expected [1, 4, 3], got nil
-compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#011_a  # FAILURE: decision011_a: expected [1, 2, 4], got nil
-compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#012  # FAILURE: decision012: expected [1, 4, 3], got nil
-compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#013  # FAILURE: decision013: expected [1, 4, 3], got nil
-compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#020  # FAILURE: decision020: expected [5, 5, 5, 5], got nil
-compliance-level-3/1155-list-replace-function/1155-list-replace-function-test-01#021  # FAILURE: decision021: expected [5], got nil
-compliance-level-3/1156-range-function/1156-range-function-test-01#001  # FAILURE: decision001: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#001_a  # FAILURE: decision001_a: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#001_b  # FAILURE: decision001_b: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#001_c  # FAILURE: decision001_c: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#001_d  # FAILURE: decision001_d: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#001_e  # FAILURE: decision001_e: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#001_g  # FAILURE: decision001_g: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#001_h  # FAILURE: decision001_h: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#001_i  # FAILURE: decision001_i: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#002  # FAILURE: decision002: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#003_a  # FAILURE: decision003_a: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#003_b  # FAILURE: decision003_b: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#003_c  # FAILURE: decision003_c: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#003_d  # FAILURE: decision003_d: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#003_e  # FAILURE: decision003_e: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#005_a  # FAILURE: decision005_a: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#005_b  # FAILURE: decision005_b: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#005_c  # FAILURE: decision005_c: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#005_d  # FAILURE: decision005_d: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#005_e  # FAILURE: decision005_e: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#005_f  # FAILURE: decision005_f: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#006  # FAILURE: decision006: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#007_a  # FAILURE: decision007_a: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#008_a  # FAILURE: decision008_a: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#009_a  # FAILURE: decision009_a: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#010_a  # FAILURE: decision010_a: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#011  # FAILURE: decision011: expected true, got false
 compliance-level-3/1157-implicit-conversions/1157-implicit-conversions-test-01#001  # FAILURE: To Singleton List: expected ["abc"], got "abc"
 compliance-level-3/1157-implicit-conversions/1157-implicit-conversions-test-01#002  # FAILURE: From Singleton List: expected "abc", got ["abc"]
 compliance-level-3/1157-implicit-conversions/1157-implicit-conversions-test-01#002_a  # FAILURE: From Singleton List Error: expected nil, got ["abc", "bcd"]

@@ -51,10 +51,15 @@ module DMN
 
     private
 
+    # By id, or by name, since a decision's id is optional.
+    def find_decision(key)
+      decisions.find { |d| d.id == key } || decisions.find { |d| d.name == key }
+    end
+
     # Evaluates the required decisions first, adding their results to
     # `variables`, which is shared across the recursion.
     def evaluate_with_requirements(decision_id, variables, already_evaluated_decisions)
-      decision = decisions.find { |d| d.id == decision_id }
+      decision = find_decision(decision_id)
       raise EvaluationError, "Decision #{decision_id} not found" unless decision
 
       decision.required_decision_ids&.each do |required_decision_id|

@@ -30,6 +30,18 @@ module DMN
         XmlHasher.instance_variable_set(:@parser, global_parser)
       end
 
+      it "should find a decision by name when it has no id" do
+        xml = <<~XML
+          <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="d" name="d" namespace="n">
+            <decision name="greeting">
+              <variable name="greeting"/>
+              <literalExpression><text>"hello"</text></literalExpression>
+            </decision>
+          </definitions>
+        XML
+        _(Definitions.from_xml(xml).evaluate("greeting")).must_equal({ "greeting" => "hello" })
+      end
+
       it "should keep an expression's line breaks, so a // comment ends at one" do
         xml = <<~XML
           <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="d" name="d" namespace="n">

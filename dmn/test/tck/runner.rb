@@ -74,7 +74,7 @@ module DMN
 
           actual = Timeout.timeout(TIMEOUT) do
             # decide merges the results of required decisions into the variables.
-            value_of(DMN.decide(decision["id"], definitions: definitions, variables: inputs.dup))
+            value_of(DMN.decide(decision["id"] || decision["name"], definitions: definitions, variables: inputs.dup))
           end
           next if (error_result && actual.nil?) || same?(expected, actual)
 

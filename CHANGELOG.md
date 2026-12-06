@@ -158,6 +158,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   list or context passed to them; `sqrt`, `log`, `exp`, `modulo`, `stddev`
   and the rounding functions compute with decimals.
 - FEEL: a context literal that gives a key twice is null.
+- DMN: `DMN.decide` finds a decision by name when it has no id, which is
+  optional.
 - FEEL: the middle dot (U+00B7) is allowed within a name, as the spec
   says, rather than U+0B70.
 - DMN, BPMN: expressions keep their line breaks when read from XML. They
