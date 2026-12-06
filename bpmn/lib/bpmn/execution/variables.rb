@@ -1,0 +1,85 @@
+# frozen_string_literal: true
+
+module BPMN
+  class Execution
+    # What an execution sees, and what it passes up when it ends (see docs/data_flow.md).
+    module Variables
+      # The variables of the scopes this execution is in: those of every
+      # execution from the root down to its parent, nearer ones winning. A
+      # called process stops at its call activity: it sees what was mapped
+      # into the call, not the caller's variables.
+      def scope_variables
+        variables_from(parent)
+      end
+
+      # What an expression evaluated for this execution sees: its scopes'
+      # variables and its own, such as an activity's input mappings and
+      # result.
+      def visible_variables
+        scope_variables.merge(variables)
+      end
+
+      def evaluate_expression(expression, variables: visible_variables)
+        BPMN.evaluate(expression, variables: variables)
+      end
+
+      private
+
+      # The variables of `scope` and the executions above it, nearer ones
+      # winning, up to a call activity: the called process's scope. A boundary
+      # event `attached` to a call activity is in the caller's scope instead.
+      def variables_from(scope, attached: nil)
+        chain = []
+        while scope
+          chain.unshift(scope)
+          break if scope.step.is_a?(CallActivity) && !scope.equal?(attached)
+
+          scope = scope.parent
+        end
+        chain.each_with_object({}.with_indifferent_access) { |execution, variables| variables.merge!(execution.variables) }
+      end
+
+      def map_input_variables
+        return unless step&.input_mappings.present?
+        step.input_mappings.each do |parameter|
+          variables[parameter.target] = evaluate_expression(parameter.source)
+        end
+      end
+
+      # What reaches the parent when this execution ends, as in Zeebe: with
+      # output mappings, only those; otherwise its variables but the input
+      # mappings, which are local to it. A call activity without
+      # propagateAllChildVariables passes on only its output mappings. Output
+      # mappings apply only on completion: a terminated execution passes on
+      # its variables but its inputs, such as what its children passed up.
+      def propagated_variables
+        return variables if multi_instance_body? # its output collection and what its instances passed on
+
+        if step&.output_mappings.present? && !terminated?
+          step.output_mappings.to_h { |parameter| [parameter.target, evaluate_expression(parameter.source)] }
+        elsif step.is_a?(CallActivity) && !step.propagate_all_child_variables?
+          {}
+        else
+          variables.except(*Array(step&.input_mappings).map(&:target), *loop_locals)
+        end
+      end
+
+      # An instance's item and loopCounter, which stay local to it.
+      def loop_locals
+        loop_counter ? [step.multi_instance.input_element, "loopCounter"].compact : []
+      end
+
+      def result_to_variables(result)
+        if step.respond_to?(:result_variable) && step.result_variable
+          return { "#{step.result_variable}": result }
+        else
+          if result.is_a? Hash
+            result
+          else
+            {}.tap { |h| h[step.id.underscore] = result }
+          end
+        end
+      end
+    end
+  end
+end

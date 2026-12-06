@@ -26,6 +26,11 @@ require "bpmn/process"
 require "bpmn/definitions"
 
 require "bpmn/context"
+require "bpmn/execution/events"
+require "bpmn/execution/timers"
+require "bpmn/execution/conditions"
+require "bpmn/execution/variables"
+require "bpmn/execution/multi_instance"
 require "bpmn/execution"
 require "bpmn/execution_printer"
 

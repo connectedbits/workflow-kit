@@ -75,7 +75,7 @@ cd bpmn && bundle install
 - Process execution engine with serializable state
 - Supports various task types: UserTask, ServiceTask, BusinessRuleTask, ScriptTask
 - Process flow control with gateways: Exclusive, Parallel, Inclusive, Event-based
-- Key files: `lib/bpmn/execution.rb`, `lib/bpmn/process.rb`, `lib/bpmn/context.rb`
+- Key files: `lib/bpmn/execution.rb` (with its concerns in `lib/bpmn/execution/`: events, timers, conditions, variables, multi-instance), `lib/bpmn/process.rb`, `lib/bpmn/context.rb`
 - Task definitions: `lib/bpmn/task.rb`, `lib/bpmn/event.rb`, `lib/bpmn/gateway.rb`
 
 ## Key Concepts
