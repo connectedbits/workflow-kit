@@ -145,10 +145,14 @@ module FEEL
         @names == ["?"]
       end
 
+      # A name in scope that contains a dot, like a DMN parameter named
+      # `Person.Gender`, is read whole before being read as a path.
       def eval(context = {})
         head_name = @names.first
 
-        if @names.length == 1
+        if @names.length > 1 && (context.key?(@text) || context.key?(@text.to_sym))
+          context_get(context, @text)
+        elsif @names.length == 1
           context_get(context, head_name)
         else
           initial_value = context_get(context, head_name)
@@ -777,12 +781,15 @@ module FEEL
     class FunctionInvocation < Node
       attr_reader :fn_name, :params, :properties, :named
 
-      # `params` are positional arguments, `named` NamedArguments.
-      def initialize(fn_name, params, properties = [], named = nil)
+      # `params` are positional arguments, `named` NamedArguments. `path` is
+      # the name as a QualifiedName, for a function inside a context,
+      # `library.sum(1, 2)`, when no function has the whole name.
+      def initialize(fn_name, params, properties = [], named = nil, path: nil)
         @fn_name = fn_name
         @params = params
         @properties = properties
         @named = named
+        @path = path if path && path.names.size > 1
       end
 
       def children
@@ -791,6 +798,7 @@ module FEEL
 
       def eval(context = {})
         fn = context[@fn_name.to_sym]
+        fn ||= @path.eval(context) if @path && !context.key?(@fn_name.to_sym)
 
         unless fn
           raise_evaluation_error(@fn_name, context) if FEEL.config.strict

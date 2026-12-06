@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- FEEL: a name in scope that contains a name symbol, like `decision A
+  2.1`, `Person's age` or a parameter named `Person.Gender`, is read whole,
+  as names containing a keyword already were. A function inside a context
+  can be called by its path: `fn library.sum(1, 2)`.
 - DMN: item definitions and typeRefs. A value is converted to the type of
   the decision, context entry, expression, parameter or function result it
   is bound to, by DMN 1.5's implicit conversions: a single value to a

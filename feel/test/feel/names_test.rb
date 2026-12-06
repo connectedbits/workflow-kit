@@ -4,7 +4,8 @@ require "test_helper"
 
 module FEEL
   # Names (DMN 1.5 grammar rules 25 to 30): unicode, context keys with the
-  # additional name symbols, and names in scope that contain a keyword.
+  # additional name symbols, and names in scope that contain a keyword or a
+  # name symbol.
   describe "names" do
     def evaluate(text, variables = {})
       FEEL.evaluate(text, variables: variables)
@@ -37,6 +38,26 @@ module FEEL
       it "should read a name in scope whole in unary tests" do
         _(FEEL.test(3, "< limit in eur", variables: { "limit in eur": 5 })).must_equal true
       end
+    end
+
+    describe "containing a name symbol" do
+      it "should read a name in scope whole" do
+        _(evaluate("decision A 2.1 + 1", "decision A 2.1" => 1)).must_equal 2
+        _(evaluate("Person.Gender", "Person.Gender" => "M")).must_equal "M"
+        _(evaluate("Person's age * 2", "Person's age" => 3)).must_equal 6
+      end
+
+      it "should read operators and paths as before when no such name is in scope" do
+        _(evaluate("a-b", a: 3, b: 1)).must_equal 2
+        _(evaluate("p.x", p: { x: 2 })).must_equal 2
+      end
+    end
+
+    it "should call a function inside a context by its path" do
+      library = { "sum" => ->(a, b) { a + b } }
+      _(evaluate("fn library.sum(1, 2)", "fn library" => library)).must_equal 3
+      _(evaluate("fn library.sum(b: 1, a: 2)", "fn library" => library)).must_equal 3
+      _(evaluate("fn library.missing(1)", "fn library" => library)).must_be_nil
     end
   end
 end

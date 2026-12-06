@@ -23,17 +23,18 @@ module FEEL
       @tree ||= FEEL::Parser.parse(text)
     end
 
-    # The tree for these variables: names in scope that contain a keyword,
-    # like `values in a list`, are read whole, so it can differ from `tree`.
+    # The tree for these variables: names in scope like `values in a list`
+    # or `decision A 2.1` are read whole (see Parser.whole_names), so it can
+    # differ from `tree`.
     def tree_for(variables)
-      names = Parser.keyword_names(variables.to_h.keys)
+      names = Parser.whole_names(variables.to_h.keys)
       return tree if names.empty?
 
       @trees ||= {}
       @trees[names.sort] ||= parse(names)
     end
 
-    # With variables, names in scope that contain a keyword are read whole.
+    # With variables, names in scope like `values in a list` are read whole.
     def valid?(variables = {})
       return false if blank?
       tree_for(variables).present?

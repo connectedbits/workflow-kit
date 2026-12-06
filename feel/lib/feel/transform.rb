@@ -29,7 +29,7 @@ module FEEL
     rule(fn_name: simple(:name_node), fn_params: subtree(:params), fn_property: sequence(:property)) {
       fn_name = name_node.is_a?(AST::QualifiedName) ? name_node.text : name_node.to_s
       param_list = params.nil? ? nil : Array.wrap(params)
-      AST::FunctionInvocation.new(fn_name, param_list, property)
+      AST::FunctionInvocation.new(fn_name, param_list, property, nil, path: (name_node if name_node.is_a?(AST::QualifiedName)))
     }
 
     # Named arguments: `name: value`.
@@ -37,7 +37,7 @@ module FEEL
     rule(named_list: subtree(:arguments)) { AST::NamedArguments.new(Array.wrap(arguments)) }
     rule(fn_name: simple(:name_node), fn_named_params: simple(:named), fn_property: sequence(:property)) {
       fn_name = name_node.is_a?(AST::QualifiedName) ? name_node.text : name_node.to_s
-      AST::FunctionInvocation.new(fn_name, nil, property, named)
+      AST::FunctionInvocation.new(fn_name, nil, property, named, path: (name_node if name_node.is_a?(AST::QualifiedName)))
     }
 
     # Date/time literal

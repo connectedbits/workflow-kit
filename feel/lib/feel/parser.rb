@@ -52,9 +52,10 @@ module FEEL
       names ? names >> name_part_char.absent? >> (spaces >> str("(")).present? : str("").absent?
     }
 
-    # Names in scope that contain a keyword, such as a decision named
-    # `values in a list`, matched whole wherever they appear. The spec reads
-    # a name by what is in scope; without that, the keyword ends the name.
+    # Names in scope that the grammar would otherwise cut short, such as a
+    # decision named `values in a list` or `decision A 2.1`, matched whole
+    # wherever they appear (see Parser.whole_names). The spec reads a name
+    # by what is in scope.
     rule(:scope_name) {
       names = words(@scope_names)
       names ? names >> name_part_char.absent? : str("").absent?
@@ -484,13 +485,25 @@ module FEEL
     # at any time, so one parser is cached per set of names.
     def self.parser(scope_names = [])
       names = keyword_names(FEEL.config.functions&.keys || []) | builtin_keyword_names
-      scope_names = keyword_names(scope_names).sort
+      scope_names = whole_names(scope_names).sort
       @parsers ||= {}
       @parsers[[names.sort, scope_names]] ||= new(names, scope_names)
     end
 
     def self.builtin_keyword_names
       @builtin_keyword_names ||= keyword_names(LiteralExpression.builtin_functions.keys)
+    end
+
+    # Characters a name may contain (DMN 1.5 grammar rule 30) that are also
+    # operators or the path separator.
+    NAME_SYMBOLS = %r{[./\-'+*’]}
+
+    # The names in scope to match whole: those containing a keyword, or a
+    # symbol that would otherwise end the name.
+    def self.whole_names(names)
+      names.map(&:to_s).select do |name|
+        name.match?(NAME_SYMBOLS) || name.split.any? { |word| KEYWORDS.include?(word) }
+      end
     end
 
     def self.keyword_names(names)

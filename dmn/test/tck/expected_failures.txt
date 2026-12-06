@@ -1,14 +1,6 @@
 # The DMN TCK test cases that are expected to fail (see README.md), with
 # the reason. Regenerate with: rake tck:accept
-compliance-level-3/0004-lending/0004-lending-test-01#001  # FAILURE: Pre-bureauRiskCategory: expected "LOW", got nil | BureauCallType: expected "MINI", got nil | Post-bureauRiskCategory: expected "LOW", got nil | Pre-bureauAfford
-compliance-level-3/0007-date-time/0007-date-time-test-01#001  # FAILURE: Date: expected {"fromString" => Thu, 24 Dec 2015, "fromDateTime" => Sat, 24 Dec 2016, "fromYearMonthDay" => Mon, 22 Nov 1999}, got {"fromString" => Thu, 24 Dec 
 compliance-level-3/0021-singleton-list/0021-singleton-list-test-01#001  # FAILURE: decision5: expected "BOB", got nil
-compliance-level-3/0031-user-defined-functions/0031-user-defined-functions-test-01#001  # FAILURE: fn invocation positional parameters: expected {"sumResult" => 15, "divisionResultPositional" => 2, "multiplicationResultPositional" => 50}, got {"sumResult" => 
-compliance-level-3/0031-user-defined-functions/0031-user-defined-functions-test-01#002  # FAILURE: fn invocation named parameters: expected {"subResult" => 5, "subResultMixed" => -5, "divisionResultNamed" => 2, "multiplicationResultNamed" => 50}, got {"subRes
-compliance-level-3/0031-user-defined-functions/0031-user-defined-functions-test-01#003  # FAILURE: fn invocation complex parameters: expected {"functionInvocationLiteralExpressionInParameter" => 500, "functionInvocationInParameter" => 200, "circumference" => 
-compliance-level-3/0034-drg-scopes/0034-drg-scopes-test-01#001  # ERROR: decision A 3: FEEL::LiteralExpression::Invalid Invalid expression: "decision A 2.1" | decision B 3: FEEL::LiteralExpression::Invalid Invalid expression: "decisi
-compliance-level-3/0037-dt-on-bkm-implicit-params/0037-dt-on-bkm-implicit-params-test-01#_0de87bf9-0269-40b1-b7ac-767ae9a99b89  # FAILURE: Person's description: expected "Bob is a dad of 3 children.", got nil
-compliance-level-3/0037-dt-on-bkm-implicit-params/0037-dt-on-bkm-implicit-params-test-01#_20d7e21f-f58f-4a78-8074-a70cbf13de83  # FAILURE: Person's description: expected "Alice is a mother of 2 children.", got nil
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#time_005  # FAILURE: time_005: expected true, got false
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#datetime_003_a  # FAILURE: datetime_003_a: expected true, got false
 compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#boxed_001  # FAILURE: boxed_001: expected 456, got nil
@@ -28,11 +20,6 @@ compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#varar
 compliance-level-3/0085-decision-services/0085-decision-services-test-01#007  # FAILURE: decision_007_1: expected nil, got true
 compliance-level-3/0086-import/0086-import-test-01#test_001  # FAILURE: A Decision Ctx with DT: expected "Hello John Doe!", got nil
 compliance-level-3/0086-import/0086-import-test-01#test_002  # FAILURE: A Decision Ctx with DT: expected "Respectfully, Hello John Doe!", got nil
-compliance-level-3/0087-chapter-11-example/0087-chapter-11-example-test-01#001  # FAILURE: Strategy: expected "THROUGH", got nil
-compliance-level-3/0087-chapter-11-example/0087-chapter-11-example-test-01#003b  # FAILURE: Pre-bureau risk category: expected "VERY LOW", got nil
-compliance-level-3/0087-chapter-11-example/0087-chapter-11-example-test-01#003c  # FAILURE: Bureau call type: expected "NONE", got nil
-compliance-level-3/0087-chapter-11-example/0087-chapter-11-example-test-01#003e  # FAILURE: Post-bureau affordability: expected true, got false
-compliance-level-3/0087-chapter-11-example/0087-chapter-11-example-test-01#004  # FAILURE: Strategy: expected "THROUGH", got nil
 compliance-level-3/0089-nested-inputdata-imports/0089-nested-inputdata-imports-test-01#001  # FAILURE: Model C Decision based on Bs: expected "B: Evaluating Say Hello to: Hello, B.A.John; B2: Evaluating Say Hello to: Hello, B.A.John", got nil
 compliance-level-3/0091-local-hrefs/0091-local-hrefs-test-01#001  # FAILURE: decision_002: expected "decision_001 input_001 bkm_001", got nil
 compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested008  # FAILURE: nested008: expected nil, got {"x" => 1, "y" => {"a" => 2}}
