@@ -92,7 +92,7 @@ module DMN
     # given under its name.
     def evaluate(decision_id, variables: {}, already_evaluated_decisions: {})
       inputs = collect_inputs(variables.to_h)
-      scope = with_imports(Expression.scope(functions, FEEL::Value.from_ruby(variables.to_h)), inputs)
+      scope = root_scope(variables.to_h, inputs)
       unless find(decisions, decision_id)
         function = find(decision_services, decision_id) || find(business_knowledge_models, decision_id)
         if function
@@ -134,7 +134,7 @@ module DMN
     # `inputs` holds the input data of every model, by namespace.
     def imported_value(decision_id, inputs)
       decision = find(decisions, decision_id) or return nil
-      scope = with_imports(Expression.scope(functions, FEEL::Value.from_ruby(inputs[namespace] || {})), inputs)
+      scope = root_scope(inputs[namespace] || {}, inputs)
       decision.value_of(evaluate_with_requirements(decision_id, scope, {}, inputs))
     end
 
@@ -208,6 +208,12 @@ module DMN
         business_knowledge_models.each { |bkm| functions[bkm.name] = bkm.function(functions) }
         decision_services.each { |service| functions[service.name] = DecisionService::Function.new(service, self, functions) }
       end
+    end
+
+    # The scope a decision is evaluated in: the model's functions and types,
+    # the values given from Ruby, and the imported models' input data.
+    def root_scope(values, inputs)
+      with_imports(Expression.scope(functions, FEEL::Value.from_ruby(values)), inputs)
     end
 
     # The scope with each imported model's input data: under the import's
