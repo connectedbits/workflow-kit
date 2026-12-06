@@ -7,21 +7,28 @@ module DMN
   # output decision's. Its type, a function item definition, gives the
   # type of that value.
   class DecisionService
-    attr_reader :id, :name, :type_ref, :output_decision_ids, :encapsulated_decision_ids, :input_decision_ids, :input_data_ids
+    attr_reader :id, :name, :type_ref, :output_decision_ids, :encapsulated_decision_ids, :input_decision_ids, :input_data_ids,
+                :input_data_namespaces
 
     def self.from_json(json)
       json = DMN.symbolize(json)
-      ids = lambda do |plural, singular|
-        DMN.elements(json, plural, singular).map { |ref| ref.is_a?(Hash) ? InformationRequirement.href_id(ref[:href].to_s) : ref }
+      refs = lambda do |plural, singular|
+        DMN.elements(json, plural, singular).map { |ref| ref.is_a?(Hash) ? InformationRequirement.parse_href(ref[:href].to_s) : [nil, ref] }
       end
+      ids = ->(plural, singular) { refs.call(plural, singular).map(&:last) }
+      input_data = refs.call(:input_data_ids, :input_data)
       new(id: json[:id], name: json[:name], type_ref: json[:type_ref] || json.dig(:variable, :type_ref),
           output_decision_ids: ids.call(:output_decision_ids, :output_decision),
           encapsulated_decision_ids: ids.call(:encapsulated_decision_ids, :encapsulated_decision),
           input_decision_ids: ids.call(:input_decision_ids, :input_decision),
-          input_data_ids: ids.call(:input_data_ids, :input_data))
+          input_data_ids: input_data.map(&:last),
+          input_data_namespaces: json[:input_data_namespaces] || input_data.map(&:first))
     end
 
-    def initialize(id:, name:, type_ref: nil, output_decision_ids: [], encapsulated_decision_ids: [], input_decision_ids: [], input_data_ids: [])
+    # `input_data_namespaces` gives, for each input data, the namespace of
+    # the model it belongs to when that's an imported one, otherwise nil.
+    def initialize(id:, name:, type_ref: nil, output_decision_ids: [], encapsulated_decision_ids: [], input_decision_ids: [], input_data_ids: [],
+                   input_data_namespaces: [])
       @id = id
       @name = name
       @type_ref = type_ref
@@ -29,6 +36,7 @@ module DMN
       @encapsulated_decision_ids = encapsulated_decision_ids
       @input_decision_ids = input_decision_ids
       @input_data_ids = input_data_ids
+      @input_data_namespaces = input_data_namespaces
     end
 
     def as_json
@@ -40,7 +48,7 @@ module DMN
         encapsulated_decision_ids: encapsulated_decision_ids,
         input_decision_ids:        input_decision_ids,
         input_data_ids:            input_data_ids,
-      }
+      }.merge(input_data_namespaces.any? ? { input_data_namespaces: input_data_namespaces } : {})
     end
 
     # The service as a function of its parameters, for decisions in the

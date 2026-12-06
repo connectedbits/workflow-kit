@@ -95,7 +95,10 @@ module DMN
       scope = root_scope(variables.to_h, inputs)
       unless find(decisions, decision_id)
         function = find(decision_services, decision_id) || find(business_knowledge_models, decision_id)
-        if function
+        if function.is_a?(DecisionService)
+          value = functions[function.name].call(*service_parameters(function).map { |parameter| parameter.value_in(scope) })
+          return FEEL::Value.to_ruby({ function.name => value })
+        elsif function
           callable = functions[function.name]
           value = callable&.call(*callable.names.map { |name| scope[name] })
           return FEEL::Value.to_ruby({ function.name => value })
@@ -105,26 +108,65 @@ module DMN
       FEEL::Value.to_ruby(evaluate_with_requirements(decision_id, scope, already_evaluated_decisions, inputs))
     end
 
-    # The parameters of a decision service: its input data's names, then its
-    # input decisions'.
-    def parameter_names(service)
-      service.input_data_ids.map { |id| find(input_data, id)&.name || id } +
-        service.input_decision_ids.map { |id| find(decisions, id)&.variable_name || id }
+    # A decision service's parameter. `namespace` and `import` are set for
+    # input data of an imported model, which goes by `local_name` there and
+    # by the import's name and it here (`a.person`), or by `local_name`
+    # alone for an import without a name.
+    ServiceParameter = Struct.new(:name, :type_ref, :local_name, :namespace, :import) do
+      def imported?
+        !namespace.nil?
+      end
+
+      # The parameter's value in a scope built from variables, as evaluate
+      # builds it: an imported input under its import's name.
+      def value_in(scope)
+        return scope[name] unless imported? && import&.name.present?
+
+        context = scope[import.name]
+        context[local_name] if context.respond_to?(:key?)
+      end
     end
 
-    # The typeRefs of a decision service's parameters.
+    # The parameters of a decision service: its input data, then its input
+    # decisions (DMN 1.5 section 10.4).
+    def service_parameters(service)
+      data = service.input_data_ids.each_with_index.map do |id, index|
+        required_namespace = service.input_data_namespaces[index]
+        if required_namespace.nil? || required_namespace == namespace
+          data = find(input_data, id)
+          ServiceParameter.new(data&.name || id, data&.type_ref, data&.name || id)
+        else
+          imported_parameter(required_namespace, id)
+        end
+      end
+      data + service.input_decision_ids.map do |id|
+        decision = find(decisions, id)
+        ServiceParameter.new(decision&.variable_name || id, decision&.variable&.type_ref)
+      end
+    end
+
+    def parameter_names(service)
+      service_parameters(service).map(&:name)
+    end
+
     def parameter_type_refs(service)
-      service.input_data_ids.map { |id| find(input_data, id)&.type_ref } +
-        service.input_decision_ids.map { |id| find(decisions, id)&.variable&.type_ref }
+      service_parameters(service).map(&:type_ref)
     end
 
     # Calls a decision service whose parameters are in the scope: the input
-    # decisions are given, not evaluated.
+    # decisions are given, not evaluated. Input data of an imported model
+    # become that model's inputs, for the imported decisions it requires.
     def call_service(service, scope)
+      inputs = {}
+      service_parameters(service).select(&:imported?).each do |parameter|
+        (inputs[parameter.namespace] ||= {})[parameter.local_name] = scope[parameter.name]
+      end
+      with_imports(scope, inputs) if inputs.any?
+
       evaluated = service.input_decision_ids.to_h { |id| [id, true] }
       values = service.output_decision_ids.map do |id|
         decision = find(decisions, id) or return nil
-        evaluate_with_requirements(id, scope, evaluated, {})
+        evaluate_with_requirements(id, scope, evaluated, inputs)
         [decision.variable_name, scope[decision.variable_name]]
       end
       values.one? ? values.first.last : values.to_h
@@ -185,6 +227,18 @@ module DMN
     # By id, or by name, since an element's id is optional.
     def find(elements, key)
       elements.find { |element| element.id == key } || elements.find { |element| element.name == key }
+    end
+
+    # A service parameter for input data of the imported model with that
+    # namespace, its type named as this model knows it.
+    def imported_parameter(required_namespace, id)
+      import, model = linked_imports.find { |_import, linked| linked.namespace == required_namespace }
+      data = model&.input_data&.find { |element| element.id == id }
+      local = data&.name || id
+      named = import&.name.present?
+      type_ref = data&.type_ref
+      type_ref = "#{import.name}.#{type_ref}" if named && type_ref && !FEEL::AST::TypeExpression::NAMED.key?(type_ref)
+      ServiceParameter.new(named ? "#{import.name}.#{local}" : local, type_ref, local, required_namespace, import)
     end
 
     # The imports whose models were given, with them.

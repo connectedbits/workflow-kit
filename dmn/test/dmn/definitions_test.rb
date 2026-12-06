@@ -121,6 +121,43 @@ module DMN
         _(b.evaluate("both", variables: { a: { person: { name: "Ann" } } })).must_equal({ "both" => "hi / Hello, Ann" })
       end
 
+      # A service whose output decision requires an imported decision takes
+      # that decision's input data as a parameter, named after the import.
+      describe "a decision service over an imported decision" do
+        let(:service_model) do
+          a, = models("a")
+          Definitions.from_xml(<<~XML, imports: [a])
+            <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="b" name="b" namespace="http://example.com/b">
+              <import name="a" namespace="http://example.com/a" importType="https://www.omg.org/spec/DMN/20191111/MODEL/"/>
+              <decision id="greet twice" name="greet twice">
+                <variable name="greet twice"/>
+                <informationRequirement><requiredDecision href="http://example.com/a#greeting"/></informationRequirement>
+                <literalExpression><text>a.greeting + "! " + a.greeting + "!"</text></literalExpression>
+              </decision>
+              <decisionService id="greeter" name="greeter">
+                <variable name="greeter"/>
+                <outputDecision href="#greet twice"/>
+                <inputData href="http://example.com/a#person"/>
+              </decisionService>
+              <decision id="call" name="call">
+                <variable name="call"/>
+                <knowledgeRequirement><requiredKnowledge href="#greeter"/></knowledgeRequirement>
+                <literalExpression><text>greeter({name: "Bo"})</text></literalExpression>
+              </decision>
+            </definitions>
+          XML
+        end
+
+        it "should pass the parameter to the imported model's input data" do
+          _(service_model.evaluate("call")).must_equal({ "call" => "Hello, Bo! Hello, Bo!" })
+        end
+
+        it "should take the parameter from the import's variables when called directly" do
+          result = service_model.evaluate("greeter", variables: { a: { person: { name: "Cy" } } })
+          _(result).must_equal({ "greeter" => "Hello, Cy! Hello, Cy!" })
+        end
+      end
+
       it "should convert a function's result to an imported function type's output" do
         a = Definitions.from_xml(<<~XML)
           <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="a" name="a" namespace="http://example.com/a">
