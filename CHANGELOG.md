@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- BPMN: event subprocesses (`triggeredByEvent="true"`), started by a
+  message, timer, signal, error, escalation or conditional start event
+  while their scope is active, interrupting or not. See
+  `bpmn/docs/processes.md`.
 - BPMN: multi-instance activities, as in Zeebe
   (`<bpmn:multiInstanceLoopCharacteristics>` with
   `<zeebe:loopCharacteristics>`): a task, subprocess or call activity runs
@@ -265,6 +269,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- BPMN: a subprocess inside a subprocess is loaded; it was dropped.
 - BPMN: a script or business rule task completes whatever its result.
   One whose result was `false`, `0`, `""`, empty or nil (a decision that
   matched nothing) stayed waiting. A result of `false` or `0` is kept in

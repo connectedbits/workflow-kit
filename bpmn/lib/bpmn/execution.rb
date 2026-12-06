@@ -30,6 +30,9 @@ module BPMN
         context.process_by_id(step_id)
       elsif parent_step&.id == step_id
         parent_step # an instance of a multi-instance activity
+      elsif parent_step.is_a?(Process)
+        # Steps inside a subprocess, or an event subprocess's armed start event, are only found through it.
+        parent_step.deep_element_by_id(step_id) || context.element_by_id(step_id)
       else
         # Steps inside a subprocess are only found through it.
         (parent_step.element_by_id(step_id) if parent_step.is_a?(SubProcess)) || context.element_by_id(step_id)
@@ -114,6 +117,21 @@ module BPMN
       return if ended? # an interrupting boundary event may already have fired
 
       multi_instance_body? ? start_instances : continue
+    end
+
+    # Arms an event subprocess's start event in this scope: it waits for its
+    # trigger. Returns its execution.
+    def arm(start_event)
+      Execution.new(context: context, step: start_event, parent: self).tap do |trigger|
+        children.push trigger
+        trigger.start
+      end
+    end
+
+    # True for the armed start event of an event subprocess, waiting in the
+    # scope around the subprocess. Its scope doesn't wait for it to end.
+    def event_trigger?
+      step.is_a?(StartEvent) && step.event_sub_process.present? && !parent&.step.equal?(step.event_sub_process)
     end
 
     # The execution of a multi-instance activity as a whole: its children
@@ -391,7 +409,7 @@ module BPMN
 
       if child.step.is_a?(BPMN::EndEvent) && child.step.is_terminate?
         @status = "terminated"
-      elsif children.any? { |c| !c.ended? } || tokens_in_flight?
+      elsif children.any? { |c| !c.ended? && !c.event_trigger? } || tokens_in_flight?
         return
       end
 
@@ -515,13 +533,14 @@ module BPMN
     # for any.
     def catcher_for(name, &names)
       catches = lambda do |candidates|
-        events = candidates.select { |child| child.waiting? && child.step.is_a?(BoundaryEvent) }
+        events = candidates.select { |child| child.waiting? && (child.step.is_a?(BoundaryEvent) || child.event_trigger?) }
         events.find { |child| names.(child.step).include?(name) } || events.find { |child| names.(child.step).include?(nil) }
       end
 
       scope = self
       while scope.parent
-        found = catches.(scope.parent.children.select { |child| child.attached_to.equal?(scope) })
+        found = catches.(scope.parent.children.select { |child| child.attached_to.equal?(scope) }) ||
+                catches.(scope.parent.children.select(&:event_trigger?))
         return found if found
 
         scope = scope.parent

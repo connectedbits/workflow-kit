@@ -124,14 +124,52 @@ module BPMN
   end
 
   class StartEvent < Event
+    attr_accessor :is_interrupting, :event_sub_process
+
+    def initialize(attributes = {})
+      super(attributes.except(:is_interrupting))
+
+      @is_interrupting = attributes[:is_interrupting] != "false"
+    end
 
     def is_catching?
       true
     end
 
+    # The start event of an event subprocess waits, armed, in the scope
+    # around it (see Execution#arm) until its trigger.
     def execute(execution)
       super
-      leave(execution)
+      if execution.event_trigger?
+        execution.wait
+        execution.check_conditions if is_conditional?
+      else
+        leave(execution)
+      end
+    end
+
+    # Its trigger starts the event subprocess. An interrupting one first ends
+    # everything else in the scope; a non-interrupting one runs alongside,
+    # and arms again unless it's a timer, which fires once.
+    def signal(execution)
+      scope = execution.parent
+      scope.children.each { |child| child.terminate unless child.equal?(execution) || child.ended? } if is_interrupting
+      execution.status = "started"
+      execution.end
+      Execution.new(context: execution.context, step: event_sub_process, parent: scope, start_event_id: id).tap do |sub_process|
+        scope.children.push sub_process
+        sub_process.start
+      end
+      rearm(execution) unless is_interrupting || is_timer?
+    end
+
+    private
+
+    def rearm(execution)
+      return if execution.parent.ended?
+
+      rearmed = execution.parent.arm(self)
+      rearmed.condition_disarmed = true if is_conditional?
     end
   end
 

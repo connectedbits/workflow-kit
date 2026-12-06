@@ -95,6 +95,7 @@ module BPMN
 
           if element.is_a?(SubProcess)
             element.wire_references(definitions)
+            element.start_events.each { |start_event| start_event.event_sub_process = element } if element.triggered_by_event?
           end
 
         elsif element.is_a?(SequenceFlow)
@@ -110,6 +111,16 @@ module BPMN
       elements[id]
     end
 
+    # An element here or in any subprocess below.
+    def deep_element_by_id(id)
+      element_by_id(id) || sub_processes.lazy.filter_map { |sub_process| sub_process.deep_element_by_id(id) }.first
+    end
+
+    # The subprocesses started by an event rather than a flow.
+    def event_sub_processes
+      sub_processes.select(&:triggered_by_event?)
+    end
+
     def elements_by_type(type)
       elements.select { |e| e.class == type }
     end
@@ -118,7 +129,11 @@ module BPMN
       start_events.find { |se| se.event_definitions.empty? }
     end
 
+    # Arms the event subprocesses in this scope, then starts at the start
+    # event asked for, or the one without an event definition.
     def execute(execution)
+      event_sub_processes.each { |sub_process| sub_process.start_events.each { |start_event| execution.arm(start_event) } }
+
       if execution.start_event_id
         start_event = element_by_id(execution.start_event_id)
         raise ExecutionError.new("Start event #{execution.start_event_id} not found in process #{id}.") unless start_event.is_a?(StartEvent)
@@ -152,9 +167,12 @@ module BPMN
       super(attributes.except(:triggered_by_event, :attachments))
 
       @is_executable = false
-      @sub_processes = []
       @triggered_by_event = attributes[:triggered_by_event]
       @attachments = []
+    end
+
+    def triggered_by_event?
+      triggered_by_event.to_s == "true"
     end
 
     def execution_ended(execution)
