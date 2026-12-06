@@ -47,15 +47,23 @@ module FEEL
       !blank?
     end
 
+    # Numbers that aren't whole come out as Floats (see FEEL::Number).
     def evaluate(variables = {})
       validate!
-      tree.eval(functions.merge(variables))
+      Number.external(tree.eval(scope(variables)))
     end
 
+    # Functions supplied from Ruby, configured or passed as variables, get
+    # Integers and Floats rather than FEEL's BigDecimals.
     def functions
       builtins = LiteralExpression.builtin_functions
-      custom = (FEEL.config.functions || {})
+      custom = (FEEL.config.functions || {}).transform_values { |function| Number.external_function(function) }
       ActiveSupport::HashWithIndifferentAccess.new(builtins.merge(custom))
+    end
+
+    # The names an expression sees: the functions, then the variables.
+    def scope(variables)
+      functions.merge(variables.to_h.transform_values { |value| value.is_a?(Proc) ? Number.external_function(value) : value })
     end
 
     def named_functions
@@ -109,7 +117,7 @@ module FEEL
         # Conversion functions
         "string":           ->(from) {
           return if from.nil?
-          from.to_s
+          from.is_a?(Numeric) && !from.is_a?(ActiveSupport::Duration) ? Number.to_text(from) : from.to_s
         },
         "number":           ->(from) {
           return if from.nil?
@@ -268,7 +276,7 @@ module FEEL
         },
         "mean":             ->(list) {
           return if list.nil?
-          list.sum / list.length
+          Number.divide(list.sum, list.length)
         },
         "median":           ->(list) {
           return if list.nil?

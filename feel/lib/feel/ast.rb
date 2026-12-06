@@ -113,12 +113,9 @@ module FEEL
         @text = text
       end
 
+      # A decimal, never a Float: 0.1 is exactly one tenth.
       def eval(_context = {})
-        if @text.include?(".")
-          @text.to_f
-        else
-          @text.to_i
-        end
+        Number.result(@text.match?(/[.eE]/) ? BigDecimal(@text) : @text.to_i)
       end
     end
 
@@ -223,7 +220,9 @@ module FEEL
 
       def add(left, right)
         case [type_of(left), type_of(right)]
-        when [:number, :number], [:string, :string], [:duration, :duration],
+        when [:number, :number]
+          Number.add(left, right)
+        when [:string, :string], [:duration, :duration],
              [:date, :duration], [:date_time, :duration], [:time, :duration]
           left + right
         when [:duration, :date], [:duration, :date_time], [:duration, :time]
@@ -234,7 +233,9 @@ module FEEL
 
       def subtract(left, right)
         case [type_of(left), type_of(right)]
-        when [:number, :number], [:duration, :duration],
+        when [:number, :number]
+          Number.subtract(left, right)
+        when [:duration, :duration],
              [:date, :duration], [:date_time, :duration], [:time, :duration]
           left - right
         when [:date, :date], [:date, :date_time], [:date_time, :date], [:date_time, :date_time]
@@ -303,8 +304,13 @@ module FEEL
 
       def multiply(left, right)
         case [type_of(left), type_of(right)]
-        when [:number, :number], [:duration, :number], [:number, :duration]
-          left * right
+        when [:number, :number]
+          Number.multiply(left, right)
+        # Durations get Integers and Floats, as before decimals (see Number).
+        when [:duration, :number]
+          left * Number.external(right)
+        when [:number, :duration]
+          right * Number.external(left)
         end
       end
 
@@ -313,10 +319,12 @@ module FEEL
         return if right.respond_to?(:zero?) && right.zero?
 
         case [type_of(left), type_of(right)]
-        when [:number, :number], [:duration, :duration]
+        when [:number, :number]
+          Number.divide(left, right)
+        when [:duration, :duration]
           left / right
         when [:duration, :number]
-          divide_duration(left, right)
+          divide_duration(left, Number.external(right))
         end
       end
 
@@ -338,15 +346,16 @@ module FEEL
       def power(base, exponent)
         return unless type_of(base) == :number && type_of(exponent) == :number
         return unless exponent.between?(-999_999_999, 999_999_999)
-        # Ruby raises ZeroDivisionError for 0 ** -1; the result has no value.
-        return if base.zero? && exponent.negative?
 
-        base**exponent
+        Number.power(base, exponent)
       end
 
       # DMN 1.5 Table 62: -e is e * -1, so it applies to numbers and durations.
       def negate(value)
-        -value if %i[number duration].include?(type_of(value))
+        case type_of(value)
+        when :number then Number.negate(value)
+        when :duration then -value
+        end
       end
     end
 

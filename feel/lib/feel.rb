@@ -15,6 +15,7 @@ module FEEL
 end
 
 require "feel/configuration"
+require "feel/number"
 require "feel/ast"
 require "feel/transform"
 require "feel/parser"

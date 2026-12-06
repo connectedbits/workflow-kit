@@ -84,6 +84,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   required decisions to the `variables` hash passed in. So a BPMN business
   rule task, which passes the process's variables, no longer adds them there
   behind its back; its result, its own decision's, is unchanged.
+- FEEL: numbers are decimals, as DMN 1.5 says ("equivalent to Java
+  BigDecimal with MathContext DECIMAL 128"): arithmetic is exact to 34
+  significant digits, rounded half even, so `0.1 + 0.2 = 0.3` is true and
+  `7 / 2` is `3.5` instead of `3`. Results still come out as an `Integer` when
+  whole and a `Float` otherwise, never a `BigDecimal`, `Rational` or
+  `Complex`, so `2 ** -1` is `0.5` and `(-8) ** 0.5` is null. A whole decimal
+  is an `Integer`: `1.0` and `2.5 * 2` return `1` and `5`. Functions supplied
+  from Ruby, configured or passed as variables, get `Integer`s and `Float`s
+  too. A number beyond decimal128's range is null.
 
 ### Fixed
 
@@ -139,6 +148,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and no longer depends on them. XmlHasher keeps the settings of its first
   parse, so an application that used XmlHasher with other settings first
   made DMN and BPMN misread their XML.
+- FEEL: `10 ** 999999999` is null at once, instead of building a
+  billion-digit number and hanging the thread. Expressions from DMN and BPMN
+  models could trigger this.
+- FEEL: `mean()` no longer truncates, so `mean([1, 2])` is `1.5`, and
+  `string()` writes decimals plainly, e.g. `"0.3"`.
 
 ## [0.5.0] - 2026-05-13
 
