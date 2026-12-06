@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# FEEL with no ActiveSupport loaded (see run.rb).
+# FEEL with no ActiveSupport loaded (see ../../test/without_active_support.rb).
 def check(text, expected, variables = {})
   actual = FEEL.evaluate(text, variables: variables)
   raise "#{text}: expected #{expected.inspect}, got #{actual.inspect}" unless actual == expected

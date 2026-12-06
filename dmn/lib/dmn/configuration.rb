@@ -5,7 +5,7 @@ module DMN
     attr_accessor :functions, :strict
 
     def initialize
-      @functions = HashWithIndifferentAccess.new
+      @functions = {}
       @strict = false
     end
   end

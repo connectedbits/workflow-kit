@@ -34,10 +34,10 @@ module DMN
         },
       }
       result = decision.evaluate(variables)
-      _(result[:period_begin]).must_be_kind_of(Date)
-      _(result[:period_begin]).must_equal(Date.new(2018, 01, 04))
-      _(result[:period_duration]).must_equal(FEEL::Duration.parse("P3M"))
-      _(result[:period_duration].to_months).must_equal(3)
+      _(result["period_begin"]).must_be_kind_of(Date)
+      _(result["period_begin"]).must_equal(Date.new(2018, 01, 04))
+      _(result["period_duration"]).must_equal(FEEL::Duration.parse("P3M"))
+      _(result["period_duration"].to_months).must_equal(3)
     end
   end
 end

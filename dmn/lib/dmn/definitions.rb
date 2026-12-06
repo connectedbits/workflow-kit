@@ -186,7 +186,7 @@ module DMN
     def collect_inputs(variables, inputs = {}, seen = Set.new)
       return inputs unless seen.add?(namespace)
 
-      variables = variables.to_h.with_indifferent_access
+      variables = DMN.named(variables.to_h)
       own = inputs[namespace] ||= {}
       input_data.each { |data| own[data.name] = variables[data.name] if variables.key?(data.name) && !own.key?(data.name) }
       linked_imports.each do |import, model|
@@ -199,7 +199,7 @@ module DMN
     # The model's business knowledge models and decision services, for the
     # models that import it.
     def exports
-      ActiveSupport::HashWithIndifferentAccess.new.tap do |exports|
+      {}.tap do |exports|
         (business_knowledge_models + decision_services).each { |element| exports[element.name] = functions[element.name] }
       end
     end
@@ -250,7 +250,7 @@ module DMN
     # name, those of imported models, and the model's types. They close over
     # this same hash, so each can call the others.
     def functions
-      @functions ||= ActiveSupport::HashWithIndifferentAccess.new.tap do |functions|
+      @functions ||= {}.tap do |functions|
         functions[FEEL::TYPES] = types
         linked_imports.each do |import, model|
           if import.named?
@@ -325,7 +325,7 @@ module DMN
       decision = model&.decisions&.find { |element| element.id == decision_id } or return
 
       value = model.imported_value(decision_id, inputs)
-      target = import.named? ? (scope[import.name] ||= ActiveSupport::HashWithIndifferentAccess.new) : scope
+      target = import.named? ? (scope[import.name] ||= {}) : scope
       target[decision.variable_name] = value
     end
   end

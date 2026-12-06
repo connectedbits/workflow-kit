@@ -68,9 +68,9 @@ module DMN
       types && !type_ref.to_s.strip.empty? ? types.coerce(value, type_ref) : value
     end
 
-    # A copy of a scope to add names to, read by name as string or symbol.
+    # A copy of a scope to add names to (see DMN.named).
     def scope(scope, names = {})
-      ActiveSupport::HashWithIndifferentAccess.new(scope).merge!(names)
+      DMN.named(scope).merge!(DMN.named(names))
     end
 
     def boolean?(value)

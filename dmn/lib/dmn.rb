@@ -2,10 +2,8 @@
 
 require_relative "dmn/version"
 
-require "logger" # Required for Rails 7.0 and below compatibility, see https://github.com/rails/rails/commit/0f5e7a66143
-require "active_support"
-require "active_support/time"
-require "active_support/core_ext/hash/indifferent_access"
+require "json"
+require "set"
 
 require "feel"
 
@@ -88,6 +86,13 @@ module DMN
     when Array then value.map { |item| deep_symbolize_keys(item) }
     else value
     end
+  end
+
+  # A hash whose names are Strings, as FEEL names are: a key given as a
+  # Symbol becomes its String. Only the top level: FEEL finds a nested
+  # context's entries by either.
+  def self.named(hash)
+    hash.to_h { |key, value| [key.is_a?(Symbol) ? key.to_s : key, value] }
   end
 
   # A list: nil is empty, a list is itself, and anything else (a hash, for

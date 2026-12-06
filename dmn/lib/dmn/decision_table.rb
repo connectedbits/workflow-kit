@@ -138,7 +138,7 @@ module DMN
       outputs.each_with_index.to_h do |output, index|
         name = (output.name unless output.name.to_s.strip.empty?) || (default_output_name if outputs.one?) || index.to_s
         [name, output.default_output_entry&.evaluate_feel(variables)]
-      end.with_indifferent_access
+      end
     end
   end
 end

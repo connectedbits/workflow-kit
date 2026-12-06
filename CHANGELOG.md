@@ -214,6 +214,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `now()` and `today()` follow `Time.current` (the app's `Time.zone`) when
   ActiveSupport is there. `FEEL.config.functions` is a plain Hash; its names
   may be Strings or Symbols.
+- DMN: no longer depends on ActiveSupport. A decision's result is a plain
+  Hash with String keys (`result["score"]`), not a HashWithIndifferentAccess,
+  so a Symbol (`result[:score]`) no longer finds it. Variables may still be
+  named by Symbols. `DMN.config.functions` is a plain Hash.
 - The gems use plain Ruby for what ActiveSupport's core extensions did
   (`present?`, `blank?`, `Array.wrap`, `index_by`, `underscore`, ...), and
   load only the ActiveSupport they still need: durations, times and zones,
