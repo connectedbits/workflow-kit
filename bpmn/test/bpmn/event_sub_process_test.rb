@@ -130,6 +130,22 @@ module BPMN
       _(execution.child_by_step_id("End")).must_be :completed?
     end
 
+    it "should arm the event subprocesses of a called process" do
+      xml = sources.sub("</bpmn:definitions>", <<~XML + "</bpmn:definitions>")
+        <bpmn:process id="Caller" isExecutable="true">
+          <bpmn:startEvent id="CallerStart"><bpmn:outgoing>ToCall</bpmn:outgoing></bpmn:startEvent>
+          <bpmn:sequenceFlow id="ToCall" sourceRef="CallerStart" targetRef="Call" />
+          <bpmn:callActivity id="Call" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0">
+            <bpmn:extensionElements><zeebe:calledElement processId="Order" /></bpmn:extensionElements>
+            <bpmn:incoming>ToCall</bpmn:incoming>
+          </bpmn:callActivity>
+        </bpmn:process>
+      XML
+      caller = BPMN.new(xml).start(process_id: "Caller")
+      caller.throw_message("Cancel")
+      _(tasks(caller)).must_equal %w[Refund]
+    end
+
     it "should stay armed through serialization" do
       restored = BPMN.new(sources).restore(execution.serialize)
       restored.throw_message("Cancel")

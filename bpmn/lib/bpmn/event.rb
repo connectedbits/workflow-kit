@@ -121,6 +121,27 @@ module BPMN
     def execute(execution)
       event_definitions.each { |event_definition| event_definition.execute(execution) }
     end
+
+    # Whether a catching event that just fired waits for its trigger again,
+    # as in Zeebe: a non-interrupting one does while its scope is active,
+    # except a timer, which only repeats through a cycle.
+    def rearms?(execution)
+      !interrupting? && (!is_timer? || timer_event_definition.repeats?(execution))
+    end
+
+    def interrupting?
+      true
+    end
+
+    private
+
+    # Carries over to a re-armed event what its previous firing leaves: a
+    # condition must turn false before firing again; a cycle timer is due an
+    # interval after the last time.
+    def carry_over(previous, rearmed)
+      rearmed.condition_disarmed = true if is_conditional?
+      timer_event_definition.repeat(previous, rearmed) if is_timer?
+    end
   end
 
   class StartEvent < Event
@@ -161,7 +182,11 @@ module BPMN
         scope.children.push sub_process
         sub_process.start
       end
-      rearm(execution) unless is_interrupting || (is_timer? && !timer_event_definition.repeats?(execution))
+      rearm(execution) if rearms?(execution)
+    end
+
+    def interrupting?
+      is_interrupting
     end
 
     private
@@ -169,9 +194,7 @@ module BPMN
     def rearm(execution)
       return if execution.parent.ended?
 
-      rearmed = execution.parent.arm(self)
-      rearmed.condition_disarmed = true if is_conditional?
-      timer_event_definition.repeat(execution, rearmed) if is_timer?
+      carry_over(execution, execution.parent.arm(self))
     end
   end
 
@@ -244,25 +267,22 @@ module BPMN
       execution.status = "started"
       execution.attached_to.terminate if cancel_activity
       leave(execution)
-      rearm(execution) if !cancel_activity && (is_conditional? || timer_event_definition&.repeats?(execution))
+      rearm(execution) if rearms?(execution)
+    end
+
+    def interrupting?
+      cancel_activity
     end
 
     private
 
-    # A non-interrupting conditional boundary event fires again each time its
-    # condition turns from false to true while its host is active. The fresh
-    # execution starts disarmed: it arms once the condition is false. A cycle
-    # timer fires again an interval later.
+    # Attaches the event to its host again, while the host is active.
     def rearm(execution)
       host = execution.attached_to
       return if host.nil? || host.ended?
 
-      execution.parent.execute_step(self, attached_to: host)
-      rearmed = execution.parent.children.reverse.find { |child| child.step.id == id && child.waiting? }
-      return unless rearmed
-
-      rearmed.condition_disarmed = true if is_conditional?
-      timer_event_definition.repeat(execution, rearmed) if is_timer?
+      rearmed = execution.parent.execute_step(self, attached_to: host)
+      carry_over(execution, rearmed) if rearmed.waiting?
     end
   end
 

@@ -280,6 +280,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- BPMN: a step other than a joining gateway that is reached again while
+  still active runs again; the second token joined the first execution.
+- BPMN: a non-interrupting message, signal or escalation boundary event
+  stays armed while its host is active, as in Zeebe; it fired once.
+- BPMN: a terminated activity doesn't apply its output mappings, as in
+  Zeebe; they ran, overwriting variables with what they evaluated to.
+- BPMN: a called process's event subprocesses are armed.
+- BPMN: ad-hoc subprocesses are loaded; a typo dropped them.
+- BPMN: a service task with no task type waits when run; it raised.
 - BPMN: a subprocess inside a subprocess is loaded; it was dropped.
 - BPMN: a script or business rule task completes whatever its result.
   One whose result was `false`, `0`, `""`, empty or nil (a decision that

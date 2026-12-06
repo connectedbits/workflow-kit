@@ -79,6 +79,16 @@ module BPMN
     end
   end
 
+  describe "a terminated activity" do
+    # As in Zeebe, output mappings apply when an activity completes, not
+    # when it is terminated.
+    it "should not apply its output mappings" do
+      execution = BPMN.new(fixture_source("io_mapping.bpmn")).start(variables: { order_id: "order-123", total_price: 25.0, customer: { name: "John", iban: "DE456" }, status: "pending" })
+      execution.child_by_step_id("CollectMoney").terminate
+      _(execution.variables["status"]).must_equal "pending"
+    end
+  end
+
   describe "call activity" do
     def call_sources(called_element, mappings = "")
       <<~XML

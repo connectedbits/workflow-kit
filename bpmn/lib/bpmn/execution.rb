@@ -93,8 +93,11 @@ module BPMN
       steps.each { |step| execute_step(step) }
     end
 
+    # A converging gateway gathers its tokens in one execution; any other
+    # step gets a new execution per token, so a task reached twice while
+    # active runs twice.
     def execute_step(step, attached_to: nil, sequence_flow: nil)
-      child_execution = children.find { |child| child.step.id == step.id && !child.ended? }
+      child_execution = children.find { |child| child.step.id == step.id && !child.ended? } if step.is_a?(Gateway) && step.converging?
       child_execution = Execution.new(context: context, step: step, parent: self, attached_to_id: attached_to&.id).tap { |ce| children.push ce } unless child_execution
       child_execution.tokens_in += [sequence_flow.id] if sequence_flow
       child_execution.start
@@ -607,11 +610,13 @@ module BPMN
     # What reaches the parent when this execution ends, as in Zeebe: with
     # output mappings, only those; otherwise its variables but the input
     # mappings, which are local to it. A call activity without
-    # propagateAllChildVariables passes on only its output mappings.
+    # propagateAllChildVariables passes on only its output mappings. Output
+    # mappings apply only on completion: a terminated execution passes on
+    # its variables but its inputs, such as what its children passed up.
     def propagated_variables
       return variables if multi_instance_body? # its output collection and what its instances passed on
 
-      if step&.output_mappings.present?
+      if step&.output_mappings.present? && !terminated?
         step.output_mappings.to_h { |parameter| [parameter.target, evaluate_expression(parameter.source)] }
       elsif step.is_a?(CallActivity) && !step.propagate_all_child_variables?
         {}

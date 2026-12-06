@@ -30,7 +30,7 @@ module BPMN
       @business_rule_tasks = Array.wrap(attributes[:business_rule_task]).map { |brt| BusinessRuleTask.new(brt) }
       @call_activities = Array.wrap(attributes[:call_activity]).map { |ca| CallActivity.new(ca) }
       @sub_processes = Array.wrap(attributes[:sub_process]).map { |sp| SubProcess.new(sp) }
-      @ad_hoc_sub_processes = Array.wrap(attributes[:ad_hoc_sub_processe]).map { |ahsp| AdHocSubProcess.new(ahsp) }
+      @ad_hoc_sub_processes = Array.wrap(attributes[:ad_hoc_sub_process]).map { |ahsp| AdHocSubProcess.new(ahsp) }
       @exclusive_gateways = Array.wrap(attributes[:exclusive_gateway]).map { |eg| ExclusiveGateway.new(eg) }
       @parallel_gateways = Array.wrap(attributes[:parallel_gateway]).map { |pg| ParallelGateway.new(pg) }
       @inclusive_gateways = Array.wrap(attributes[:inclusive_gateway]).map { |ig| InclusiveGateway.new(ig) }
@@ -121,6 +121,12 @@ module BPMN
       sub_processes.select(&:triggered_by_event?)
     end
 
+    # Arms the start events of this process's event subprocesses in the
+    # execution that runs it.
+    def arm_event_sub_processes(execution)
+      event_sub_processes.each { |sub_process| sub_process.start_events.each { |start_event| execution.arm(start_event) } }
+    end
+
     def elements_by_type(type)
       elements.select { |e| e.class == type }
     end
@@ -132,7 +138,7 @@ module BPMN
     # Arms the event subprocesses in this scope, then starts at the start
     # event asked for, or the one without an event definition.
     def execute(execution)
-      event_sub_processes.each { |sub_process| sub_process.start_events.each { |start_event| execution.arm(start_event) } }
+      arm_event_sub_processes(execution)
 
       if execution.start_event_id
         start_event = element_by_id(execution.start_event_id)
@@ -185,7 +191,6 @@ module BPMN
   end
 
   class CallActivity < Activity
-    attr_reader :process_id
 
     # Whether the called process starts with a copy of the caller's
     # variables, before the input mappings. Zeebe's default is yes.
@@ -200,16 +205,17 @@ module BPMN
     end
 
     def execute(execution)
-      @process_id = execution.evaluate_expression(extension_elements&.called_element&.process_id)
+      process_id = execution.evaluate_expression(extension_elements&.called_element&.process_id)
 
       execution.wait
 
-      process = execution.context.process_by_id(@process_id) if @process_id
+      process = execution.context.process_by_id(process_id) if process_id
       return unless process
 
       start_event = process.default_start_event
       raise ExecutionError.new("Called process #{process.id} has no start event without an event definition.") if start_event.blank?
 
+      process.arm_event_sub_processes(execution)
       execution.execute_step(start_event)
     end
   end

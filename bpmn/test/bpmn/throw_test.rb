@@ -132,6 +132,14 @@ module BPMN
         _(sub.child_by_step_id("AfterWarn")).must_be :waiting?
         _(sub).wont_be :ended?
       end
+
+      # As in Zeebe, a non-interrupting boundary event stays armed while its
+      # host is active.
+      it "should catch it again" do
+        sub.child_by_step_id("AfterWarn").throw_escalation("Escalation_Warning")
+        _(execution.children_by_step_id("Noted").count(&:waiting?)).must_equal 2
+        _(execution.children_by_step_id("Warned").count(&:waiting?)).must_equal 1
+      end
     end
 
     describe "an error thrown at a task" do
