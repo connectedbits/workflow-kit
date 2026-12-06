@@ -31,6 +31,15 @@ Minitest::Reporters.use!(
 class Minitest::Spec
   include ActiveSupport::Testing::TimeHelpers
 
+  # Runs the block with FEEL.config.ruby_values set to `kind`.
+  def with_ruby_values(kind)
+    previous = FEEL.config.ruby_values
+    FEEL.config.ruby_values = kind
+    yield
+  ensure
+    FEEL.config.ruby_values = previous
+  end
+
   before :each do
   end
 

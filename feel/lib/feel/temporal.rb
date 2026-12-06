@@ -354,16 +354,44 @@ module FEEL
       to_s
     end
 
-    # A TimeWithZone for a zone ID, otherwise a DateTime (UTC when local).
-    def to_ruby
-      second = Rational(@time.second.to_s)
-      if zone
-        ActiveSupport::TimeZone[zone].local(year, month, day, hour, minute, second)
+    # A Ruby Time: in its zone when it has a zone ID, otherwise at its
+    # offset, UTC when local.
+    def to_time
+      if zone && (tz = Temporal.zone(zone))
+        ::Time.new(year, month, day, hour, minute, ruby_second, tz)
       else
-        ::DateTime.new(year, month, day, hour, minute, second, Rational(offset || 0, 86_400))
+        ::Time.new(year, month, day, hour, minute, ruby_second, offset || 0)
+      end
+    end
+
+    # A Ruby DateTime, at its offset (its zone's, for a zone ID), UTC when
+    # local.
+    def to_datetime
+      ::DateTime.new(year, month, day, hour, minute, ruby_second, Rational(utc_offset || 0, 86_400))
+    end
+
+    def to_date
+      @date
+    end
+
+    # A TimeWithZone for a zone ID, otherwise a DateTime (UTC when local).
+    # Needs ActiveSupport.
+    def to_active_support
+      raise NotImplementedError, "to_active_support needs ActiveSupport" unless defined?(ActiveSupport::TimeZone)
+
+      if zone
+        ActiveSupport::TimeZone[zone].local(year, month, day, hour, minute, ruby_second)
+      else
+        ::DateTime.new(year, month, day, hour, minute, ruby_second, Rational(offset || 0, 86_400))
       end
     rescue StandardError
       self
+    end
+
+    private
+
+    def ruby_second
+      Rational(@time.second.to_s)
     end
   end
 
@@ -501,7 +529,25 @@ module FEEL
       to_s
     end
 
-    def to_ruby
+    # The length in seconds, an Integer when whole, otherwise a Float. A years
+    # and months duration has no fixed length, so it raises ArgumentError.
+    def to_seconds
+      raise ArgumentError, "#{self} is years and months, which have no fixed number of seconds" if years_months?
+
+      Value.to_ruby(@value)
+    end
+
+    # The number of months. A days and time duration raises ArgumentError.
+    def to_months
+      raise ArgumentError, "#{self} is days and time, not months" unless years_months?
+
+      @value
+    end
+
+    # An ActiveSupport::Duration of the same parts. Needs ActiveSupport.
+    def to_active_support
+      raise NotImplementedError, "to_active_support needs ActiveSupport" unless defined?(ActiveSupport::Duration)
+
       parts = self.parts
       if years_months?
         ActiveSupport::Duration.years(parts[:years]) + ActiveSupport::Duration.months(parts[:months])

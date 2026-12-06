@@ -7,9 +7,11 @@ module FEEL
     module_function
 
     # A value for Ruby, also inside lists and contexts: a BigDecimal is an
-    # Integer when whole, otherwise a Float; a date and time a DateTime, or a
-    # TimeWithZone when it has a zone ID; a duration an
-    # ActiveSupport::Duration. A time of day stays a TimeOfDay.
+    # Integer when whole, otherwise a Float; a date a Date. A date and time,
+    # a duration and a time of day stay FEEL's own, unless
+    # FEEL.config.ruby_values is :active_support: then a date and time is a
+    # DateTime, or a TimeWithZone when it has a zone ID, and a duration an
+    # ActiveSupport::Duration.
     def to_ruby(value)
       case value
       when BigDecimal then value.frac.zero? ? value.to_i : value.to_f
@@ -17,7 +19,7 @@ module FEEL
       when Hash then value.transform_values { |item| to_ruby(item) }
       when FEEL::Range then value.map_endpoints { |endpoint| to_ruby(endpoint) }
       when FEEL::Function then function_to_ruby(value)
-      when FEEL::DateAndTime, FEEL::Duration then value.to_ruby
+      when FEEL::DateAndTime, FEEL::Duration then FEEL.config.ruby_values == :active_support ? value.to_active_support : value
       else value
       end
     end

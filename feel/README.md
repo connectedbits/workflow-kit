@@ -63,25 +63,35 @@ DMN.evaluate('reverse("Hello World!")', functions:)
 # => "!dlroW olleH"
 ```
 
-Dates, times and durations go in and come out as Ruby values. A
-`Date` is a date; a `Time`, `DateTime` or `ActiveSupport::TimeWithZone` is a
-date and time; an `ActiveSupport::Duration` is a duration. A date and time
-comes out as a `DateTime`, or an `ActiveSupport::TimeWithZone` when it has a
-zone like `@Europe/Paris`. Ruby has no time of day without a date, so a FEEL
-time comes out as a `FEEL::TimeOfDay` (pass one in the same way).
+A date comes out as a Ruby `Date`. Ruby has no type for a date and time
+with a zone ID, a duration, or a time of day without a date, so those come
+out as FEEL's own `FEEL::DateAndTime`, `FEEL::Duration` and
+`FEEL::TimeOfDay`. They compare, print as ISO 8601 and write that to JSON,
+and convert: `DateAndTime#to_time` (in its zone, for a zone ID like
+`@Europe/Paris`), `#to_datetime` and `#to_date`; `Duration#to_seconds` for
+days and time, and `#to_months` for years and months.
 
 ```ruby
 FEEL.evaluate('date("2024-01-31") + duration("P1D")')
 # => Thu, 01 Feb 2024
 FEEL.evaluate('time("10:30:00+02:00")')
 # => 10:30:00+02:00 (a FEEL::TimeOfDay)
-FEEL.evaluate("due - today()", variables: { due: Date.new(2030, 1, 1) })
-# => an ActiveSupport::Duration of days
+FEEL.evaluate("due - today()", variables: { due: Date.new(2030, 1, 1) }).to_seconds
+# => the seconds until then
 ```
 
-FEEL keeps its two kinds of duration apart: years and months, and days and
-time. An `ActiveSupport::Duration` that mixes them, like `1.month + 1.day`,
-becomes days and time, counting its seconds.
+In an app with ActiveSupport, `FEEL.config.ruby_values = :active_support`
+gives a date and time as a `DateTime`, or an `ActiveSupport::TimeWithZone`
+when it has a zone ID, and a duration as an `ActiveSupport::Duration`, to
+the caller and to Ruby functions. Either way, `#to_active_support` converts
+one value.
+
+Going in, a `Date` is a date; a `Time`, `DateTime` or
+`ActiveSupport::TimeWithZone` a date and time; an `ActiveSupport::Duration`
+a duration; and FEEL's own values themselves. FEEL keeps its two kinds of
+duration apart: years and months, and days and time. An
+`ActiveSupport::Duration` that mixes them, like `1.month + 1.day`, becomes
+days and time, counting its seconds.
 
 To evaluate a unary tests:
 

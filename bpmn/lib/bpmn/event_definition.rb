@@ -297,7 +297,11 @@ module BPMN
     end
 
     def to_duration(value)
-      value.is_a?(String) ? ActiveSupport::Duration.parse(value) : value
+      case value
+      when String         then ActiveSupport::Duration.parse(value)
+      when FEEL::Duration then value.to_active_support
+      else                     value
+      end
     end
 
     # The cycle: a Cron, or its count (nil without end), start time (or

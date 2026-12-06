@@ -50,7 +50,7 @@ module FEEL
 
       it "should bind the temporal conversion functions" do
         _(evaluate('date(from: "2012-12-25")')).must_equal Date.new(2012, 12, 25)
-        _(evaluate('duration(from: "P1Y")')).must_equal 1.year
+        _(evaluate('duration(from: "P1Y")')).must_equal Duration.parse("P1Y")
         _(evaluate('date and time(from: "2012-12-24T23:59:00")').day).must_equal 24
       end
 

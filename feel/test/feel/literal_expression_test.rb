@@ -133,19 +133,31 @@ module FEEL
 
         it "should eval date and times" do
           value = LiteralExpression.new(text: 'date and time("2017-06-23T04:25:12")').evaluate
-          _(value.class).must_equal DateTime
-          _(value.year).must_equal 2017
-          _(value.month).must_equal 6
-          _(value.day).must_equal 23
-          _(value.hour).must_equal 4
-          _(value.min).must_equal 25
-          _(value.sec).must_equal 12
+          _(value).must_be_kind_of DateAndTime
+          _(value.to_s).must_equal "2017-06-23T04:25:12"
+          _(value.to_datetime).must_equal DateTime.new(2017, 6, 23, 4, 25, 12)
+        end
+
+        it "should eval date and times as DateTimes for ActiveSupport" do
+          with_ruby_values(:active_support) do
+            value = LiteralExpression.new(text: 'date and time("2017-06-23T04:25:12")').evaluate
+            _(value.class).must_equal DateTime
+            _(value).must_equal DateTime.new(2017, 6, 23, 4, 25, 12)
+          end
         end
 
         it "should eval durations" do
           value = LiteralExpression.new(text: 'duration("PT6H")').evaluate
-          _(value.class).must_equal ActiveSupport::Duration
-          _(value / 1.hour).must_equal 6
+          _(value).must_equal Duration.parse("PT6H")
+          _(value.to_seconds).must_equal 21_600
+        end
+
+        it "should eval durations as ActiveSupport::Durations for ActiveSupport" do
+          with_ruby_values(:active_support) do
+            value = LiteralExpression.new(text: 'duration("PT6H")').evaluate
+            _(value.class).must_equal ActiveSupport::Duration
+            _(value / 1.hour).must_equal 6
+          end
         end
 
         it "should support date math" do
@@ -184,11 +196,11 @@ module FEEL
         end
 
         it "should eval @ literal date-times" do
-          _(LiteralExpression.new(text: '@"2020-04-06T08:00:00"').evaluate).must_be_kind_of DateTime
+          _(LiteralExpression.new(text: '@"2020-04-06T08:00:00"').evaluate).must_be_kind_of DateAndTime
         end
 
         it "should eval @ literal durations" do
-          _(LiteralExpression.new(text: '@"P5D"').evaluate).must_equal 5.days
+          _(LiteralExpression.new(text: '@"P5D"').evaluate).must_equal Duration.parse("P5D")
         end
       end
 
@@ -382,10 +394,10 @@ module FEEL
         end
 
         it "should subtract dates and dates and times to a duration" do
-          _(LiteralExpression.new(text: 'date("2020-01-02") - date("2020-01-01")').evaluate).must_equal 1.day
-          _(LiteralExpression.new(text: 'date and time("2020-01-01T06:30:00Z") - date("2020-01-01")').evaluate).must_equal 6.hours + 30.minutes
-          _(LiteralExpression.new(text: 'date("2020-01-01") - date and time("2020-01-01T06:00:00Z")').evaluate).must_equal(-6.hours)
-          _(LiteralExpression.new(text: '(date("2020-01-02") - date("2020-01-01")) + duration("P1D")').evaluate).must_equal 2.days
+          _(LiteralExpression.new(text: 'date("2020-01-02") - date("2020-01-01")').evaluate).must_equal Duration.parse("P1D")
+          _(LiteralExpression.new(text: 'date and time("2020-01-01T06:30:00Z") - date("2020-01-01")').evaluate).must_equal Duration.parse("PT6H30M")
+          _(LiteralExpression.new(text: 'date("2020-01-01") - date and time("2020-01-01T06:00:00Z")').evaluate).must_equal Duration.parse("-PT6H")
+          _(LiteralExpression.new(text: '(date("2020-01-02") - date("2020-01-01")) + duration("P1D")').evaluate).must_equal Duration.parse("P2D")
         end
 
         # A date is at UTC midnight, and only one side has an offset.
@@ -394,34 +406,34 @@ module FEEL
         end
 
         it "should subtract times to a duration" do
-          _(LiteralExpression.new(text: 'time("10:00:00") - time("09:00:00")').evaluate).must_equal 1.hour
-          _(LiteralExpression.new(text: 'time("10:00:00.5") - time("10:00:00")').evaluate).must_equal 0.5.seconds
+          _(LiteralExpression.new(text: 'time("10:00:00") - time("09:00:00")').evaluate).must_equal Duration.parse("PT1H")
+          _(LiteralExpression.new(text: 'time("10:00:00.5") - time("10:00:00")').evaluate).must_equal Duration.parse("PT0.5S")
         end
 
         it "should treat a TimeWithZone as a date and time on either side" do
           timestamp = Time.zone.parse("2020-01-01T01:00:00Z")
           variables = { ts: timestamp }
-          _(LiteralExpression.new(text: 'ts - date and time("2020-01-01T00:00:00Z")').evaluate(variables)).must_equal 1.hour
-          _(LiteralExpression.new(text: 'date and time("2020-01-01T00:00:00Z") - ts').evaluate(variables)).must_equal(-1.hour)
-          _(LiteralExpression.new(text: 'ts - date("2020-01-01")').evaluate(variables)).must_equal 1.hour
+          _(LiteralExpression.new(text: 'ts - date and time("2020-01-01T00:00:00Z")').evaluate(variables)).must_equal Duration.parse("PT1H")
+          _(LiteralExpression.new(text: 'date and time("2020-01-01T00:00:00Z") - ts').evaluate(variables)).must_equal Duration.parse("-PT1H")
+          _(LiteralExpression.new(text: 'ts - date("2020-01-01")').evaluate(variables)).must_equal Duration.parse("PT1H")
         end
 
         it "should keep a date a date when adding a time duration" do
           _(LiteralExpression.new(text: 'date("2020-01-01") + duration("PT1H")').evaluate).must_equal Date.new(2020, 1, 1)
           _(LiteralExpression.new(text: 'date("2020-01-01") + duration("PT25H")').evaluate).must_equal Date.new(2020, 1, 2)
           _(LiteralExpression.new(text: 'date("2020-01-01") - duration("PT1H")').evaluate).must_equal Date.new(2019, 12, 31)
-          _(LiteralExpression.new(text: '(date and time("2020-01-01T00:00:00Z") + duration("PT1H")) - date("2020-01-01")').evaluate).must_equal 1.hour
+          _(LiteralExpression.new(text: '(date and time("2020-01-01T00:00:00Z") + duration("PT1H")) - date("2020-01-01")').evaluate).must_equal Duration.parse("PT1H")
         end
 
         it "should multiply and divide durations by numbers" do
-          _(LiteralExpression.new(text: 'duration("P1D") * 2').evaluate).must_equal 2.days
-          _(LiteralExpression.new(text: '2 * duration("P1D")').evaluate).must_equal 2.days
-          _(LiteralExpression.new(text: 'duration("P2D") / 2').evaluate).must_equal 1.day
+          _(LiteralExpression.new(text: 'duration("P1D") * 2').evaluate).must_equal Duration.parse("P2D")
+          _(LiteralExpression.new(text: '2 * duration("P1D")').evaluate).must_equal Duration.parse("P2D")
+          _(LiteralExpression.new(text: 'duration("P2D") / 2').evaluate).must_equal Duration.parse("P1D")
           _(LiteralExpression.new(text: 'duration("P2D") / duration("P1D")').evaluate).must_equal 2
         end
 
         it "should negate a duration" do
-          _(LiteralExpression.new(text: '-(duration("P1D"))').evaluate).must_equal(-1.day)
+          _(LiteralExpression.new(text: '-(duration("P1D"))').evaluate).must_equal Duration.parse("-P1D")
         end
 
         it "should concatenate strings" do
@@ -1708,8 +1720,8 @@ module FEEL
         it "should eval now as a date and time" do
           travel_to Time.utc(2024, 3, 15, 10, 20, 30) do
             now = LiteralExpression.new(text: "now()").evaluate
-            _(now).must_be_kind_of DateTime
-            _(now).must_equal DateTime.new(2024, 3, 15, 10, 20, 30)
+            _(now).must_be_kind_of DateAndTime
+            _(now.to_datetime).must_equal DateTime.new(2024, 3, 15, 10, 20, 30)
           end
         end
 

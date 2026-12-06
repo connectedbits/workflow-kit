@@ -113,7 +113,7 @@ module FEEL
     describe "properties" do
       it "should have the parts of each type" do
         _(evaluate('@"2018-12-10T10:30:01.5+05:00".second')).must_equal 1.5
-        _(evaluate('@"2018-12-10T10:30:00+05:00".time offset')).must_equal 5.hours
+        _(evaluate('@"2018-12-10T10:30:00+05:00".time offset')).must_equal Duration.parse("PT5H")
         _(evaluate('@"2018-12-10T10:30:00@Etc/UTC".timezone')).must_equal "Etc/UTC"
         _(evaluate('@"2018-12-10".weekday')).must_equal 1
         _(evaluate('@"-P1Y8M".months')).must_equal(-8)
@@ -145,7 +145,7 @@ module FEEL
       it "should keep a Ruby DateTime's offset" do
         t = DateTime.new(2020, 1, 1, 10, 0, 0, "+05:00")
         _(evaluate("t.hour", t: t)).must_equal 10
-        _(evaluate("t.time offset", t: t)).must_equal 5.hours
+        _(evaluate("t.time offset", t: t)).must_equal Duration.parse("PT5H")
         _(evaluate("t", t: t)).must_equal t
       end
 
@@ -153,17 +153,56 @@ module FEEL
         _(evaluate("x.times[1] < x.times[2]", x: { times: [Time.utc(2020), Time.utc(2021)] })).must_equal true
       end
 
-      it "should give Ruby values back" do
-        _(evaluate('@"2020-01-01T10:00:00+02:00"')).must_equal DateTime.new(2020, 1, 1, 10, 0, 0, "+02:00")
-        _(evaluate('@"2020-01-01T10:00:00@Europe/Paris"')).must_be_kind_of ActiveSupport::TimeWithZone
-        _(evaluate('@"P1Y2M"')).must_equal 1.year + 2.months
-        _(evaluate('@"PT1.5S"')).must_equal 1.5.seconds
-        _(evaluate('[@"P1D"]')).must_equal [1.day]
+      it "should give FEEL's own date and times and durations back" do
+        _(evaluate('@"2020-01-01T10:00:00+02:00"')).must_equal DateAndTime.parse("2020-01-01T10:00:00+02:00")
+        _(evaluate('@"P1Y2M"')).must_equal Duration.parse("P1Y2M")
+        _(evaluate('[@"P1D"]')).must_equal [Duration.parse("P1D")]
+        _(evaluate('@"2020-01-01"')).must_equal Date.new(2020, 1, 1)
       end
 
-      it "should give Ruby functions Ruby values" do
-        FEEL.config.functions = { "hours in" => ->(d) { d.in_hours } }
+      it "should convert FEEL's date and times for Ruby" do
+        offset = evaluate('@"2020-01-01T10:00:00.5+02:00"')
+        _(offset.to_time).must_equal Time.new(2020, 1, 1, 10, 0, Rational(1, 2), "+02:00")
+        _(offset.to_time.utc_offset).must_equal 7200
+        _(offset.to_datetime).must_equal DateTime.new(2020, 1, 1, 10, 0, Rational(1, 2), "+02:00")
+        _(offset.to_date).must_equal Date.new(2020, 1, 1)
+
+        zoned = evaluate('@"2020-07-01T10:00:00@Europe/Paris"').to_time
+        _(zoned.utc_offset).must_equal 7200
+        _(zoned.zone.identifier).must_equal "Europe/Paris"
+        _(evaluate('@"2020-01-01T10:00:00@Europe/Paris"').to_datetime.offset).must_equal Rational(1, 24)
+
+        _(evaluate('@"2020-01-01T10:00:00"').to_time).must_equal Time.utc(2020, 1, 1, 10)
+      end
+
+      it "should convert FEEL's durations for Ruby" do
+        _(evaluate('@"PT1.5S"').to_seconds).must_equal 1.5
+        _(evaluate('@"P1DT1H"').to_seconds).must_equal 90_000
+        _(evaluate('@"-P1Y2M"').to_months).must_equal(-14)
+        _ { evaluate('@"P1M"').to_seconds }.must_raise ArgumentError
+        _ { evaluate('@"P1D"').to_months }.must_raise ArgumentError
+      end
+
+      it "should give ActiveSupport values back for ActiveSupport" do
+        with_ruby_values(:active_support) do
+          _(evaluate('@"2020-01-01T10:00:00+02:00"')).must_equal DateTime.new(2020, 1, 1, 10, 0, 0, "+02:00")
+          _(evaluate('@"2020-01-01T10:00:00@Europe/Paris"')).must_be_kind_of ActiveSupport::TimeWithZone
+          _(evaluate('@"P1Y2M"')).must_equal 1.year + 2.months
+          _(evaluate('@"PT1.5S"')).must_equal 1.5.seconds
+          _(evaluate('[@"P1D"]')).must_equal [1.day]
+        end
+        _(evaluate('@"P1Y2M"').to_active_support).must_equal 1.year + 2.months
+      end
+
+      it "should only take :feel or :active_support for ruby_values" do
+        _ { FEEL.config.ruby_values = :ruby }.must_raise ArgumentError
+      end
+
+      it "should give Ruby functions FEEL's values, or ActiveSupport's for ActiveSupport" do
+        FEEL.config.functions = { "hours in" => ->(d) { d.to_seconds / 3600 } }
         _(evaluate('hours in(@"P1D")')).must_equal 24
+        FEEL.config.functions = { "hours in" => ->(d) { d.in_hours } }
+        with_ruby_values(:active_support) { _(evaluate('hours in(@"P1D")')).must_equal 24 }
       ensure
         FEEL.config.functions = {}
       end

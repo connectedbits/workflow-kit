@@ -199,6 +199,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- FEEL: a date and time or a duration comes out as FEEL's own
+  `FEEL::DateAndTime` or `FEEL::Duration`, not a DateTime, TimeWithZone or
+  ActiveSupport::Duration, to callers (FEEL, DMN, BPMN) and to Ruby functions.
+  They convert: `DateAndTime#to_time` (in its zone, for a zone ID),
+  `#to_datetime`, `#to_date`; `Duration#to_seconds`, `#to_months`; and
+  `#to_active_support`. `FEEL.config.ruby_values = :active_support` gives the
+  ActiveSupport values as before. In BPMN's saved state, a duration in a
+  variable is now ISO 8601 text (`"PT1H"`), where ActiveSupport's was its
+  seconds. `DateAndTime#to_ruby` and `Duration#to_ruby` are now
+  `#to_active_support`.
 - The gems use plain Ruby for what ActiveSupport's core extensions did
   (`present?`, `blank?`, `Array.wrap`, `index_by`, `underscore`, ...), and
   load only the ActiveSupport they still need: durations, times and zones,
