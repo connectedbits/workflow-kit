@@ -24,18 +24,17 @@ module BPMN
       end
     end
 
+    # From a saved state: its JSON text, or that parsed. A parsed state is
+    # copied, not changed or shared: it is often an app's own record, such
+    # as a model's JSON attribute, which would otherwise be saved emptied.
     def self.deserialize(json, context:)
-      if json.is_a?(String)
-        attributes = JSON.parse(json)
-      else
-        attributes = json
-      end
+      attributes = json.is_a?(String) ? JSON.parse(json) : DMN.deep_named(json)
       Execution.from_json(attributes, context: context)
     end
 
     def self.from_json(attributes, context:, parent_step: nil)
-      step_id = attributes.delete("step_id")
-      step_type = attributes.delete("step_type")
+      step_id = attributes["step_id"]
+      step_type = attributes["step_type"]
       step = if step_type == "Process"
         context.process_by_id(step_id)
       elsif parent_step&.id == step_id
@@ -46,8 +45,8 @@ module BPMN
       else
         context.element_by_id(step_id)
       end
-      child_attributes = attributes.delete("children")
-      Execution.new(attributes.merge(step: step, context: context)).tap do |execution|
+      child_attributes = attributes["children"]
+      Execution.new(attributes.except("step_id", "step_type", "children").merge(step: step, context: context)).tap do |execution|
         execution.children = child_attributes.map do |ca|
           Execution.from_json(ca, context: context, parent_step: step).tap { |child| child.parent = execution }
         end if child_attributes
@@ -55,7 +54,7 @@ module BPMN
     end
 
     def gen_uid
-      rand(36**8).to_s(36)
+      SecureRandom.alphanumeric(12).downcase
     end
 
     def initialize(attributes = {})

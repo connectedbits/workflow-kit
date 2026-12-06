@@ -377,6 +377,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- BPMN: restoring from a parsed state (`BPMN.restore(sources, execution_state:
+  hash)`) no longer empties the hash: it removed each step's `step_id`,
+  `step_type` and `children`, so an app that kept the state in a record's JSON
+  attribute saved it back empty. The restored execution shares nothing with
+  the hash.
+- BPMN: a timer fires at the time `next_timer_expires_at` gives, not only
+  after it, as a timer start event does; a scheduler that woke at that time
+  found nothing to fire.
+- BPMN: execution ids are 12 random characters (`SecureRandom`), not up to 8.
 - DMN: loads on Ruby 3.0, which the gems support: an information
   requirement used hash shorthand (`{ a:, b: }`), which needs Ruby 3.1.
 - FEEL: a Ruby `DateTime` keeps its offset. With ActiveSupport before 8,
