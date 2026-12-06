@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- BPMN: timer start events, for an external scheduler:
+  `Context#next_timer_start_at` says when one next fires and
+  `Context#start_with_timers` starts the processes whose timers fired
+  since the last call. Dates, durations and cycles; a duration or a
+  cycle without a start counts from `deployed_at`.
 - BPMN: timer cycles, ISO 8601 repeating intervals as in Zeebe
   (`R3/PT10M`, `R/PT1H` without end, `R2/2030-01-01T09:00:00Z/P1D`). A
   non-interrupting boundary event or event subprocess with one fires

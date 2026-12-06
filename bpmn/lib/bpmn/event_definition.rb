@@ -204,28 +204,72 @@ module BPMN
       rearmed.timer_cycles_left = previous.timer_cycles_left && previous.timer_cycles_left - 1
     end
 
+    # For a timer start event, which nothing waits on: the first time it
+    # fires after `time`, or nil when it never does again. A date fires
+    # once; a duration once, that long after `deployed_at`; a cycle at its
+    # start, or an interval after `deployed_at` without one, then every
+    # interval for its count. Expressions see no variables.
+    def next_start_after(time, deployed_at: nil)
+      evaluate = ->(expression) { BPMN.evaluate(expression, variables: {}) }
+      if time_cycle
+        count, start, interval = parse_cycle(evaluate.(time_cycle))
+        first = start || anchor(deployed_at) + interval
+        next_firing(first, interval, count, time)
+      elsif time_date
+        due = to_time(evaluate.(time_date))
+        due if due > time
+      elsif time_duration
+        due = anchor(deployed_at) + to_duration(evaluate.(time_duration))
+        due if due > time
+      end
+    end
+
     private
 
     # When the timer is due. A date is ISO 8601 and a duration is an ISO
     # 8601 duration, or either is a FEEL expression starting with "=".
     def time_due(execution)
       if time_date
-        date = execution.evaluate_expression(time_date)
-        date.is_a?(String) ? Time.parse(date) : date.to_time
+        to_time(execution.evaluate_expression(time_date))
       elsif time_duration
-        duration = execution.evaluate_expression(time_duration)
-        Time.current + (duration.is_a?(String) ? ActiveSupport::Duration.parse(duration) : duration)
+        Time.current + to_duration(execution.evaluate_expression(time_duration))
       else
         Time.current
       end
     end
 
+    def to_time(value)
+      value.is_a?(String) ? Time.parse(value) : value.to_time
+    end
+
+    def to_duration(value)
+      value.is_a?(String) ? ActiveSupport::Duration.parse(value) : value
+    end
+
+    def anchor(deployed_at)
+      deployed_at or raise ArgumentError, "deployed_at is needed for a timer start event with a duration, or a cycle without a start."
+    end
+
     # The cycle's count (nil without end), start time (or nil) and interval.
-    # Cron expressions aren't supported.
     def cycle(execution)
-      text = execution.evaluate_expression(time_cycle).to_s.strip
+      parse_cycle(execution.evaluate_expression(time_cycle), execution: execution)
+    end
+
+    # Cron expressions aren't supported.
+    def parse_cycle(value, execution: nil)
+      text = value.to_s.strip
       match = CYCLE.match(text) or raise ExecutionError.new("Timer cycle #{text.inspect} is not an ISO 8601 repeating interval such as R3/PT10M.", execution: execution)
       [match[1].presence&.to_i, match[2] && Time.parse(match[2]), ActiveSupport::Duration.parse(match[3])]
+    end
+
+    # The first of the firings `first`, `first + interval`, ... (`count` of
+    # them, or without end) after `time`. Estimated by the interval in
+    # seconds, then corrected, as months and years vary in length.
+    def next_firing(first, interval, count, time)
+      index = first > time ? 0 : ((time - first) / interval.to_f).floor + 1
+      index += 1 while first + (interval * index) <= time
+      index -= 1 while index.positive? && first + (interval * (index - 1)) > time
+      first + (interval * index) unless count && index >= count
     end
   end
 end

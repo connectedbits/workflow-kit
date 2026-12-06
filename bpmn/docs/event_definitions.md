@@ -85,7 +85,27 @@ timer fires once, at the first. Cron expressions aren't supported.
 A date, duration or cycle can also be a FEEL expression starting with `=`,
 such as `=duration(wait)`.
 
-Expired timers fire when the host calls `execution.check_expired_timers`;
-`execution.next_timer_expires_at` says when to call it next.
+The engine has no clock of its own: an external scheduler calls in.
+
+Timers in a running process fire when the host calls
+`execution.check_expired_timers`; `execution.next_timer_expires_at` says
+when to call it next.
+
+### Timer Start Events
+
+A process with a timer start event is started by the scheduler too. The
+context says when one next fires, and starts those that fired since the
+scheduler last called:
+
+```ruby
+context.next_timer_start_at(after: last_call, deployed_at: deployed_at) # => a Time, or nil
+context.start_with_timers(after: last_call, now: Time.current, deployed_at: deployed_at) # => the executions started
+```
+
+`deployed_at`, when the definitions were deployed, is what a duration and a
+cycle without a start count from, as in Zeebe; it's needed only for those. A
+timer that fired more than once since `after` starts one process, so a
+scheduler that was down doesn't start a backlog. Expressions in a timer start
+event see no variables.
 
 [source](../lib/bpmn/event_definition.rb) | [tests](../test/bpmn/event_definition_test.rb)

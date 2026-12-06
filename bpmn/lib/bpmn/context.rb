@@ -88,6 +88,29 @@ module BPMN
       end
     end
 
+    # When a timer start event next fires after `after`, for an external
+    # scheduler to call start_with_timers then; nil when none ever does.
+    # `deployed_at` is when the definitions were deployed, which a duration
+    # and a cycle without a start count from.
+    def next_timer_start_at(after: Time.current, deployed_at: nil)
+      timer_start_events.filter_map do |_process, start_event|
+        start_event.timer_event_definition.next_start_after(after, deployed_at: deployed_at)
+      end.min
+    end
+
+    # Starts a process at each timer start event that fired after `after`
+    # and by `now`: the scheduler passes when it last called. A timer that
+    # fired more than once in that time starts one process. Returns the
+    # executions started.
+    def start_with_timers(after:, now: Time.current, deployed_at: nil, variables: {})
+      timer_start_events.filter_map do |process, start_event|
+        due = start_event.timer_event_definition.next_start_after(after, deployed_at: deployed_at)
+        next unless due && due <= now
+
+        Execution.start(context: self, process: process, variables: variables, start_event_id: start_event.id)
+      end
+    end
+
     def restore(execution_state)
       Execution.deserialize(execution_state, context: self).tap do |execution|
         executions << execution
@@ -146,6 +169,11 @@ module BPMN
     end
 
     private
+
+    # Each process's timer start events, with the process.
+    def timer_start_events
+      processes.flat_map { |process| process.start_events.select(&:timer?).map { |start_event| [process, start_event] } }
+    end
 
     def start_condition_met?(start_event, variables)
       start_event.conditional_event_definition.met?(variables)
