@@ -20,7 +20,7 @@ module DMN
     # The value of a decision `x` whose logic is the given expression.
     def value(expression, variables = {}, extra = "")
       definitions(%(<decision id="x" name="x"><variable name="x"/>#{expression}</decision>#{extra}))
-        .evaluate("x", variables: variables)["x"]
+        .evaluate("x", variables: variables)
     end
 
     it "should evaluate a context's entries in order, each seeing those before it" do
@@ -159,12 +159,12 @@ module DMN
       end
 
       it "should give a single output decision's value, or a context of several" do
-        _(model.evaluate("one", variables: { n: 4 })).must_equal({ "one" => 8 })
-        _(model.evaluate("both", variables: { n: 4 })).must_equal({ "both" => { "double" => 8, "triple" => 12 } })
+        _(model.evaluate("one", variables: { n: 4 })).must_equal(8)
+        _(model.evaluate("both", variables: { n: 4 })).must_equal({ "double" => 8, "triple" => 12 })
       end
 
       it "should be callable from FEEL as a function of its inputs" do
-        _(model.evaluate("x")["x"]).must_equal(13)
+        _(model.evaluate("x")).must_equal(13)
       end
     end
 
@@ -183,7 +183,7 @@ module DMN
       # The value of a decision `x` whose variable's type is `type_ref`.
       def typed(type_ref, text, extra = "")
         definitions(%(<decision id="x" name="x"><variable name="x" typeRef="#{type_ref}"/>#{literal(text)}</decision>#{item_definitions}#{extra}))
-          .evaluate("x")["x"]
+          .evaluate("x")
       end
 
       it "should convert a decision's value to its variable's type, or null" do
@@ -202,7 +202,7 @@ module DMN
 
       it "should convert a typed expression's value" do
         xml = %(<decision id="x" name="x"><variable name="x"/><literalExpression typeRef="tNumbers"><text>1</text></literalExpression></decision>)
-        _(definitions(xml + item_definitions).evaluate("x")["x"]).must_equal [1]
+        _(definitions(xml + item_definitions).evaluate("x")).must_equal [1]
       end
 
       it "should not call a business knowledge model with an argument it can't convert" do
@@ -236,7 +236,7 @@ module DMN
             <encapsulatedLogic><formalParameter name="n"/>#{literal("n * 2")}</encapsulatedLogic>
           </businessKnowledgeModel>
         XML
-        _(definitions(bkm).evaluate("double", variables: { n: 3 })).must_equal({ "double" => 6 })
+        _(definitions(bkm).evaluate("double", variables: { n: 3 })).must_equal(6)
       end
     end
 
@@ -278,7 +278,7 @@ module DMN
       copy = Definitions.from_json(original.as_json)
       _(copy.as_json).must_equal(original.as_json)
       expected = { "r" => [{ "a" => 5 }, { "a" => 2 }], "c" => "big", "f" => [{ "a" => 5 }, { "a" => 2 }], "s" => true, "e" => true, "u" => "BIG" }
-      _(copy.evaluate("x", variables: { n: 5 })).must_equal({ "x" => expected })
+      _(copy.evaluate("x", variables: { n: 5 })).must_equal(expected)
     end
 
     it "should round trip through as_json" do
@@ -298,7 +298,7 @@ module DMN
       original = definitions(xml)
       copy = Definitions.from_json(original.as_json)
       _(copy.as_json).must_equal(original.as_json)
-      _(copy.evaluate("x", variables: { n: 5 })).must_equal({ "x" => [2, 6] })
+      _(copy.evaluate("x", variables: { n: 5 })).must_equal([2, 6])
     end
   end
 end

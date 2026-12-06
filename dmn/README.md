@@ -19,8 +19,15 @@ variables = {
   }
 }
 result = DMN.decide('fine_decision', definitions_xml: fixture_source("fine.dmn"), variables:)
-# => { "amount" => 1000, "points" => 7 })
+# => { "amount" => 1000, "points" => 7 }
 ```
+
+`decide` gives the decision's value, as DMN and Zeebe define it. A table
+with several outputs gives a hash of them by name, as above; a table with a
+single output gives its value alone (`"Approved"`), and a literal
+expression its value. A multiple hit policy (COLLECT, RULE ORDER, OUTPUT
+ORDER) gives a list of those, and no match gives `nil`. A decision
+service's or business knowledge model's value is likewise its value.
 
 Parsed definitions can be stored as JSON and loaded back without the XML:
 

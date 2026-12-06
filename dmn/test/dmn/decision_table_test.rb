@@ -123,12 +123,12 @@ module DMN
       let(:definitions) { Definitions.from_xml(fixture_source("test_unnamed_output.dmn")) }
 
       it "should name a single unnamed output after the decision" do
-        _(definitions.evaluate("approval", variables: { age: 21 })).must_equal({ "Approval" => "Approved" })
-        _(definitions.evaluate("approval", variables: { age: 12 })).must_equal({ "Approval" => "Declined" })
+        _(definitions.evaluate("approval", variables: { age: 21 })).must_equal("Approved")
+        _(definitions.evaluate("approval", variables: { age: 12 })).must_equal("Declined")
       end
 
       it "should let a decision use the value of a required decision with an unnamed output" do
-        _(definitions.evaluate("message", variables: { age: 21 })).must_equal({ "Message" => "Application Approved" })
+        _(definitions.evaluate("message", variables: { age: 21 })).must_equal("Application Approved")
       end
 
       it "should raise when a table with several outputs leaves one unnamed" do
@@ -223,7 +223,7 @@ module DMN
           </decision>
         </definitions>
       XML
-      _(definitions.evaluate("t", variables: { "x" => 1, "decision A 2.1" => 1 })).must_equal({ "o" => 2 })
+      _(definitions.evaluate("t", variables: { "x" => 1, "decision A 2.1" => 1 })).must_equal(2)
     end
   end
 end

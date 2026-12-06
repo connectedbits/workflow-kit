@@ -199,6 +199,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- DMN: `DMN.decide` and `Definitions#evaluate` give the decision's value,
+  as the spec (DMN 1.5 section 8.1: "A single output has no name, only a
+  value") and Zeebe have it. A table with a single output gives the value
+  (`"Approved"`, not `{"approval" => "Approved"}`), a literal expression
+  its value rather than a hash under its variable's name, and a decision
+  service or business knowledge model its value rather than a hash under
+  its name. A table with several outputs still gives a hash of them. So a
+  BPMN business rule task's result variable holds the value:
+  `choose_greeting`, not `choose_greeting.greeting`. To key a single
+  output by name, as before, wrap it: `{ table.outputs.first.name => value }`.
 - BPMN: a service or send task runs the service registered for its type, in
   `BPMN.config.services` or `BPMN.new(sources, services:)` /
   `BPMN.restore(..., services:)`: a callable, or a class of them, called

@@ -13,7 +13,7 @@
     <bpmn:sequenceFlow id="Flow_1iuc1xe" sourceRef="ChooseFortune" targetRef="Join" />
     <bpmn:scriptTask id="GenerateMessage" name="Generate Message">
       <bpmn:extensionElements>
-        <zeebe:script expression="=&#34;👋 &#34; + choose_greeting.greeting + &#34; &#34; + name + &#34; 🥠 &#34; + choose_fortune" resultVariable="message" />
+        <zeebe:script expression="=&#34;👋 &#34; + choose_greeting + &#34; &#34; + name + &#34; 🥠 &#34; + choose_fortune" resultVariable="message" />
         <zeebe:properties>
           <zeebe:property name="camundaModeler:exampleOutputJson" value="{&#10;  &#34;message&#34;: &#34;👋 Ciao Eric, 🥠 The fortune you seek is in another cookie.&#34;&#10;}" />
         </zeebe:properties>
@@ -25,7 +25,7 @@
       <bpmn:extensionElements>
         <zeebe:calledDecision decisionId="ChooseGreeting" resultVariable="choose_greeting" />
         <zeebe:properties>
-          <zeebe:property name="camundaModeler:exampleOutputJson" value="{&#10;  &#34;choose_greeting&#34;: {&#10;    &#34;greeting&#34;: &#34;Caio&#34;&#10;  }&#10;}" />
+          <zeebe:property name="camundaModeler:exampleOutputJson" value="{&#10;  &#34;choose_greeting&#34;: &#34;Ciao&#34;&#10;}" />
         </zeebe:properties>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0gi9kt6</bpmn:incoming>

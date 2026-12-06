@@ -189,7 +189,7 @@ module BPMN
       it "should run the business rule task" do
         _(execution.completed?).must_equal true
         _(business_rule_task.completed?).must_equal true
-        _(business_rule_task.variables["result"]["dish"]).must_equal "Steak"
+        _(business_rule_task.variables["result"]).must_equal "Steak"
       end
     end
   end

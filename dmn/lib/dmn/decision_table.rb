@@ -71,7 +71,7 @@ module DMN
 
     # The value from evaluate's result: see value.
     def value_of(result)
-      single = ->(outputs) { outputs.is_a?(Hash) && self.outputs.one? ? outputs.values.first : outputs }
+      single = ->(outputs) { outputs.is_a?(Hash) && self.outputs.one? ? output_value(outputs, self.outputs.first) : outputs }
       result.is_a?(Array) ? result.map(&single) : single.call(result)
     end
 

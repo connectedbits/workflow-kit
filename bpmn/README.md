@@ -120,9 +120,7 @@ HelloWorld started * Flow_0ws7a4m
   "language": "it",
   "formal": false,
   "cookie": true,
-  "choose_greeting": {
-    "greeting": "Ciao"
-  },
+  "choose_greeting": "Ciao",
   "choose_fortune": "A foolish man listens to his heart. A wise man listens to cookies."
 }
 
@@ -130,7 +128,7 @@ HelloWorld started * Flow_0ws7a4m
 1 UserTask IntroduceYourself: completed { "name": "Eric", "language": "it", "formal": false, "cookie": true } * in: Flow_080794y * out: Flow_0t9jhga
 2 BoundaryEvent EggTimer: terminated
 3 ParallelGateway Split: completed * in: Flow_0t9jhga * out: Flow_0gi9kt6, Flow_0q1vtg3
-4 BusinessRuleTask ChooseGreeting: completed { "choose_greeting": { "greeting": "Ciao" } } * in: Flow_0gi9kt6 * out: Flow_1652shv
+4 BusinessRuleTask ChooseGreeting: completed { "choose_greeting": "Ciao" } * in: Flow_0gi9kt6 * out: Flow_1652shv
 5 ExclusiveGateway WantsCookie: completed * in: Flow_0q1vtg3 * out: Flow_0pb7kh6
 6 ServiceTask ChooseFortune: completed { "choose_fortune": "A foolish man listens to his heart. A wise man listens to cookies." } * in: Flow_0pb7kh6 * out: Flow_1iuc1xe
 7 ParallelGateway Join: completed * in: Flow_1652shv, Flow_1iuc1xe * out: Flow_0ws7a4m
@@ -154,9 +152,7 @@ HelloWorld completed *
   "language": "it",
   "formal": false,
   "cookie": true,
-  "choose_greeting": {
-    "greeting": "Ciao"
-  },
+  "choose_greeting": "Ciao",
   "choose_fortune": "A foolish man listens to his heart. A wise man listens to cookies.",
   "message": "👋 Ciao Eric 🥠 A foolish man listens to his heart. A wise man listens to cookies."
 }
@@ -165,7 +161,7 @@ HelloWorld completed *
 1 UserTask IntroduceYourself: completed { "name": "Eric", "language": "it", "formal": false, "cookie": true } * in: Flow_080794y * out: Flow_0t9jhga
 2 BoundaryEvent EggTimer: terminated
 3 ParallelGateway Split: completed * in: Flow_0t9jhga * out: Flow_0gi9kt6, Flow_0q1vtg3
-4 BusinessRuleTask ChooseGreeting: completed { "choose_greeting": { "greeting": "Ciao" } } * in: Flow_0gi9kt6 * out: Flow_1652shv
+4 BusinessRuleTask ChooseGreeting: completed { "choose_greeting": "Ciao" } * in: Flow_0gi9kt6 * out: Flow_1652shv
 5 ExclusiveGateway WantsCookie: completed * in: Flow_0q1vtg3 * out: Flow_0pb7kh6
 6 ServiceTask ChooseFortune: completed { "choose_fortune": "A foolish man listens to his heart. A wise man listens to cookies." } * in: Flow_0pb7kh6 * out: Flow_1iuc1xe
 7 ParallelGateway Join: completed * in: Flow_1652shv, Flow_1iuc1xe * out: Flow_0ws7a4m

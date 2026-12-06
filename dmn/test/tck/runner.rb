@@ -104,13 +104,12 @@ module DMN
         begin
           actual = Timeout.timeout(TIMEOUT) do
             if (service = test_case["invocableName"])
-              service_output(DMN.decide(service, definitions: definitions, variables: inputs.dup)[service], node["name"])
+              service_output(DMN.decide(service, definitions: definitions, variables: inputs.dup), node["name"])
             else
               decision = doc.xpath("//decision").find { |el| el["name"] == node["name"] }
               raise "no decision named #{node["name"]}" unless decision
 
-              # decide merges the results of required decisions into the variables.
-              value_of(DMN.decide(decision["id"] || decision["name"], definitions: definitions, variables: inputs.dup))
+              DMN.decide(decision["id"] || decision["name"], definitions: definitions, variables: inputs.dup)
             end
           end
           next if (error_result && actual.nil?) || same?(expected, actual)
@@ -125,19 +124,6 @@ module DMN
         end
       end
       [status, details.join(" | ")]
-    end
-
-    # DMN.decide returns a literal expression's value under the decision's
-    # variable name, and the outputs of a decision table's rules as hashes:
-    # unwrap them into the value of the decision.
-    def value_of(result)
-      case result
-      when Hash
-        hash = result.to_h
-        hash.size == 1 ? hash.values.first : hash
-      when Array then result.map { |item| value_of(item) }
-      else result
-      end
     end
 
     # A decision service's value is its single output decision's, or a

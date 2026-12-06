@@ -81,15 +81,17 @@ module DMN
       @types ||= Types.new(item_definitions, imports: linked_imports.to_h { |import, model| [import.name, model.types] })
     end
 
-    # Evaluates a decision, by id or name, after the decisions it requires.
+    # Evaluates a decision, by id or name, after the decisions it requires,
+    # to its value: a single output table's output alone, several outputs'
+    # as a hash by name (a list of either for a multiple hit policy), a
+    # literal expression's value.
     # The variables are the input data; the caller's hash is left as it was.
     # An imported model's input data are given under the import's name, or
     # with the rest for an import without a name; an input that several
     # models import need only be given once.
     #
     # A decision service or business knowledge model, by id or name, is
-    # called with the variables named as its parameters, and its value is
-    # given under its name.
+    # called with the variables named as its parameters, to its value.
     def evaluate(decision_id, variables: {}, already_evaluated_decisions: {})
       inputs = collect_inputs(variables.to_h)
       scope = root_scope(variables.to_h, inputs)
@@ -97,15 +99,15 @@ module DMN
         function = find(decision_services, decision_id) || find(business_knowledge_models, decision_id)
         if function.is_a?(DecisionService)
           value = functions[function.name].call(*service_parameters(function).map { |parameter| parameter.value_in(scope) })
-          return FEEL::Value.to_ruby({ function.name => value })
+          return FEEL::Value.to_ruby(value)
         elsif function
           callable = functions[function.name]
-          value = callable&.call(*callable.names.map { |name| scope[name] })
-          return FEEL::Value.to_ruby({ function.name => value })
+          return FEEL::Value.to_ruby(callable&.call(*callable.names.map { |name| scope[name] }))
         end
       end
 
-      FEEL::Value.to_ruby(evaluate_with_requirements(decision_id, scope, already_evaluated_decisions, inputs))
+      decision = find(decisions, decision_id)
+      FEEL::Value.to_ruby(decision.value_of(evaluate_with_requirements(decision_id, scope, already_evaluated_decisions, inputs)))
     end
 
     # A decision service's parameter. `namespace` and `import` are set for

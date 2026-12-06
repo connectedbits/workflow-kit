@@ -23,6 +23,47 @@ module DMN
       _(DMN.decide("fine_decision", definitions_xml: fixture_source("fine.dmn"), variables: variables)).must_equal({ "amount" => 1000, "points" => 7 })
     end
 
+    # DMN 1.5 section 8.1: "A single output has no name, only a value." And as
+    # Zeebe gives a decision's result.
+    it "should give a decision's value: a single output bare, several as a context" do
+      xml = <<~XML
+        <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="d" name="d" namespace="d">
+          <decision id="literal" name="literal">
+            <variable name="age_classification" />
+            <literalExpression><text>if age >= 18 then "adult" else "minor"</text></literalExpression>
+          </decision>
+          <decision id="first" name="first">
+            <decisionTable hitPolicy="FIRST">
+              <input><inputExpression><text>age</text></inputExpression></input>
+              <output name="band" />
+              <rule><inputEntry><text>&lt; 18</text></inputEntry><outputEntry><text>"young"</text></outputEntry></rule>
+              <rule><inputEntry><text>-</text></inputEntry><outputEntry><text>"grown"</text></outputEntry></rule>
+            </decisionTable>
+          </decision>
+          <decision id="collect" name="collect">
+            <decisionTable hitPolicy="COLLECT">
+              <input><inputExpression><text>age</text></inputExpression></input>
+              <output name="tag" />
+              <rule><inputEntry><text>&gt; 10</text></inputEntry><outputEntry><text>"a"</text></outputEntry></rule>
+              <rule><inputEntry><text>&gt; 20</text></inputEntry><outputEntry><text>"b"</text></outputEntry></rule>
+            </decisionTable>
+          </decision>
+          <decision id="both" name="both">
+            <decisionTable>
+              <input><inputExpression><text>age</text></inputExpression></input>
+              <output name="band" /><output name="adult" />
+              <rule><inputEntry><text>-</text></inputEntry><outputEntry><text>"any"</text></outputEntry><outputEntry><text>age >= 18</text></outputEntry></rule>
+            </decisionTable>
+          </decision>
+        </definitions>
+      XML
+      decide = ->(id) { DMN.decide(id, definitions_xml: xml, variables: { age: 30 }) }
+      _(decide.("literal")).must_equal "adult"
+      _(decide.("first")).must_equal "grown"
+      _(decide.("collect")).must_equal %w[a b]
+      _(decide.("both")).must_equal({ "band" => "any", "adult" => true })
+    end
+
     it "should evaluate a decision from parsed definitions" do
       definitions = DMN.definitions_from_xml(fixture_source("test_literal_decision.dmn"))
       decision_id = definitions.decisions.first.id

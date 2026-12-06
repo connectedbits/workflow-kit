@@ -29,7 +29,7 @@ module DMN
             </decision>
           </definitions>
         XML
-        _(Definitions.from_xml(xml).evaluate("greeting")).must_equal({ "greeting" => "hello" })
+        _(Definitions.from_xml(xml).evaluate("greeting")).must_equal("hello")
       end
 
       it "should keep an expression's line breaks, so a // comment ends at one" do
@@ -47,7 +47,7 @@ module DMN
         XML
         definitions = Definitions.from_xml(xml)
         _(definitions.decisions.first.literal_expression.text).must_include("\n")
-        _(definitions.evaluate("sum")).must_equal({ "sum" => 10 })
+        _(definitions.evaluate("sum")).must_equal(10)
       end
     end
 
@@ -86,12 +86,12 @@ module DMN
 
       it "should name an imported model's elements after the import" do
         _, b = models("a")
-        _(b.evaluate("loud", variables: { a: { person: { name: "Ann" } } })).must_equal({ "loud" => "HELLO, ANN true" })
+        _(b.evaluate("loud", variables: { a: { person: { name: "Ann" } } })).must_equal("HELLO, ANN true")
       end
 
       it "should merge an imported model's elements when the import has no name" do
         _, b = models("")
-        _(b.evaluate("loud", variables: { person: { name: "Ann" } })).must_equal({ "loud" => "HELLO, ANN true" })
+        _(b.evaluate("loud", variables: { person: { name: "Ann" } })).must_equal("HELLO, ANN true")
       end
 
       it "should evaluate an imported decision whose id a local decision also has" do
@@ -108,7 +108,7 @@ module DMN
             </decision>
           </definitions>
         XML
-        _(b.evaluate("both", variables: { a: { person: { name: "Ann" } } })).must_equal({ "both" => "hi / Hello, Ann" })
+        _(b.evaluate("both", variables: { a: { person: { name: "Ann" } } })).must_equal("hi / Hello, Ann")
       end
 
       # A service whose output decision requires an imported decision takes
@@ -139,7 +139,7 @@ module DMN
         end
 
         it "should pass the parameter to the imported model's input data" do
-          _(service_model.evaluate("call")).must_equal({ "call" => "Hello, Bo! Hello, Bo!" })
+          _(service_model.evaluate("call")).must_equal("Hello, Bo! Hello, Bo!")
         end
 
         it "should keep the parameter through as_json" do
@@ -147,12 +147,12 @@ module DMN
           json = service_model.as_json
           _(json[:decision_services].first[:input_data_namespaces]).wont_be_empty
           copy = Definitions.from_json(json, imports: [a])
-          _(copy.evaluate("call")).must_equal({ "call" => "Hello, Bo! Hello, Bo!" })
+          _(copy.evaluate("call")).must_equal("Hello, Bo! Hello, Bo!")
         end
 
         it "should take the parameter from the import's variables when called directly" do
           result = service_model.evaluate("greeter", variables: { a: { person: { name: "Cy" } } })
-          _(result).must_equal({ "greeter" => "Hello, Cy! Hello, Cy!" })
+          _(result).must_equal "Hello, Cy! Hello, Cy!"
         end
       end
 
@@ -176,15 +176,15 @@ module DMN
             </decision>
           </definitions>
         XML
-        _(b.evaluate("d")).must_equal({ "d" => nil })
+        _(b.evaluate("d")).must_be_nil
       end
 
       it "should leave an import unresolved until its model is given" do
         a, b = models("a")
         b = Definitions.from_json(b.as_json)
         _(b.imports.map(&:name)).must_equal ["a"]
-        _(b.evaluate("loud", variables: { a: { person: { name: "Ann" } } })).must_equal({ "loud" => nil })
-        _(b.import(a).evaluate("loud", variables: { a: { person: { name: "Ann" } } })).must_equal({ "loud" => "HELLO, ANN true" })
+        _(b.evaluate("loud", variables: { a: { person: { name: "Ann" } } })).must_be_nil
+        _(b.import(a).evaluate("loud", variables: { a: { person: { name: "Ann" } } })).must_equal("HELLO, ANN true")
       end
     end
 
@@ -200,7 +200,7 @@ module DMN
             </decision>
           </definitions>
         XML
-        _(definitions.evaluate("b")).must_equal({ "b" => 2 })
+        _(definitions.evaluate("b")).must_equal(2)
       end
 
       it "should evaluate decisions with dependencies" do
@@ -214,15 +214,15 @@ module DMN
         }
 
         result = definitions.evaluate("primary_decision", variables: variables)
-        _(result["output"]["score"]).must_equal(50)
+        _(result).must_equal(50)
 
         variables[:input][:test_date] = Date.new(2018, 04, 04)
         result = definitions.evaluate("primary_decision", variables: variables)
-        _(result["output"]["score"]).must_equal(100)
+        _(result).must_equal(100)
 
         variables[:input][:test_date] = Date.new(2018, 04, 05)
         result = definitions.evaluate("primary_decision", variables: variables)
-        _(result["output"]["score"]).must_equal(0)
+        _(result).must_equal(0)
       end
 
       it "should leave the caller's variables unchanged" do

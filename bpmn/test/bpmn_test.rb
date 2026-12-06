@@ -176,6 +176,8 @@ module BPMN
                 it "should complete the process" do
                   _(script_task.completed?).must_equal true
                   _(end_event.completed?).must_equal true
+                  _(execution.variables["choose_greeting"]).must_equal "Ciao"
+                  _(execution.variables["message"]).must_match(/\A👋 Ciao Eric 🥠 ./)
                 end
               end
             end
