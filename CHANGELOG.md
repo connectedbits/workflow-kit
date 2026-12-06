@@ -335,6 +335,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- FEEL: a Ruby `DateTime` keeps its offset. With ActiveSupport before 8,
+  `DateTime#to_time` converts to the host's local time, so a value given at
+  +05:00, and `now()`, came out in the host's zone.
 - FEEL: a built-in called with named arguments uses the overload of the
   signature the names picked: `context put(key: ["y", "a"], ...)` is the
   `key` form, so null, not the `keys` one (DMN TCK 1146).

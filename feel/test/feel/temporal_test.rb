@@ -141,6 +141,14 @@ module FEEL
         _(evaluate("d.days", d: 1.month + 1.day)).must_equal 31
       end
 
+      # ActiveSupport before 8 converts a DateTime to the host's local time.
+      it "should keep a Ruby DateTime's offset" do
+        t = DateTime.new(2020, 1, 1, 10, 0, 0, "+05:00")
+        _(evaluate("t.hour", t: t)).must_equal 10
+        _(evaluate("t.time offset", t: t)).must_equal 5.hours
+        _(evaluate("t", t: t)).must_equal t
+      end
+
       it "should convert values inside lists and contexts" do
         _(evaluate("x.times[1] < x.times[2]", x: { times: [Time.utc(2020), Time.utc(2021)] })).must_equal true
       end

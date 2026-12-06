@@ -256,7 +256,8 @@ module FEEL
     end
 
     def self.from_ruby(value)
-      value = value.to_time if value.is_a?(::DateTime)
+      # At its own offset: ActiveSupport before 8 makes DateTime#to_time local.
+      value = value.to_time.getlocal((value.offset * 86_400).to_i) if value.is_a?(::DateTime)
       second = Number.result(value.sec + Number.decimal(value.subsec))
       zone = value.is_a?(ActiveSupport::TimeWithZone) ? value.time_zone.tzinfo.name : nil
       time = TimeOfDay.new(value.hour, value.min, second, zone ? nil : value.utc_offset, zone)
