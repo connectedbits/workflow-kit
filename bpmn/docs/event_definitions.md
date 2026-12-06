@@ -23,11 +23,12 @@ execution.incidents.first.incident # => { "message" => "...", "error_name" => "F
 
 ## Message Event Definition
 
-A message is delivered to one waiting catcher per process: an intermediate catch
-event or boundary event waiting for a message with that name.
+A message is delivered to one waiting catcher: an intermediate catch event,
+boundary event or receive task waiting for a message with that name. As in
+Zeebe, it reaches at most one instance of each process.
 
 ```ruby
-# Every process started or restored in this context; returns those reached.
+# The processes started or restored in this context; returns those reached.
 context.throw_message("Order Paid", correlation_key: order.id, variables: { amount: 30 })
 
 # One process.
@@ -51,6 +52,29 @@ compared as text; a message without a key reaches only catchers without one.
 
 A message throw event sends its message, with its key evaluated where it is
 thrown, to a catcher in the same process.
+
+### Buffered Messages
+
+A message published with a time to live is kept until it expires, as in
+Zeebe: a catcher that starts waiting later, with the same name and key, gets
+it, once each process has settled. It still reaches at most one instance of
+each process, counting the ones it reached when published.
+
+```ruby
+context.throw_message("Order Paid", correlation_key: order.id, ttl: 1.hour) # or "PT1H", or seconds
+context.throw_message("Order Paid", correlation_key: order.id, ttl: 1.hour, message_id: "payment-123")
+```
+
+A message with the `message_id` of one still buffered under its name is
+rejected: it reaches nothing, and the listener gets `:message_rejected`.
+
+The buffer belongs to the context. A host that keeps processes between calls
+keeps it too:
+
+```ruby
+state = context.serialize_message_buffer
+context.restore_message_buffer(state)
+```
 
 ## Terminate Event Definition
 

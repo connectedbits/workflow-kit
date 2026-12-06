@@ -28,9 +28,10 @@ module BPMN
         with_condition_checks {}
       end
 
-      # Runs the block, then continues conditional events until none is met.
-      # Nested calls (a signal made while another is running) leave the checks
-      # to the outermost one, so conditions are never checked mid-flow.
+      # Runs the block, then continues conditional events until none is met,
+      # and gives buffered messages to the catchers now waiting for them.
+      # Nested calls (a signal made while another is running) leave the
+      # checks to the outermost one, so they never happen mid-flow.
       def with_condition_checks
         process = root
         return yield if process.checking_conditions
@@ -38,7 +39,7 @@ module BPMN
         begin
           process.checking_conditions = true
           result = yield
-          nil while process.signal_first_met_condition
+          nil while process.signal_first_met_condition || (process.context && process.context.deliver_buffered_message(process))
           result
         ensure
           process.checking_conditions = false

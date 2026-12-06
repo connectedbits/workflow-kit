@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- BPMN: buffered messages, as in Zeebe: `throw_message(..., ttl:,
+  message_id:)` keeps a message until it expires for catchers that start
+  waiting later; a repeated `message_id` is rejected.
+  `Context#serialize_message_buffer` and `#restore_message_buffer` keep it
+  between calls.
 - BPMN: receive tasks (wait for a message, with its correlation key), send
   tasks (job workers, like service tasks) and manual tasks (complete at
   once), as in Zeebe. All three were dropped when the XML was read, leaving
@@ -183,6 +188,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- BPMN: `Context#throw_message` reaches at most one instance of each
+  process, as in Zeebe; it reached every instance waiting with the key.
 - BPMN: predicates drop their `is_` prefix: `automated?`, `manual?`,
   `catching?`, `throwing?`, `none?`, `enabled?`, and each event
   definition kind (`timer?`, `message?`, `error?`, `terminate?`, ...).

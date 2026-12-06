@@ -26,6 +26,7 @@ require "bpmn/task"
 require "bpmn/process"
 require "bpmn/definitions"
 
+require "bpmn/message_buffer"
 require "bpmn/context"
 require "bpmn/execution/events"
 require "bpmn/execution/timers"
