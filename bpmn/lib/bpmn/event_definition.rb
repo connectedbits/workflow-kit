@@ -111,10 +111,18 @@ module BPMN
 
     def execute(execution)
       if execution.step.is_throwing?
-        execution.throw_message(message_name)
+        execution.throw_message(message_name, correlation_key: correlation_key(execution))
       else
         execution.message_names.push message_name
+        execution.correlation_key = correlation_key(execution)
       end
+    end
+
+    # The message's correlation key, evaluated in the execution's scope.
+    # Keys are compared as text, as in Zeebe.
+    def correlation_key(execution)
+      expression = message&.correlation_key
+      execution.evaluate_expression(expression)&.to_s if expression
     end
 
     def message_id

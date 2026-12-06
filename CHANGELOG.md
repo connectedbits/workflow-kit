@@ -10,6 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- BPMN: message correlation keys, as in Zeebe. A message's
+  `<zeebe:subscription correlationKey>` is evaluated when a catcher starts
+  waiting (`Execution#correlation_key`, serialized), and
+  `throw_message(name, correlation_key:)` reaches only catchers waiting
+  with that key. `Context#throw_message` publishes a message to every
+  process started or restored in the context, and returns those it
+  reached.
 - DMN: `DMN.decide(definitions_json:)`, `DMN.definitions_from_json` and
   `Definitions.from_json` take a JSON string as well as a hash, and unwrap
   XmlHasher's whole output, `{ definitions: ... }`, which loaded no

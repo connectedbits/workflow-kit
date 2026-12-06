@@ -2,7 +2,7 @@
 
 module BPMN
   class Execution
-    attr_accessor :id, :status, :started_at, :ended_at, :variables, :tokens_in, :tokens_out, :start_event_id, :timer_expires_at, :message_names, :signal_names, :error_names, :escalation_names, :condition, :condition_disarmed
+    attr_accessor :id, :status, :started_at, :ended_at, :variables, :tokens_in, :tokens_out, :start_event_id, :timer_expires_at, :message_names, :signal_names, :error_names, :escalation_names, :condition, :condition_disarmed, :correlation_key
     attr_accessor :step, :parent, :children, :context, :attached_to_id
 
     delegate :print, to: :printer
@@ -162,12 +162,23 @@ module BPMN
       end
     end
 
-    # A message goes to one catcher: the first event waiting for it anywhere
-    # in the process, whichever execution it is thrown from.
-    def throw_message(message_name, variables: {})
-      catcher = root.waiting_catchers { |step| step.message_event_definitions.any? { |med| med.message_name == message_name } }.first
+    # A message goes to one catcher: the first event waiting for it, with
+    # the same correlation key, anywhere in the process, whichever execution
+    # it is thrown from. Returns the catcher, if any. To reach every process
+    # in a context, see Context#throw_message.
+    def throw_message(message_name, correlation_key: nil, variables: {})
+      catcher = message_catcher(message_name, correlation_key)
       catcher&.signal(variables)
-      context.notify_listener(:message_thrown, execution: self, message_name: message_name)
+      context.notify_listener(:message_thrown, execution: self, message_name: message_name, correlation_key: correlation_key)
+      catcher
+    end
+
+    # The first event in this process waiting for the message with that
+    # name and correlation key (compared as text; nil matches only a catcher
+    # without a key).
+    def message_catcher(message_name, correlation_key = nil)
+      key = correlation_key&.to_s
+      root.waiting_catchers { |_step, child| child.message_names.include?(message_name) && child.correlation_key == key }.first
     end
 
     # A signal is a broadcast: unlike a message, it triggers every event
@@ -374,11 +385,11 @@ module BPMN
       parent ? parent.root : self
     end
 
-    # The waiting events, here and in every scope below, whose step the
-    # block accepts, depth first.
+    # The waiting events, here and in every scope below, that the block
+    # accepts given the step and the execution, depth first.
     def waiting_catchers(&accepts)
       children.flat_map do |child|
-        catches = child.waiting? && child.step.is_a?(BPMN::Event) && accepts.call(child.step)
+        catches = child.waiting? && child.step.is_a?(BPMN::Event) && accepts.call(child.step, child)
         (catches ? [child] : []) + child.waiting_catchers(&accepts)
       end
     end
@@ -423,6 +434,7 @@ module BPMN
         timer_expires_at:   timer_expires_at,
         condition:          condition,
         condition_disarmed: condition_disarmed,
+        correlation_key:    correlation_key,
         children:           children.map { |child| child.as_json },
       }.transform_values(&:presence).compact
     end
@@ -445,6 +457,7 @@ module BPMN
       parts << "@timer_expires_at=#{timer_expires_at.inspect}" if timer_expires_at
       parts << "@condition=#{condition.inspect}" if condition
       parts << "@condition_disarmed=true" if condition_disarmed
+      parts << "@correlation_key=#{correlation_key.inspect}" if correlation_key
       parts << "@children=#{children.inspect}" if children.present?
       parts.join(" ") + ">"
     end

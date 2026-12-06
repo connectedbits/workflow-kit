@@ -29,9 +29,22 @@ module BPMN
     def start(process_id: nil, start_event_id: nil, variables: {})
       process = process_id ? process_by_id(process_id) : default_process
       raise ExecutionError.new(process_id ? "Process #{process_id} not found." : "No default process found.") if process.blank?
-      execution = Execution.start(context: self, process: process, start_event_id: start_event_id, variables: variables)
-      executions << execution
-      execution
+      Execution.start(context: self, process: process, start_event_id: start_event_id, variables: variables)
+    end
+
+    # Publishes a message to every process started or restored in this
+    # context: in each, it goes to the first event waiting for it with the
+    # same correlation key (see Execution#message_catcher). Returns the
+    # executions it reached. To start processes with a message start event,
+    # see start_with_message.
+    def throw_message(message_name, correlation_key: nil, variables: {})
+      executions.reject(&:ended?).select do |execution|
+        catcher = execution.message_catcher(message_name, correlation_key)
+        catcher&.signal(variables)
+        catcher.present?
+      end.tap do |reached|
+        notify_listener(:message_thrown, message_name: message_name, correlation_key: correlation_key, executions: reached)
+      end
     end
 
     def start_with_message(message_name:, variables: {})

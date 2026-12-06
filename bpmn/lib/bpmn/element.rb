@@ -18,6 +18,11 @@ module BPMN
   end
 
   class Message < Element
+    # The expression (or static text) that gives a catcher's correlation key
+    # when it starts waiting, from `<zeebe:subscription correlationKey>`.
+    def correlation_key
+      extension_elements&.subscription&.correlation_key
+    end
   end
 
   class Signal < Element
