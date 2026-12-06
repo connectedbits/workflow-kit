@@ -150,7 +150,7 @@ module BPMN
     def initialize(attributes = {})
       super(attributes.except(:is_interrupting))
 
-      @is_interrupting = attributes[:is_interrupting] != "false"
+      @is_interrupting = BPMN.boolean(attributes[:is_interrupting], default: true)
     end
 
     def is_catching?
@@ -245,10 +245,7 @@ module BPMN
       super(attributes.except(:attached_to_ref, :cancel_activity))
 
       @attached_to_ref = attributes[:attached_to_ref]
-      @cancel_activity = true
-      if attributes[:cancel_activity].present?
-        @cancel_activity = attributes[:cancel_activity] == "false" ? false : true
-      end
+      @cancel_activity = BPMN.boolean(attributes[:cancel_activity], default: true)
     end
 
     def is_catching?

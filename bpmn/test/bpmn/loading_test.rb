@@ -28,5 +28,15 @@ module BPMN
       service.run
       _(service).must_be :waiting?
     end
+
+    it "should read boolean attributes one way" do
+      _(BPMN.boolean("true", default: false)).must_equal true
+      _(BPMN.boolean(" 1 ", default: false)).must_equal true
+      _(BPMN.boolean("false", default: true)).must_equal false
+      _(BPMN.boolean(false, default: true)).must_equal false
+      _(BPMN.boolean(nil, default: true)).must_equal true
+      _(BPMN.boolean("maybe", default: false)).must_equal false
+      _(Process.new(id: "P", is_executable: true).is_executable).must_equal true
+    end
   end
 end

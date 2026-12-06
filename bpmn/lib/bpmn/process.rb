@@ -16,7 +16,7 @@ module BPMN
     def initialize(attributes = {})
       super(attributes.slice(:id, :name, :extension_elements, :incoming, :outgoing, :default, :multi_instance_loop_characteristics))
 
-      @is_executable = attributes[:is_executable] == ("true" || true)
+      @is_executable = BPMN.boolean(attributes[:is_executable], default: false)
 
       @start_events = Array.wrap(attributes[:start_event]).map { |se| StartEvent.new(se) }
       @end_events = Array.wrap(attributes[:end_event]).map { |ee| EndEvent.new(ee) }
@@ -178,7 +178,7 @@ module BPMN
     end
 
     def triggered_by_event?
-      triggered_by_event.to_s == "true"
+      BPMN.boolean(triggered_by_event, default: false)
     end
 
     def execution_ended(execution)

@@ -57,7 +57,7 @@ module BPMN
     def initialize(attributes)
       attributes = {} unless attributes.is_a?(Hash)
       zeebe = attributes.dig(:extension_elements, :loop_characteristics) || {}
-      @sequential = attributes[:is_sequential] == "true"
+      @sequential = BPMN.boolean(attributes[:is_sequential], default: false)
       @input_collection = zeebe[:input_collection]
       @input_element = zeebe[:input_element]
       @output_collection = zeebe[:output_collection]

@@ -29,6 +29,17 @@ require "bpmn/context"
 require "bpmn/execution"
 
 module BPMN
+  # An XML boolean attribute, "true" or "false" (also "1" or "0", as XML
+  # Schema allows, or a boolean from JSON); the default when it's absent
+  # or anything else.
+  def self.boolean(value, default:)
+    case value.to_s.strip
+    when "true", "1" then true
+    when "false", "0" then false
+    else default
+    end
+  end
+
   def self.config
     @config ||= Configuration.new
   end

@@ -17,9 +17,8 @@ module Zeebe
     def initialize(attributes = {})
       super(attributes.except(:propagate_all_child_variables))
 
-      @propagate_all_parent_variables = true
-      @propagate_all_parent_variables = attributes[:propagate_all_parent_variables] == "true" if attributes[:propagate_all_parent_variables].present?
-      @propagate_all_child_variables = attributes[:propagate_all_child_variables] != "false"
+      @propagate_all_parent_variables = BPMN.boolean(attributes[:propagate_all_parent_variables], default: true)
+      @propagate_all_child_variables = BPMN.boolean(attributes[:propagate_all_child_variables], default: true)
     end
   end
 
