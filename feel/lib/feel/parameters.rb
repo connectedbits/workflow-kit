@@ -74,6 +74,21 @@ module FEEL
       "even"                      => [%w[number]],
       # 10.3.4.6 Date and time functions
       "is"                        => [%w[value1? value2?]],
+      # 10.3.4.7 Range functions
+      "before"                    => [%w[point1 point2], %w[point range], %w[range point], %w[range1 range2]],
+      "after"                     => [%w[point1 point2], %w[point range], %w[range point], %w[range1 range2]],
+      "meets"                     => [%w[range1 range2]],
+      "met by"                    => [%w[range1 range2]],
+      "overlaps"                  => [%w[range1 range2]],
+      "overlaps before"           => [%w[range1 range2]],
+      "overlaps after"            => [%w[range1 range2]],
+      "finishes"                  => [%w[point range], %w[range1 range2]],
+      "finished by"               => [%w[range point], %w[range1 range2]],
+      "includes"                  => [%w[range point], %w[range1 range2]],
+      "during"                    => [%w[point range], %w[range1 range2]],
+      "starts"                    => [%w[point range], %w[range1 range2]],
+      "started by"                => [%w[range point], %w[range1 range2]],
+      "coincides"                 => [%w[point1 point2], %w[range1 range2]],
       # 10.3.4.8 Temporal built-in functions
       "day of year"               => [%w[date]],
       "day of week"               => [%w[date]],

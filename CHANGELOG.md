@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `years and months duration(from, to)`, `is(a, b)`, the `time offset`
   and `timezone` properties, years beyond 9999 and before year 1, and
   `24:00:00`.
+- FEEL: the range functions `before`, `after`, `meets`, `met by`,
+  `overlaps`, `overlaps before`, `overlaps after`, `finishes`, `finished
+  by`, `includes`, `during`, `starts`, `started by` and `coincides`.
 - FEEL: built-in functions follow DMN 1.5's parameter domains: an argument
   outside its domain, or the wrong number of arguments, makes the result
   null instead of raising. New: `range`, `context`, `round half up`,
