@@ -34,18 +34,27 @@ module DMN
       }
     end
 
-    def output_value(outputs, variables)
+    def output_value(outputs, variables, default_output_name: nil)
       HashWithIndifferentAccess.new.tap do |ov|
         output_entries.each_with_index do |output_entry, index|
           if output_entry.valid?
             val = output_entry.evaluate(variables)
-            nested_hash_value(ov, outputs[index].name, val)
+            nested_hash_value(ov, output_name(outputs, index, default_output_name), val)
           end
         end
       end
     end
 
     private
+
+    # Only a table's single output may be unnamed: it takes the decision's name.
+    def output_name(outputs, index, default_output_name)
+      name = outputs[index]&.name
+      return name if name.present?
+      return default_output_name if outputs.size == 1 && default_output_name.present?
+
+      raise EvaluationError, "Output #{index + 1} of rule #{id.inspect} has no name; only a decision table with a single output may leave it unnamed"
+    end
 
     def nested_hash_value(hash, key_string, value)
       keys = key_string.split(".")

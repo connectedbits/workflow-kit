@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="test_unnamed_output" name="Test Unnamed Output" namespace="http://camunda.org/schema/1.0/dmn">
+  <decision id="approval" name="Approval">
+    <variable id="approval_variable" name="Approval" typeRef="string" />
+    <decisionTable id="approval_table" hitPolicy="UNIQUE">
+      <input id="age_input" label="Age">
+        <inputExpression id="age_expression" typeRef="number">
+          <text>age</text>
+        </inputExpression>
+      </input>
+      <output id="approval_output" typeRef="string" />
+      <rule id="adult">
+        <inputEntry id="adult_age"><text>&gt;= 18</text></inputEntry>
+        <outputEntry id="adult_output"><text>"Approved"</text></outputEntry>
+      </rule>
+      <rule id="minor">
+        <inputEntry id="minor_age"><text>&lt; 18</text></inputEntry>
+        <outputEntry id="minor_output"><text>"Declined"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="message" name="Message">
+    <variable id="message_variable" name="Message" typeRef="string" />
+    <informationRequirement id="message_requires_approval">
+      <requiredDecision href="#approval" />
+    </informationRequirement>
+    <literalExpression id="message_expression">
+      <text>"Application " + Approval</text>
+    </literalExpression>
+  </decision>
+  <decision id="two_unnamed_outputs" name="Two Unnamed Outputs">
+    <decisionTable id="two_outputs_table" hitPolicy="FIRST">
+      <output id="first_output" typeRef="string" />
+      <output id="second_output" typeRef="string" />
+      <rule id="only_rule">
+        <outputEntry id="first_entry"><text>"a"</text></outputEntry>
+        <outputEntry id="second_entry"><text>"b"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+</definitions>

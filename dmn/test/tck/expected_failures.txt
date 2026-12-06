@@ -1,17 +1,14 @@
 # The DMN TCK test cases that are expected to fail (see README.md), with
 # the reason. Regenerate with: rake tck:accept
-compliance-level-2/0004-simpletable-U/0004-simpletable-U-test-01#001  # ERROR: Approval Status: NoMethodError undefined method 'split' for nil
-compliance-level-2/0004-simpletable-U/0004-simpletable-U-test-01#002  # ERROR: Approval Status: NoMethodError undefined method 'split' for nil
-compliance-level-2/0004-simpletable-U/0004-simpletable-U-test-01#003  # ERROR: Approval Status: NoMethodError undefined method 'split' for nil
-compliance-level-2/0005-simpletable-A/0005-simpletable-A-test-01#001  # ERROR: Approval Status: NoMethodError undefined method 'split' for nil
-compliance-level-2/0005-simpletable-A/0005-simpletable-A-test-01#002  # ERROR: Approval Status: NoMethodError undefined method 'split' for nil
-compliance-level-2/0005-simpletable-A/0005-simpletable-A-test-01#003  # ERROR: Approval Status: NoMethodError undefined method 'split' for nil
-compliance-level-2/0006-simpletable-P1/0006-simpletable-P1-test-01#001  # ERROR: Approval Status: NoMethodError undefined method 'split' for nil
-compliance-level-2/0006-simpletable-P1/0006-simpletable-P1-test-01#002  # ERROR: Approval Status: NoMethodError undefined method 'split' for nil
-compliance-level-2/0006-simpletable-P1/0006-simpletable-P1-test-01#003  # ERROR: Approval Status: NoMethodError undefined method 'split' for nil
-compliance-level-2/0007-simpletable-P2/0007-simpletable-P2-test-01#001  # ERROR: Approval Status: NoMethodError undefined method 'split' for nil
-compliance-level-2/0007-simpletable-P2/0007-simpletable-P2-test-01#002  # ERROR: Approval Status: NoMethodError undefined method 'split' for nil
-compliance-level-2/0007-simpletable-P2/0007-simpletable-P2-test-01#003  # ERROR: Approval Status: NoMethodError undefined method 'split' for nil
+compliance-level-2/0005-simpletable-A/0005-simpletable-A-test-01#001  # FAILURE: Approval Status: expected "Approved", got ["Approved"]
+compliance-level-2/0005-simpletable-A/0005-simpletable-A-test-01#002  # FAILURE: Approval Status: expected "Declined", got ["Declined"]
+compliance-level-2/0005-simpletable-A/0005-simpletable-A-test-01#003  # FAILURE: Approval Status: expected "Declined", got ["Declined"]
+compliance-level-2/0006-simpletable-P1/0006-simpletable-P1-test-01#001  # FAILURE: Approval Status: expected "Approved", got ["Approved"]
+compliance-level-2/0006-simpletable-P1/0006-simpletable-P1-test-01#002  # FAILURE: Approval Status: expected "Declined", got ["Declined"]
+compliance-level-2/0006-simpletable-P1/0006-simpletable-P1-test-01#003  # FAILURE: Approval Status: expected "Declined", got ["Declined"]
+compliance-level-2/0007-simpletable-P2/0007-simpletable-P2-test-01#001  # FAILURE: Approval Status: expected "Approved", got ["Approved", "Declined"]
+compliance-level-2/0007-simpletable-P2/0007-simpletable-P2-test-01#002  # FAILURE: Approval Status: expected "Declined", got ["Declined"]
+compliance-level-2/0007-simpletable-P2/0007-simpletable-P2-test-01#003  # FAILURE: Approval Status: expected "Declined", got ["Declined"]
 compliance-level-2/0008-LX-arithmetic/0008-LX-arithmetic-test-01#001  # ERROR: payment: FEEL::LiteralExpression::Invalid Invalid expression: "(loan.principal*loan.rate/12)/(1-(1+loan.rate/12)**-loan.termMonths)"
 compliance-level-2/0008-LX-arithmetic/0008-LX-arithmetic-test-01#002  # ERROR: payment: FEEL::LiteralExpression::Invalid Invalid expression: "(loan.principal*loan.rate/12)/(1-(1+loan.rate/12)**-loan.termMonths)"
 compliance-level-2/0008-LX-arithmetic/0008-LX-arithmetic-test-01#003  # ERROR: payment: FEEL::LiteralExpression::Invalid Invalid expression: "(loan.principal*loan.rate/12)/(1-(1+loan.rate/12)**-loan.termMonths)"
@@ -23,24 +20,17 @@ compliance-level-2/0101-feel-constants/0101-feel-constants-test-01#002  # ERROR:
 compliance-level-2/0105-feel-math/0105-feel-math-test-01#018  # FAILURE: Decision18: expected 0.1e-4, got (1/100000)
 compliance-level-2/0105-feel-math/0105-feel-math-test-01#032  # FAILURE: Decision32: expected 0.75e1, got 7
 compliance-level-2/0110-outputOrder-hitpolicy/0110-outputOrder-hitpolicy-test-01#001  # FAILURE: Approval Status: expected [{"Approved/Declined" => "Approved", "Rate" => "Standard"}, {"Approved/Declined" => "Declined", "Rate" => "Standard"}], got [{"Approve
-compliance-level-2/0111-first-hitpolicy-singleoutputcol/0111-first-hitpolicy-singleoutputcol-test-01#001  # ERROR: Advertisement: NoMethodError undefined method 'split' for nil
-compliance-level-2/0111-first-hitpolicy-singleoutputcol/0111-first-hitpolicy-singleoutputcol-test-01#002  # ERROR: Advertisement: NoMethodError undefined method 'split' for nil
-compliance-level-2/0111-first-hitpolicy-singleoutputcol/0111-first-hitpolicy-singleoutputcol-test-01#003  # ERROR: Advertisement: NoMethodError undefined method 'split' for nil
-compliance-level-2/0112-ruleOrder-hitpolicy-singleinoutcol/0112-ruleOrder-hitpolicy-singleinoutcol-test-01#001  # ERROR: Approval: NoMethodError undefined method 'split' for nil
-compliance-level-2/0112-ruleOrder-hitpolicy-singleinoutcol/0112-ruleOrder-hitpolicy-singleinoutcol-test-01#002  # ERROR: Approval: NoMethodError undefined method 'split' for nil
-compliance-level-2/0112-ruleOrder-hitpolicy-singleinoutcol/0112-ruleOrder-hitpolicy-singleinoutcol-test-01#003  # ERROR: Approval: NoMethodError undefined method 'split' for nil
-compliance-level-2/0113-outputOrder-hitpolicy-singleinoutcol/0113-outputOrder-hitpolicy-singleinoutcol-test-01#001  # ERROR: Approval Status: NoMethodError undefined method 'split' for nil
-compliance-level-2/0113-outputOrder-hitpolicy-singleinoutcol/0113-outputOrder-hitpolicy-singleinoutcol-test-01#002  # ERROR: Approval Status: NoMethodError undefined method 'split' for nil
-compliance-level-2/0113-outputOrder-hitpolicy-singleinoutcol/0113-outputOrder-hitpolicy-singleinoutcol-test-01#003  # ERROR: Approval Status: NoMethodError undefined method 'split' for nil
-compliance-level-2/0114-min-collect-hitpolicy/0114-min-collect-hitpolicy-test-01#001  # ERROR: CarInsurance: NoMethodError undefined method 'split' for nil
-compliance-level-2/0114-min-collect-hitpolicy/0114-min-collect-hitpolicy-test-01#002  # ERROR: CarInsurance: NoMethodError undefined method 'split' for nil
-compliance-level-2/0114-min-collect-hitpolicy/0114-min-collect-hitpolicy-test-01#003  # ERROR: CarInsurance: NoMethodError undefined method 'split' for nil
-compliance-level-2/0115-sum-collect-hitpolicy/0115-sum-collect-hitpolicy-test-01#001  # ERROR: Salary: NoMethodError undefined method 'split' for nil
-compliance-level-2/0115-sum-collect-hitpolicy/0115-sum-collect-hitpolicy-test-01#002  # ERROR: Salary: NoMethodError undefined method 'split' for nil
-compliance-level-2/0115-sum-collect-hitpolicy/0115-sum-collect-hitpolicy-test-01#003  # ERROR: Salary: NoMethodError undefined method 'split' for nil
-compliance-level-2/0116-count-collect-hitpolicy/0116-count-collect-hitpolicy-test-01#001  # ERROR: Salary: NoMethodError undefined method 'split' for nil
-compliance-level-2/0116-count-collect-hitpolicy/0116-count-collect-hitpolicy-test-01#002  # ERROR: Salary: NoMethodError undefined method 'split' for nil
-compliance-level-2/0116-count-collect-hitpolicy/0116-count-collect-hitpolicy-test-01#003  # ERROR: Salary: NoMethodError undefined method 'split' for nil
+compliance-level-2/0113-outputOrder-hitpolicy-singleinoutcol/0113-outputOrder-hitpolicy-singleinoutcol-test-01#001  # FAILURE: Approval Status: expected ["Approved", "Declined"], got ["Declined", "Approved"]
+compliance-level-2/0113-outputOrder-hitpolicy-singleinoutcol/0113-outputOrder-hitpolicy-singleinoutcol-test-01#003  # FAILURE: Approval Status: expected ["Approved", "Declined"], got ["Declined", "Approved"]
+compliance-level-2/0114-min-collect-hitpolicy/0114-min-collect-hitpolicy-test-01#001  # FAILURE: CarInsurance: expected 0.6432e2, got [98.83, 150.21, 205.43, 64.32]
+compliance-level-2/0114-min-collect-hitpolicy/0114-min-collect-hitpolicy-test-01#002  # FAILURE: CarInsurance: expected 0.9883e2, got [98.83, 150.21]
+compliance-level-2/0114-min-collect-hitpolicy/0114-min-collect-hitpolicy-test-01#003  # FAILURE: CarInsurance: expected 0.9883e2, got [98.83, 150.21, 205.43]
+compliance-level-2/0115-sum-collect-hitpolicy/0115-sum-collect-hitpolicy-test-01#001  # FAILURE: Salary: expected 1100, got [100, 200, 300, 500]
+compliance-level-2/0115-sum-collect-hitpolicy/0115-sum-collect-hitpolicy-test-01#002  # FAILURE: Salary: expected 300, got [100, 200]
+compliance-level-2/0115-sum-collect-hitpolicy/0115-sum-collect-hitpolicy-test-01#003  # FAILURE: Salary: expected 100, got [100]
+compliance-level-2/0116-count-collect-hitpolicy/0116-count-collect-hitpolicy-test-01#001  # FAILURE: Salary: expected 4, got [100, 200, 300, 500]
+compliance-level-2/0116-count-collect-hitpolicy/0116-count-collect-hitpolicy-test-01#002  # FAILURE: Salary: expected 1, got [100]
+compliance-level-2/0116-count-collect-hitpolicy/0116-count-collect-hitpolicy-test-01#003  # FAILURE: Salary: expected 2, got [100, 200]
 compliance-level-2/0117-multi-any-hitpolicy/0117-multi-any-hitpolicy-test-01#001  # FAILURE: Approval: expected {"Status" => "Approved", "Rate" => "Best"}, got [{"Status" => "Approved", "Rate" => "Best"}, {"Status" => "Approved", "Rate" => "Best"}]
 compliance-level-2/0117-multi-any-hitpolicy/0117-multi-any-hitpolicy-test-01#002  # FAILURE: Approval: expected {"Status" => "Declined", "Rate" => "Standard"}, got [{"Status" => "Declined", "Rate" => "Standard"}]
 compliance-level-2/0117-multi-any-hitpolicy/0117-multi-any-hitpolicy-test-01#003  # FAILURE: Approval: expected {"Status" => "Approved", "Rate" => "Standard"}, got [{"Status" => "Approved", "Rate" => "Standard"}]
@@ -57,9 +47,7 @@ compliance-level-3/0005-literal-invocation/0005-literal-invocation-test-01#002  
 compliance-level-3/0005-literal-invocation/0005-literal-invocation-test-01#003  # FAILURE: MonthlyPayment: expected 0.296103377700389e4, got nil
 compliance-level-3/0006-join/0006-join-test-01#001  # ERROR: Join: FEEL::LiteralExpression::Invalid Invalid expression: "DeptTable[number = EmployeeTable[name=LastName].deptNum[1]].manager[1]"
 compliance-level-3/0007-date-time/0007-date-time-test-01#001  # FAILURE: Date: expected {"fromString" => Thu, 24 Dec 2015, "fromDateTime" => Sat, 24 Dec 2016, "fromYearMonthDay" => Mon, 22 Nov 1999}, got nil | Date-Time2: expected Th
-compliance-level-3/0008-listGen/0008-listGen-test-01#004  # ERROR: listGen4: NoMethodError undefined method 'split' for nil
-compliance-level-3/0008-listGen/0008-listGen-test-01#005  # ERROR: listGen5: NoMethodError undefined method 'split' for nil
-compliance-level-3/0008-listGen/0008-listGen-test-01#010  # ERROR: listGen10: NoMethodError undefined method 'split' for nil
+compliance-level-3/0008-listGen/0008-listGen-test-01#010  # FAILURE: listGen10: expected ["a", "b", "c", "w", "x", "y", "z"], got [nil, "w", "x", "y", "z"]
 compliance-level-3/0012-list-functions/0012-list-functions-test-01#006  # FAILURE: mean1: expected 0.566666666666667e1, got 5
 compliance-level-3/0012-list-functions/0012-list-functions-test-01#007  # ERROR: mean2: ArgumentError wrong number of arguments (given 3, expected 1)
 compliance-level-3/0012-list-functions/0012-list-functions-test-01#009  # FAILURE: sublistLast: expected ["c"], got ["b"]
@@ -70,17 +58,14 @@ compliance-level-3/0014-loan-comparison/0014-loan-comparison-test-01#001  # FAIL
 compliance-level-3/0016-some-every/0016-some-every-test-01#001  # FAILURE: priceTable1: expected [{"itemName" => "widget", "price" => 25}, {"itemName" => "sprocket", "price" => 15}, {"itemName" => "trinket", "price" => 0.15e1}], got ni
 compliance-level-3/0016-some-every/0016-some-every-test-01#decision_014  # ERROR: decision_014: FEEL::LiteralExpression::Invalid Invalid expression: "every i in values in a list satisfies even(i)"
 compliance-level-3/0016-some-every/0016-some-every-test-01#decision_014a  # ERROR: decision_014a: FEEL::LiteralExpression::Invalid Invalid expression: "some i in values in a list satisfies even(i)"
-compliance-level-3/0017-tableTests/0017-tableTests-test-01#001  # ERROR: priceGt10: NoMethodError undefined method 'split' for nil
-compliance-level-3/0017-tableTests/0017-tableTests-test-01#002  # ERROR: priceInRange: NoMethodError undefined method 'split' for nil
-compliance-level-3/0017-tableTests/0017-tableTests-test-01#003  # ERROR: dateCompare1: NoMethodError undefined method 'split' for nil
-compliance-level-3/0017-tableTests/0017-tableTests-test-01#004  # ERROR: dateCompare2: NoMethodError undefined method 'split' for nil
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#001  # ERROR: Total Vacation Days: NoMethodError undefined method 'split' for nil
+compliance-level-3/0017-tableTests/0017-tableTests-test-01#002  # FAILURE: priceInRange: expected "Not in range", got ["Not in range"]
+compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#001  # ERROR: Total Vacation Days: ArgumentError wrong number of arguments (given 2, expected 1)
 compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#002  # ERROR: Total Vacation Days: ArgumentError wrong number of arguments (given 2, expected 1)
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#003  # ERROR: Total Vacation Days: NoMethodError undefined method 'split' for nil
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#004  # ERROR: Total Vacation Days: NoMethodError undefined method 'split' for nil
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#005  # ERROR: Total Vacation Days: NoMethodError undefined method 'split' for nil
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#006  # ERROR: Total Vacation Days: NoMethodError undefined method 'split' for nil
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#007  # ERROR: Total Vacation Days: NoMethodError undefined method 'split' for nil
+compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#003  # ERROR: Total Vacation Days: ArgumentError wrong number of arguments (given 2, expected 1)
+compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#004  # ERROR: Total Vacation Days: ArgumentError wrong number of arguments (given 2, expected 1)
+compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#005  # ERROR: Total Vacation Days: ArgumentError wrong number of arguments (given 2, expected 1)
+compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#006  # ERROR: Total Vacation Days: ArgumentError wrong number of arguments (given 2, expected 1)
+compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#007  # ERROR: Total Vacation Days: ArgumentError wrong number of arguments (given 2, expected 1)
 compliance-level-3/0021-singleton-list/0021-singleton-list-test-01#001  # ERROR: decision2: expected "John", got ["John"] | decision3: FEEL::LiteralExpression::Invalid Invalid expression: "Employees[item = \"Bob\"]" | decision4: FEEL::Litera
 compliance-level-3/0030-user-defined-functions/0030-user-defined-functions-test-01#001  # FAILURE: simple function invocation: expected "feel#feel#", got nil | named function invocation: expected "#feel#feel", got nil
 compliance-level-3/0031-user-defined-functions/0031-user-defined-functions-test-01#001  # FAILURE: fn invocation positional parameters: expected {"sumResult" => 15, "divisionResultPositional" => 2, "multiplicationResultPositional" => 50}, got nil
@@ -91,15 +76,13 @@ compliance-level-3/0034-drg-scopes/0034-drg-scopes-test-01#001  # FAILURE: decis
 compliance-level-3/0035-test-structure-output/0035-test-structure-output-test-01#001  # FAILURE: Profile of Color: expected {"RGB notation" => {"R" => 0, "G" => 65, "B" => 83}, "Hex notation" => "#004153", "CMYK notation" => {"C" => 100, "M" => 22, "Y" => 0
 compliance-level-3/0035-test-structure-output/0035-test-structure-output-test-01#002  # FAILURE: Profile of Color: expected {"RGB notation" => {"R" => 0, "G" => 0, "B" => 0}, "Hex notation" => "#000000", "CMYK notation" => {"C" => 0, "M" => 0, "Y" => 0, "K"
 compliance-level-3/0035-test-structure-output/0035-test-structure-output-test-01#003  # FAILURE: Profile of Color: expected {"RGB notation" => {"R" => 204, "G" => 0, "B" => 0}, "Hex notation" => "#CC0000", "CMYK notation" => {"C" => 0, "M" => 100, "Y" => 10
-compliance-level-3/0036-dt-variable-input/0036-dt-variable-input-test-01#_20445ee0-744d-4488-a90e-136701510871  # ERROR: Compare String: NoMethodError undefined method 'split' for nil | Compare Date: NoMethodError undefined method 'split' for nil | Compare Number: NoMethodError un
-compliance-level-3/0036-dt-variable-input/0036-dt-variable-input-test-01#_58109f16-2e9b-496e-bfff-5f0adbfa0279  # ERROR: Compare String: NoMethodError undefined method 'split' for nil | Compare Date: NoMethodError undefined method 'split' for nil | Compare Number: NoMethodError un
-compliance-level-3/0036-dt-variable-input/0036-dt-variable-input-test-01#_9d09e1a1-d573-42f0-a026-da811bb73eeb  # ERROR: Compare String: NoMethodError undefined method 'split' for nil | Compare Date: NoMethodError undefined method 'split' for nil | Compare Number: NoMethodError un
+compliance-level-3/0036-dt-variable-input/0036-dt-variable-input-test-01#_20445ee0-744d-4488-a90e-136701510871  # FAILURE: Compare Date and Time: expected "Future date time", got nil | Compare Days and Time Duration: expected "Longer duration", got nil | Compare Years and Months Dur
+compliance-level-3/0036-dt-variable-input/0036-dt-variable-input-test-01#_58109f16-2e9b-496e-bfff-5f0adbfa0279  # FAILURE: Compare Date and Time: expected "Past date time", got nil | Compare Days and Time Duration: expected "Shorter duration", got nil | Compare Years and Months Dura
+compliance-level-3/0036-dt-variable-input/0036-dt-variable-input-test-01#_9d09e1a1-d573-42f0-a026-da811bb73eeb  # FAILURE: Compare Date and Time: expected "Same date time", got nil | Compare Days and Time Duration: expected "Same duration", got nil | Compare Years and Months Duratio
 compliance-level-3/0037-dt-on-bkm-implicit-params/0037-dt-on-bkm-implicit-params-test-01#_0de87bf9-0269-40b1-b7ac-767ae9a99b89  # FAILURE: Person's description: expected "Bob is a dad of 3 children.", got nil
 compliance-level-3/0037-dt-on-bkm-implicit-params/0037-dt-on-bkm-implicit-params-test-01#_20d7e21f-f58f-4a78-8074-a70cbf13de83  # FAILURE: Person's description: expected "Alice is a mother of 2 children.", got nil
 compliance-level-3/0038-dt-on-bkm-explicit-params/0038-dt-on-bkm-explicit-params-test-01#_b224d5f5-006f-43bb-9ace-e6af924dc2b3  # FAILURE: Person's description: expected "Alice is a mother of 2 children.", got nil
 compliance-level-3/0038-dt-on-bkm-explicit-params/0038-dt-on-bkm-explicit-params-test-01#_bf27c25d-18f6-4891-8370-42d440709d90  # FAILURE: Person's description: expected "Bob is a dad of 3 children.", got nil
-compliance-level-3/0039-dt-list-semantics/0039-dt-list-semantics-test-01#_a217c840-6ead-4cb7-a3e1-ad9df9c0c584  # ERROR: Symptom Analysis: NoMethodError undefined method 'split' for nil
-compliance-level-3/0039-dt-list-semantics/0039-dt-list-semantics-test-01#_07726176-a1a0-4e9e-9de2-16dba51556e2  # ERROR: Symptom Analysis: NoMethodError undefined method 'split' for nil
 compliance-level-3/0040-singlenestedcontext/0040-singlenestedcontext-test-01#001  # FAILURE: Boxed Context: expected 0.28786935494327668e4, got nil
 compliance-level-3/0040-singlenestedcontext/0040-singlenestedcontext-test-01#002  # FAILURE: Boxed Context: expected 0.6491175498364003e3, got nil
 compliance-level-3/0040-singlenestedcontext/0040-singlenestedcontext-test-01#003  # FAILURE: Boxed Context: expected 0.28581160998965915e4, got nil
@@ -828,11 +811,11 @@ compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#015_3
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#028_eaea7a943c  # FAILURE: feel-time-function_028_eaea7a943c: expected "00:01:00@Etc/UTC", got "2026-12-05 00:01:00 -0500"
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#029_f0d5c2c16a  # FAILURE: feel-time-function_029_f0d5c2c16a: expected "00:01:00@Europe/Paris", got "2026-12-05 00:01:00 -0500"
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#030_390d4f4648  # FAILURE: feel-time-function_030_390d4f4648: expected 2026-12-05 10:20:00 -0500, got Thu, 10 Aug 2017 10:20:00 +0000
-compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#031_4d086a3b59  # FAILURE: feel-time-function_031_4d086a3b59: expected 2026-12-05 10:20:00 UTC, got Thu, 10 Aug 2017 10:20:00 +0000
-compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#032_d9b0d7f931  # FAILURE: feel-time-function_032_d9b0d7f931: expected 2026-12-05 10:20:00 UTC, got Thu, 10 Aug 2017 10:20:00 +0000
+compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#031_4d086a3b59  # FAILURE: feel-time-function_031_4d086a3b59: expected 2026-12-06 10:20:00 UTC, got Thu, 10 Aug 2017 10:20:00 +0000
+compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#032_d9b0d7f931  # FAILURE: feel-time-function_032_d9b0d7f931: expected 2026-12-06 10:20:00 UTC, got Thu, 10 Aug 2017 10:20:00 +0000
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#033_8420160da1  # FAILURE: feel-time-function_033_8420160da1: expected 2026-12-06 10:20:00 +0100, got Thu, 10 Aug 2017 10:20:00 +0100
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#034_13c312c376  # FAILURE: feel-time-function_034_13c312c376: expected 2026-12-05 10:20:00 -0100, got Thu, 10 Aug 2017 10:20:00 -0100
-compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#035_fbfce88ac4  # FAILURE: feel-time-function_035_fbfce88ac4: expected 2026-12-05 10:20:00 UTC, got Thu, 10 Aug 2017 10:20:00 +0000
+compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#035_fbfce88ac4  # FAILURE: feel-time-function_035_fbfce88ac4: expected 2026-12-06 10:20:00 UTC, got Thu, 10 Aug 2017 10:20:00 +0000
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#036_eb05fabc01  # FAILURE: feel-time-function_036_eb05fabc01: expected "10:20:00@Europe/Paris", got "2017-08-10T10:20:00+00:00"
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#037_eed195f693  # FAILURE: feel-time-function_037_eed195f693: expected "11:20:00@Asia/Dhaka", got "2017-09-04T11:20:00+00:00"
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#038_05b311131c  # ERROR: feel-time-function_038_05b311131c: TypeError no implicit conversion of Integer into String
@@ -849,8 +832,8 @@ compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#048_9
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#049_617d9e09d6  # FAILURE: feel-time-function_049_617d9e09d6: expected 2026-12-05 23:59:01 -0500, got Thu, 10 Aug 2017 10:20:00 +0000
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#050_524d9a8146  # FAILURE: feel-time-function_050_524d9a8146: expected 2026-12-05 23:59:01.987654321 -0500, got Thu, 10 Aug 2017 10:20:00 +0000
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#051_a71d2a08f7  # FAILURE: feel-time-function_051_a71d2a08f7: expected 2026-12-06 09:15:30 +0200, got Tue, 05 Sep 2017 10:20:00 +0000
-compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#052_d825d58888  # FAILURE: feel-time-function_052_d825d58888: expected 2026-12-05 09:15:30 UTC, got Tue, 05 Sep 2017 10:20:00 +0000
-compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#053_3d956966c0  # FAILURE: feel-time-function_053_3d956966c0: expected 2026-12-05 00:00:00 UTC, got Thu, 10 Aug 2017
+compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#052_d825d58888  # FAILURE: feel-time-function_052_d825d58888: expected 2026-12-06 09:15:30 UTC, got Tue, 05 Sep 2017 10:20:00 +0000
+compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#053_3d956966c0  # FAILURE: feel-time-function_053_3d956966c0: expected 2026-12-06 00:00:00 UTC, got Thu, 10 Aug 2017
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#057_d039115cce  # FAILURE: feel-time-function_ErrorCase_057_d039115cce: expected nil, got 2026-12-06 00:00:00 -0500
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#063_e85c40b474  # FAILURE: feel-time-function_ErrorCase_063_e85c40b474: expected nil, got 2026-12-05 07:00:00 -0500
 compliance-level-3/1116-feel-time-function/1116-feel-time-function-test-01#064_df74038c67  # FAILURE: feel-time-function_ErrorCase_064_df74038c67: expected nil, got 2026-12-05 07:01:00 -0500

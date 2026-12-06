@@ -35,6 +35,24 @@ module DMN
       ])
     end
 
+    describe "unnamed output" do
+      let(:definitions) { Definitions.from_xml(fixture_source("test_unnamed_output.dmn")) }
+
+      it "should name a single unnamed output after the decision" do
+        _(definitions.evaluate("approval", variables: { age: 21 })).must_equal({ "Approval" => "Approved" })
+        _(definitions.evaluate("approval", variables: { age: 12 })).must_equal({ "Approval" => "Declined" })
+      end
+
+      it "should let a decision use the value of a required decision with an unnamed output" do
+        _(definitions.evaluate("message", variables: { age: 21 })).must_equal({ "Message" => "Application Approved" })
+      end
+
+      it "should raise when a table with several outputs leaves one unnamed" do
+        error = _ { definitions.evaluate("two_unnamed_outputs") }.must_raise(EvaluationError)
+        _(error.message).must_include("Output 1 of rule \"only_rule\" has no name")
+      end
+    end
+
     it "should raise when an input is missing an input expression" do
       definitions = Definitions.from_xml(fixture_source("test_empty_input_expression.dmn"))
       decision_table = definitions.decisions.first.decision_table

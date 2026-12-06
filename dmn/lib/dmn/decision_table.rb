@@ -19,7 +19,10 @@ module DMN
       @rules = rules
     end
 
-    def evaluate(variables = {})
+    # `default_output_name` names the output of a table with a single,
+    # unnamed output (which DMN allows). It is positional, not a keyword, so
+    # that variables can still be passed as keywords: evaluate(age: 21).
+    def evaluate(variables = {}, default_output_name = nil)
       output_values = []
 
       input_values = inputs.map do |input|
@@ -30,7 +33,7 @@ module DMN
       rules.each do |rule|
         results = rule.evaluate(input_values, variables)
         if results.all?
-          output_value = rule.output_value(outputs, variables)
+          output_value = rule.output_value(outputs, variables, default_output_name: default_output_name)
           return output_value if hit_policy == :first || hit_policy == :unique
           output_values << output_value
         end

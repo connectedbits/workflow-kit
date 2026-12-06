@@ -29,7 +29,8 @@ module DMN
         result = literal_expression.evaluate(variables)
         variable.present? ? { variable.name => result } : result
       elsif decision_table.present?
-        decision_table.evaluate(variables)
+        # A table's single output may be unnamed: its value is the decision's.
+        decision_table.evaluate(variables, variable&.name || name)
       end
     end
 
