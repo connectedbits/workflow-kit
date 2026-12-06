@@ -35,6 +35,18 @@ module FEEL
         true
       end
 
+      # Parameter names for named arguments, for a built-in the spec's
+      # tables don't list (see Parameters::BUILTINS): those of each overload
+      # whose block names its parameters and takes a fixed number of them.
+      def feel_signatures
+        @overloads.filter_map do |overload|
+          parameters = overload.body.parameters
+          next if parameters.any? { |kind, name| name.nil? || kind == :rest }
+
+          parameters.map { |kind, name| "#{name.to_s.tr('_', ' ')}#{'?' if kind == :opt}" }
+        end
+      end
+
       def call(*args)
         @overloads.each do |overload|
           converted = Builtins.bind(overload.types, args)
@@ -385,6 +397,19 @@ module FEEL
       context.merge(key => value)
     end
 
+    # A value as text: a number as "3.5", lists and contexts as FEEL writes
+    # them, with the strings inside quoted.
+    def text(value)
+      case value
+      when nil then "null"
+      when String then "\"#{value.gsub(/["\\]/) { "\\#{_1}" }}\""
+      when Array then "[#{value.map { |item| text(item) }.join(', ')}]"
+      when Hash then "{#{value.map { |key, item| "#{key}: #{text(item)}" }.join(', ')}}"
+      when Date then Temporal.date_text(value)
+      else number?(value) ? Number.to_text(value) : value.to_s
+      end
+    end
+
     def define(name, *types, &body)
       (functions[name] ||= Builtin.new(name)).overload(types, body)
     end
@@ -395,10 +420,7 @@ module FEEL
 
     # 10.3.4.1 Conversion functions
     define("string", :not_null) do |from|
-      if number?(from) then Number.to_text(from)
-      elsif from.is_a?(Date) then Temporal.date_text(from)
-      else from.to_s
-      end
+      from.is_a?(String) ? from : text(from)
     end
     define("number", :string, [:opt, :string_or_null], [:opt, :string_or_null]) do |from, grouping = nil, decimal = nil|
       next nil unless [nil, " ", ",", "."].include?(grouping) && [nil, ".", ","].include?(decimal)

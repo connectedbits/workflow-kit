@@ -106,11 +106,14 @@ module FEEL
       end
     end
 
-    # A value from Ruby, also inside lists and contexts: a Ruby range is a
-    # FEEL::Range, a proc a function, and a Ruby Time, DateTime, TimeWithZone
-    # or ActiveSupport::Duration a FEEL temporal value (see FEEL::Temporal).
+    # A value from Ruby, also inside lists and contexts: a Float or Rational
+    # is a decimal as arithmetic leaves it (see result), NaN and infinity
+    # null; a Ruby range is a FEEL::Range, a proc a function, and a Ruby
+    # Time, DateTime, TimeWithZone or ActiveSupport::Duration a FEEL
+    # temporal value (see FEEL::Temporal).
     def internal(value)
       case value
+      when Float, Rational then result(value)
       when Proc then external_function(value)
       when ::Range then FEEL::Range.from_ruby(value).map_endpoints { |endpoint| internal(endpoint) }
       when Hash then value.transform_values { |item| internal(item) }

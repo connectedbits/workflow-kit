@@ -548,8 +548,10 @@ module FEEL
         [condition, true_case, false_case]
       end
 
+      # Only true takes the then branch: false, null and anything else the
+      # else branch.
       def eval(context = {})
-        if @condition.eval(context)
+        if @condition.eval(context) == true
           @true_case.eval(context)
         else
           @false_case.eval(context)
@@ -1087,11 +1089,13 @@ module FEEL
 
       def eval(context = {})
         if @tests
+          # A test matches only when true. not(...) matches only when every
+          # test is false: one that is null makes it null too.
           test_lambdas = @tests.map { |t| t.eval(context) }
           if @negated
-            ->(input) { !test_lambdas.any? { |test| test.call(input) } }
+            ->(input) { test_lambdas.all? { |test| test.call(input) == false } }
           else
-            ->(input) { test_lambdas.any? { |test| test.call(input) } }
+            ->(input) { test_lambdas.any? { |test| test.call(input) == true } }
           end
         else
           ->(_input) { true }

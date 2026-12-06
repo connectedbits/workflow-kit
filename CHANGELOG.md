@@ -280,6 +280,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- FEEL: named arguments to a built-in missing from the spec's parameter
+  tables (`get or else`, `extract`, `strip`, `is defined`, ...) bind by
+  its own parameter names; they raised NoMethodError. `round up` and
+  `round down` take `scale` as optional by name too.
+- FEEL: `if` takes the then branch only when its condition is true;
+  `if 5 then ...` took it. A unary test matches only when true
+  (`FEEL.test(5, "? + 1")` was true), and `not(...)` only when every test
+  is false, so a null input doesn't match `not(< 3)`.
+- FEEL: a Float or Rational from Ruby becomes a decimal, NaN and infinity
+  null: `x + 1` with NaN raised, and `distinct values([x, 0.1])` kept
+  both 0.1s.
+- FEEL: `string()` of a list or context writes FEEL, `[1.5, 2]`, not
+  `[0.15e1, 2]`.
 - DMN: a decision table output entry that uses a name in scope read
   whole (`decision A 2.1 + 1`) is evaluated; it was dropped.
 - DMN: a decision that requires an imported decision gets its value even

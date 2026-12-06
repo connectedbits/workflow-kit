@@ -35,6 +35,7 @@ module FEEL
       "ends with"                 => [%w[string match]],
       "matches"                   => [%w[input pattern flags?]],
       "split"                     => [%w[string delimiter]],
+      "strip"                     => [%w[string]],
       "string join"               => [%w[list delimiter?]],
       # 10.3.4.4 List functions
       "list contains"             => [%w[list element]],
@@ -61,8 +62,8 @@ module FEEL
       "decimal"                   => [%w[n scale]],
       "floor"                     => [%w[n scale?]],
       "ceiling"                   => [%w[n scale?]],
-      "round up"                  => [%w[n scale]],
-      "round down"                => [%w[n scale]],
+      "round up"                  => [%w[n scale?]],
+      "round down"                => [%w[n scale?]],
       "round half up"             => [%w[n scale]],
       "round half down"           => [%w[n scale]],
       "abs"                       => [%w[n]],
@@ -106,8 +107,9 @@ module FEEL
 
     module_function
 
-    # The signatures of a function: the built-in's from BUILTINS, otherwise
-    # those of the Ruby callable, its names read with `_` as a space.
+    # The signatures of a function: the built-in's from BUILTINS, or from its
+    # own overloads; otherwise those of the Ruby callable, its names read with
+    # `_` as a space.
     def signatures(name, function)
       return BUILTINS[name] if function.respond_to?(:feel_builtin?) && BUILTINS.key?(name)
       return function.feel_signatures if function.respond_to?(:feel_signatures)
