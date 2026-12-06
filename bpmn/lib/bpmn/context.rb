@@ -16,7 +16,7 @@ module BPMN
       @services = DMN.named(BPMN.config.services).merge(DMN.named(services))
 
       @sources.each do |source|
-        if source.include?("http://www.omg.org/spec/DMN/20180521/DC/")
+        if BPMN.dmn?(source)
           definitions = DMN.definitions_from_xml(source)
           @dmn_definitions << definitions
           @decisions += definitions.decisions

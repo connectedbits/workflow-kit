@@ -2,6 +2,23 @@
 
 module BPMN
   class Gateway < Step
+    # As in Zeebe, a gateway none of whose flows can be taken (no condition
+    # true, no default) raises an incident and waits. Signal it, with new
+    # variables, to try again.
+    def leave(execution)
+      flows = outgoing_flows(execution)
+      if flows.empty? && outgoing.any?
+        execution.wait
+        return execution.raise_incident("#{BPMN.element_name(self)}: no outgoing flow's condition is true, and it has no default flow.", element_id: id)
+      end
+
+      execution.end(outgoing.empty?)
+      execution.take_all(flows)
+    end
+
+    def signal(execution)
+      leave(execution)
+    end
 
     def execute(execution)
       if converging?
@@ -55,8 +72,7 @@ module BPMN
   class ExclusiveGateway < Gateway
     # RULE: Only one flow is taken
     def outgoing_flows(step_execution)
-      flows = super
-      return [flows.first]
+      super.first(1)
     end
   end
 

@@ -1,8 +1,14 @@
 # frozen_string_literal: true
 
 module BPMN
+  # A Zeebe extension element. Attributes it doesn't know, as Zeebe adds
+  # them, are left out rather than refusing the model.
   class Extension
     include Attributes
+
+    def initialize(attributes = {})
+      super(attributes&.select { |name, _value| respond_to?(:"#{name}=") })
+    end
   end
 end
 
@@ -27,7 +33,7 @@ module Zeebe
   end
 
   class FormDefinition < BPMN::Extension
-    attr_accessor :form_key
+    attr_accessor :form_key, :form_id, :external_reference, :binding_type, :version_tag
   end
 
   class IoMapping < BPMN::Extension

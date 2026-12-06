@@ -16,10 +16,14 @@ module BPMN
 
     def self.from_xml(xml)
       hash = DMN::XmlParser.parse(xml)
+      raise InvalidDefinitions, "Not BPMN: the XML's root is #{hash.keys.first}, not definitions." unless hash[:definitions].is_a?(Hash)
+
       check_unique_ids(hash[:definitions])
+      DMN.wrap(hash[:definitions][:process]).each { |process| check_supported(process) if BPMN.boolean(process[:is_executable], default: false) }
       Definitions.new(hash[:definitions].except(:bpmn_diagram)).tap do |definitions|
         definitions.processes.each do |process|
           process.wire_references(definitions)
+          check_conditions(process) if process.executable?
         end
       end
     end
@@ -38,7 +42,38 @@ module BPMN
       else            []
       end
     end
-    private_class_method :check_unique_ids, :ids_in
+
+    # Elements the engine can't run, which in an executable process would
+    # otherwise be passed over: the process would go on as if they weren't
+    # there, or wait forever.
+    UNSUPPORTED = {
+      complex_gateway:               "a complex gateway",
+      transaction:                   "a transaction",
+      standard_loop_characteristics: "a standard loop",
+      link_event_definition:         "a link event",
+      cancel_event_definition:       "a cancel event",
+    }.freeze
+
+    def self.check_supported(process, scope = process)
+      case scope
+      when Hash
+        scope.each do |key, value|
+          if (what = UNSUPPORTED[key])
+            owner = DMN.wrap(value).first
+            where = owner.is_a?(Hash) && owner[:id] ? " (#{owner[:id]})" : ""
+            raise InvalidDefinitions, "Process #{process[:id]} has #{what}#{where}, which the engine can't run."
+          end
+          check_supported(process, value) unless key == :extension_elements
+        end
+      when Array then scope.each { |item| check_supported(process, item) }
+      end
+    end
+
+    def self.check_conditions(process)
+      process.sequence_flows.each(&:check_condition)
+      (process.sub_processes + process.ad_hoc_sub_processes).each { |sub_process| check_conditions(sub_process) }
+    end
+    private_class_method :check_unique_ids, :ids_in, :check_supported, :check_conditions
 
     def initialize(attributes = {})
       super(attributes.slice(*MODEL_ATTRIBUTES))

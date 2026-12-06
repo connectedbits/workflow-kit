@@ -84,13 +84,15 @@ module DMN
       end
 
       def text(value)
-        return if value.strip.empty?
+        return if value.strip.empty? || @stack.empty?
 
         node = @stack.last
         node.text = "#{node.text}#{CGI.unescapeHTML(value)}"
       end
 
       def cdata(value)
+        return if @stack.empty?
+
         @stack.last.text = CGI.unescapeHTML(value)
       end
 
@@ -115,8 +117,8 @@ module DMN
     # kept in order: see OrderedNode.
     def parse(xml, ordered: [])
       handler = Handler.new(ordered)
-      Ox.sax_parse(handler, xml.respond_to?(:read) ? xml : StringIO.new(xml), skip: :skip_none)
-      handler.to_hash
+      Ox.sax_parse(handler, xml.respond_to?(:read) ? xml : StringIO.new(xml.to_s), skip: :skip_none)
+      handler.to_hash.tap { |hash| raise SyntaxError, "Not an XML document: it has no root element." if hash.empty? }
     end
   end
 end

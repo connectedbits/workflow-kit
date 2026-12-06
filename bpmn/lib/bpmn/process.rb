@@ -56,28 +56,32 @@ module BPMN
       ].flatten(1).to_h { |element| [element.id, element] }
     end
 
+    # Resolves the ids elements refer to each other by. A reference to
+    # nothing raises InvalidDefinitions, naming the element. Flows are wired
+    # from their sourceRef and targetRef, the spec's own; `<incoming>` and
+    # `<outgoing>`, which a modeler writes too, only order them.
     def wire_references(definitions)
       elements.values.each do |element|
         if element.is_a?(Step)
-          element.incoming = element.incoming.map { |id| element_by_id(id) }
-          element.outgoing = element.outgoing.map { |id| element_by_id(id) }
+          element.incoming = element.incoming.map { |id| reference(element, "incoming flow", id) }
+          element.outgoing = element.outgoing.map { |id| reference(element, "outgoing flow", id) }
 
           if element.is_a?(Event)
 
             element.event_definitions.each do |event_definition|
               if event_definition.is_a?(MessageEventDefinition)
-                event_definition.message = definitions.message_by_id(event_definition.message_ref)
+                event_definition.message = defined(element, "message", event_definition.message_ref) { definitions.message_by_id(_1) }
               elsif event_definition.is_a?(SignalEventDefinition)
-                event_definition.signal = definitions.signal_by_id(event_definition.signal_ref)
+                event_definition.signal = defined(element, "signal", event_definition.signal_ref) { definitions.signal_by_id(_1) }
               elsif event_definition.is_a?(ErrorEventDefinition)
-                event_definition.error = definitions.error_by_id(event_definition.error_ref)
+                event_definition.error = defined(element, "error", event_definition.error_ref) { definitions.error_by_id(_1) }
               elsif event_definition.is_a?(EscalationEventDefinition)
-                event_definition.escalation = definitions.escalation_by_id(event_definition.escalation_ref)
+                event_definition.escalation = defined(element, "escalation", event_definition.escalation_ref) { definitions.escalation_by_id(_1) }
               end
             end
 
             if element.is_a?(BoundaryEvent)
-              host_element = element_by_id(element.attached_to_ref)
+              host_element = reference(element, "host (attachedToRef)", element.attached_to_ref)
               host_element.attachments << element
               element.attached_to = host_element
               if element.compensate?
@@ -88,10 +92,10 @@ module BPMN
 
           end
 
-          element.message = definitions.message_by_id(element.message_ref) if element.is_a?(ReceiveTask)
+          element.message = defined(element, "message", element.message_ref) { definitions.message_by_id(_1) } if element.is_a?(ReceiveTask)
 
           if element.is_a?(Gateway)
-            element.default = element_by_id(element.default_ref)
+            element.default = element.default_ref && reference(element, "default flow", element.default_ref)
           end
 
           if element.is_a?(SubProcess)
@@ -100,12 +104,28 @@ module BPMN
           end
 
         elsif element.is_a?(SequenceFlow)
-          element.source = element_by_id(element.source_ref)
-          element.target = element_by_id(element.target_ref)
+          element.source = reference(element, "source (sourceRef)", element.source_ref)
+          element.target = reference(element, "target (targetRef)", element.target_ref)
         end
-
-        # Not handled participant process ref
       end
+
+      sequence_flows.each do |flow|
+        flow.source.outgoing << flow unless flow.source.outgoing.include?(flow)
+        flow.target.incoming << flow unless flow.target.incoming.include?(flow)
+      end
+    end
+
+    # The element an id names, here; raises if there's none.
+    def reference(element, what, id)
+      element_by_id(id) or raise InvalidDefinitions, "#{BPMN.element_name(element)}: its #{what} #{id.inspect} isn't in #{BPMN.element_name(self)}."
+    end
+
+    # The definition (message, signal, ...) a ref names, nil for no ref;
+    # raises for a ref to nothing.
+    def defined(element, what, ref)
+      return if ref.nil?
+
+      yield(ref) or raise InvalidDefinitions, "#{BPMN.element_name(element)}: its #{what} #{ref.inspect} isn't defined."
     end
 
     def element_by_id(id)

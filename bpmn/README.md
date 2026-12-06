@@ -2,6 +2,10 @@
 
 A workflow engine for Ruby applications based on the [BPMN](https://www.bpmn.org) standard. It executes business processes defined in a [modeler](https://camunda.com/download/modeler/). It uses [DMN](https://github.com/connectedbits/bpmn/tree/main/dmn) to evaluate business rules and [FEEL](https://github.com/connectedbits/bpmn/tree/main/feel) to evaluate expressions in the BPMN model.
 
+It reads models as Camunda 8 (Zeebe) runs them: its `zeebe:` extensions
+and FEEL expressions. Camunda 7's `camunda:` extensions and `${...}`
+expressions aren't read.
+
 ## Usage
 
 The engine executes business processes like [this one](/test/fixtures/files/hello_world.bpmn).
@@ -168,6 +172,30 @@ HelloWorld completed *
 8 ScriptTask GenerateMessage: completed { "message": "👋 A foolish man listens to his heart. A wise man listens to cookies." } * in: Flow_0ws7a4m * out: Flow_0gkfhvr
 9 EndEvent End: completed * in: Flow_0gkfhvr
 ```
+
+### Models that won't run
+
+Loading a model (`BPMN.new`) raises `BPMN::InvalidDefinitions`, naming the
+element, when it can't run as written: a flow, default flow, boundary host
+or message that refers to nothing; a condition that isn't FEEL (`=...`), as
+a Camunda 7 `${...}`; or, in an executable process, an element the engine
+doesn't run (a complex gateway, a transaction, a standard loop, a link or
+cancel event). A process that isn't executable loads whatever it holds.
+Flows are wired from their `sourceRef` and `targetRef`.
+
+`BPMN.lint(sources)` lists what loads but won't run as meant: Camunda 7
+extensions, a service task with no type, a script task with no
+`zeebe:script`, a called process or decision that isn't among the sources,
+a process that isn't executable.
+
+```ruby
+BPMN.lint([bpmn_xml, dmn_xml])
+# => ["ServiceTask Charge has no zeebe:taskDefinition type: no service can run it, so it waits for a signal."]
+```
+
+As in Zeebe, a gateway none of whose flows can be taken (no condition true,
+no default) raises an incident and waits: `execution.incidents`. Signal it,
+with variables that change the answer, to go on.
 
 ## Documentation
 

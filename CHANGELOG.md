@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- BPMN: `BPMN.lint(sources)` lists what loads but won't run as meant:
+  Camunda 7 extensions, which aren't read; a service task with no type; a
+  script task with no `zeebe:script`; a called process or decision not
+  among the sources; a process that isn't executable.
 - BPMN: compensation, as in Zeebe: compensation boundary events linked to
   handlers (`isForCompensation`), thrown by intermediate throw and end
   events (optionally for one `activityRef`), reaching into completed
@@ -199,6 +203,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- BPMN: a model that can't run as written raises
+  `BPMN::InvalidDefinitions` at load, naming the element, where it loaded
+  and then failed with a NoMethodError, hung, or quietly went another way:
+  a sequence flow, `<incoming>`/`<outgoing>`, default flow, boundary host
+  (`attachedToRef`) or message, signal, error or escalation ref to nothing;
+  a condition that isn't FEEL (`=...`), as Camunda 7's `${approved}`, which
+  was never true; and in an executable process a complex gateway,
+  transaction, standard loop, link or cancel event, which were passed
+  over. Restoring a state at a step the processes don't have (one renamed)
+  raises `BPMN::ExecutionError`; it restored with nothing waiting.
 - DMN: `DMN.decide` and `Definitions#evaluate` give the decision's value,
   as the spec (DMN 1.5 section 8.1: "A single output has no name, only a
   value") and Zeebe have it. A table with a single output gives the value
@@ -399,6 +413,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- BPMN: a gateway with no flow to take (no condition true, no default)
+  raises an incident and waits, as in Zeebe; signal it to try again. An
+  exclusive gateway raised a NoMethodError, an inclusive one hung.
+- BPMN: a DMN model is known by its namespace. One without a diagram
+  (DMNDI) was read as BPMN, so its decisions weren't found.
+- BPMN: flows are wired from their `sourceRef` and `targetRef`. A model
+  without `<incoming>`/`<outgoing>`, which they only repeat, ended at its
+  start event.
+- BPMN: Zeebe extension attributes the engine doesn't know (`zeebe:formDefinition
+  formId`, as Camunda 8.4 writes) are passed over; they refused the model.
+- BPMN: a sequence flow whose condition isn't valid FEEL raises an error
+  naming the flow and the condition.
+- DMN: XML that isn't a document (no root element) raises `DMN::SyntaxError`
+  rather than a NoMethodError.
 - BPMN: variables keep their types through a saved state. A `Date`,
   `Time`, `BigDecimal`, FEEL value and the rest came back as text (an
   `ActiveSupport::Duration` as its seconds), so FEEL then compared text

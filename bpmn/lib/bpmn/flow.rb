@@ -36,7 +36,20 @@ module BPMN
 
     def evaluate(execution)
       return true unless condition
+
       execution.evaluate_condition(condition)
+    rescue DMN::SyntaxError, FEEL::SyntaxError => e
+      raise ExecutionError, "#{BPMN.element_name(self)}: its condition #{condition.inspect} isn't valid FEEL (#{e.message})."
+    end
+
+    # A condition is a FEEL expression, "=" and the expression, as in
+    # Zeebe: anything else, as a Camunda 7 `${...}`, would be static text,
+    # never true.
+    def check_condition
+      return if condition.nil? || condition.to_s.strip.start_with?("=")
+
+      hint = condition.to_s.match?(/[$#]\{/) ? " Camunda 7's ${...} expressions aren't read: write FEEL, as =amount > 100." : ""
+      raise InvalidDefinitions, "#{BPMN.element_name(self)}: its condition #{condition.inspect} isn't a FEEL expression (=...).#{hint}"
     end
   end
 

@@ -29,6 +29,7 @@ require "bpmn/definitions"
 require "bpmn/message_buffer"
 require "bpmn/timer_schedule"
 require "bpmn/context"
+require "bpmn/lint"
 require "bpmn/execution/events"
 require "bpmn/execution/timers"
 require "bpmn/execution/conditions"
@@ -38,6 +39,21 @@ require "bpmn/execution"
 require "bpmn/execution_printer"
 
 module BPMN
+  # Whether XML is a DMN model: its root `definitions` element is in a DMN
+  # namespace (any version's), whether or not it has a diagram.
+  def self.dmn?(xml)
+    xml = xml.respond_to?(:read) ? xml.read.tap { xml.rewind if xml.respond_to?(:rewind) } : xml.to_s
+    root = xml[/<(?:([\w.-]+):)?definitions\b[^>]*>/m] or return false
+    prefix = Regexp.last_match(1)
+    namespace = root[/\bxmlns#{":#{Regexp.escape(prefix)}" if prefix}\s*=\s*["']([^"']*)["']/, 1]
+    namespace.to_s.match?(%r{/spec/DMN/}i)
+  end
+
+  # An element as errors name it: "ServiceTask ChooseFortune".
+  def self.element_name(element)
+    "#{element.class.name.split("::").last} #{element.id}"
+  end
+
   # An XML boolean attribute, "true" or "false" (also "1" or "0", as XML
   # Schema allows, or a boolean from JSON); the default when it's absent
   # or anything else.

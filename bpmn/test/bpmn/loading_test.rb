@@ -3,7 +3,22 @@
 require "test_helper"
 
 module BPMN
+  # What a model must be to load, and what it says when it isn't: as a
+  # model from the web, a modeler or a user would be.
   describe "loading" do
+    def model(body, executable: true, messages: "")
+      <<~XML
+        <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="d">
+          #{messages}
+          <bpmn:process id="P" isExecutable="#{executable}">
+            #{body}
+          </bpmn:process>
+        </bpmn:definitions>
+      XML
+    end
+
+    let(:gateway) { fixture_source("exclusive_gateway_test.bpmn") }
+
     let(:sources) do
       <<~XML
         <?xml version="1.0" encoding="UTF-8"?>
@@ -37,6 +52,140 @@ module BPMN
       _(BPMN.boolean(nil, default: true)).must_equal true
       _(BPMN.boolean("maybe", default: false)).must_equal false
       _(Process.new(id: "P", is_executable: true)).must_be :executable?
+    end
+
+    it "should know DMN by its namespace, with no diagram" do
+      dmn = <<~XML
+        <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="d" name="d" namespace="d">
+          <decision id="greet" name="greet"><literalExpression><text>"hi"</text></literalExpression></decision>
+        </definitions>
+      XML
+      context = BPMN.new([dmn, gateway])
+      _(context.decisions.map(&:id)).must_equal ["greet"]
+      _(context.processes.map(&:id)).must_equal ["ExclusiveGatewayTest"]
+    end
+
+    it "should refuse what isn't XML, or isn't BPMN" do
+      _ { BPMN.new("not a model") }.must_raise DMN::SyntaxError
+      _ { BPMN.new("<html><body/></html>") }.must_raise InvalidDefinitions
+    end
+
+    it "should wire flows from their sourceRef and targetRef alone" do
+      bare = gateway.gsub(%r{\s*<bpmn:(incoming|outgoing)>[^<]*</bpmn:\1>}, "")
+      execution = BPMN.new(bare).start(variables: { action: "ok" })
+      _(execution.child_by_step_id("EndOK").completed?).must_equal true
+      _(execution.step.element_by_id("ExclusiveGateway").outgoing.map(&:id).sort).must_equal %w[FlowDefault FlowNotOK FlowOK]
+    end
+
+    it "should pass over Zeebe attributes it doesn't know" do
+      xml = model(<<~XML)
+        <bpmn:userTask id="Form">
+          <bpmn:extensionElements>
+            <zeebe:formDefinition formId="invoice-form" bindingType="deployment" />
+            <zeebe:taskDefinition type="review" retries="3" somethingNew="yes" />
+          </bpmn:extensionElements>
+        </bpmn:userTask>
+      XML
+      task = BPMN.new(xml).processes.first.element_by_id("Form")
+      _(task.extension_elements.form_definition.form_id).must_equal "invoice-form"
+    end
+
+    describe "a reference to nothing" do
+      {
+        "a flow's target"     => ['<bpmn:startEvent id="S" /><bpmn:sequenceFlow id="F" sourceRef="S" targetRef="Gone" />',
+                                  'SequenceFlow F: its target (targetRef) "Gone"'],
+        "a step's flow"       => ['<bpmn:startEvent id="S"><bpmn:outgoing>Gone</bpmn:outgoing></bpmn:startEvent>',
+                                  'StartEvent S: its outgoing flow "Gone"'],
+        "a default flow"      => ['<bpmn:exclusiveGateway id="G" default="Gone" />', 'ExclusiveGateway G: its default flow "Gone"'],
+        "a boundary's host"   => ['<bpmn:boundaryEvent id="B" attachedToRef="Gone"><bpmn:timerEventDefinition /></bpmn:boundaryEvent>',
+                                  'BoundaryEvent B: its host (attachedToRef) "Gone"'],
+        "a message"           => ['<bpmn:intermediateCatchEvent id="C"><bpmn:messageEventDefinition messageRef="Gone" /></bpmn:intermediateCatchEvent>',
+                                  'IntermediateCatchEvent C: its message "Gone" isn\'t defined'],
+        "a receive's message" => ['<bpmn:receiveTask id="R" messageRef="Gone" />', 'ReceiveTask R: its message "Gone" isn\'t defined'],
+      }.each do |what, (body, message)|
+        it "should refuse #{what}, naming it" do
+          error = _ { BPMN.new(model(body)) }.must_raise InvalidDefinitions
+          _(error.message).must_include message
+        end
+      end
+    end
+
+    describe "what the engine can't run" do
+      [
+        ['<bpmn:complexGateway id="X" />', "a complex gateway (X)"],
+        ['<bpmn:transaction id="X" />', "a transaction (X)"],
+        ['<bpmn:task id="X"><bpmn:standardLoopCharacteristics /></bpmn:task>', "a standard loop"],
+        ['<bpmn:subProcess id="Sub"><bpmn:intermediateThrowEvent id="X"><bpmn:linkEventDefinition name="L" /></bpmn:intermediateThrowEvent></bpmn:subProcess>', "a link event"],
+      ].each do |body, what|
+        it "should refuse #{what} in an executable process, and load it in one that isn't" do
+          error = _ { BPMN.new(model(body)) }.must_raise InvalidDefinitions
+          _(error.message).must_equal "Process P has #{what}, which the engine can't run."
+          _(BPMN.new(model(body, executable: false)).processes.size).must_equal 1
+        end
+      end
+
+      it "should refuse a condition that isn't FEEL, as Camunda 7's, in an executable process" do
+        xml = gateway.sub('=action = "ok"', "${action == 'ok'}")
+        error = _ { BPMN.new(xml) }.must_raise InvalidDefinitions
+        _(error.message).must_include "SequenceFlow FlowOK: its condition \"${action == 'ok'}\" isn't a FEEL expression"
+        _(error.message).must_include "Camunda 7"
+        _(BPMN.new(xml.sub('isExecutable="true"', 'isExecutable="false"')).processes.size).must_equal 1
+      end
+    end
+
+    describe "a gateway no flow out of which can be taken" do
+      let(:no_default) { gateway.sub(' default="FlowDefault"', "").sub('targetRef="EndDefault" />', 'targetRef="EndDefault"><bpmn:conditionExpression>=false</bpmn:conditionExpression></bpmn:sequenceFlow>') }
+
+      it "should raise an incident and wait, then go on when signalled with new variables" do
+        execution = BPMN.new(no_default).start(variables: { action: "maybe" })
+        gateway_step = execution.child_by_step_id("ExclusiveGateway")
+        _(gateway_step.waiting?).must_equal true
+        _(execution.incidents.first&.incident).must_equal({
+          "message"    => "ExclusiveGateway ExclusiveGateway: no outgoing flow's condition is true, and it has no default flow.",
+          "element_id" => "ExclusiveGateway",
+        })
+
+        gateway_step.signal(action: "ok")
+        _(execution.completed?).must_equal true
+        _(execution.child_by_step_id("EndOK").completed?).must_equal true
+        _(execution.incidents).must_be_empty
+      end
+
+      it "should name the flow whose condition isn't valid FEEL" do
+        error = _ { BPMN.new(gateway.sub('=action = "ok"', '=action = = "ok"')).start(variables: { action: "ok" }) }.must_raise ExecutionError
+        _(error.message).must_include "SequenceFlow FlowOK: its condition"
+      end
+    end
+
+    it "should refuse to restore a state at a step the processes don't have" do
+      state = JSON.parse(BPMN.new(fixture_source("timer_event_definition_test.bpmn")).start.serialize)
+      state["children"].last["step_id"] = "Renamed"
+      error = _ { BPMN.restore(fixture_source("timer_event_definition_test.bpmn"), execution_state: state) }.must_raise ExecutionError
+      _(error.message).must_include '"Renamed"'
+    end
+
+    describe "lint" do
+      it "should warn of what loads but won't run as meant" do
+        body = <<~XML
+          <bpmn:serviceTask id="NoType" />
+          <bpmn:scriptTask id="Inline" scriptFormat="groovy"><bpmn:script>x = 1</bpmn:script></bpmn:scriptTask>
+          <bpmn:businessRuleTask id="Rule"><bpmn:extensionElements><zeebe:calledDecision decisionId="missing" resultVariable="r" /></bpmn:extensionElements></bpmn:businessRuleTask>
+          <bpmn:callActivity id="Call"><bpmn:extensionElements><zeebe:calledElement processId="Elsewhere" /></bpmn:extensionElements></bpmn:callActivity>
+        XML
+        xml = model(body, executable: false).sub("<bpmn:definitions ", '<bpmn:definitions xmlns:camunda="http://camunda.org/schema/1.0/bpmn" ')
+        _(BPMN.lint(xml)).must_equal [
+          "Camunda 7 extensions (camunda:...) aren't read; the engine reads Zeebe's (zeebe:...), as Camunda 8 does.",
+          "Process P isn't executable (isExecutable is false): Zeebe won't deploy it.",
+          "ServiceTask NoType has no zeebe:taskDefinition type: no service can run it, so it waits for a signal.",
+          "ScriptTask Inline has no zeebe:script expression: it gives nil. An inline <script> isn't run.",
+          'BusinessRuleTask Rule calls decision "missing", which no DMN source given has.',
+          'CallActivity Call calls process "Elsewhere", which no source given has.',
+        ]
+      end
+
+      it "should have nothing to say of a model that runs" do
+        _(BPMN.lint([fixture_source("hello_world.bpmn"), fixture_source("choose_greeting.dmn")])).must_be_empty
+      end
     end
   end
 end

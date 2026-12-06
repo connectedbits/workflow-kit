@@ -45,6 +45,8 @@ module BPMN
       else
         context.element_by_id(step_id)
       end
+      raise ExecutionError, "The saved state is at a #{step_type} #{step_id.inspect}, which the processes given don't have." if step.nil?
+
       child_attributes = attributes["children"]
       typed = attributes.slice("variables", "loop_items").transform_values { |value| TypedJSON.load(value) }
       Execution.new(attributes.except("step_id", "step_type", "children").merge(typed, step: step, context: context)).tap do |execution|
