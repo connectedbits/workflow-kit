@@ -12,14 +12,14 @@ end
 
 files = File.expand_path("fixtures/files", __dir__)
 sources = [File.read("#{files}/hello_world.bpmn"), File.read("#{files}/choose_greeting.dmn")]
-execution = BPMN.new(sources).start
+execution = BPMN.new(sources, services: { "ChooseFortuneService" => ChooseFortuneService }).start
 timer = execution.child_by_step_id("EggTimer")
 check(timer.waiting?, true)
 check(timer.timer_expires_at.is_a?(Time) && timer.timer_expires_at > Time.now, true)
 
 state = JSON.parse(execution.serialize)
 check(state["started_at"].match?(/\A\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}(Z|[+-]\d\d:\d\d)\z/), true)
-execution = BPMN.restore(sources, execution_state: execution.serialize)
+execution = BPMN.restore(sources, execution_state: execution.serialize, services: { "ChooseFortuneService" => ChooseFortuneService })
 execution.child_by_step_id("IntroduceYourself").signal(name: "Eric", language: "it", formal: false, cookie: true)
 execution.run_automated_tasks
 execution.child_by_step_id("GenerateMessage").run

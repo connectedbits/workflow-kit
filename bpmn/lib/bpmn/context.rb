@@ -32,6 +32,13 @@ module BPMN
       BPMN.time_zone(@time_zone) or raise ArgumentError, "No time zone #{@time_zone.inspect}."
     end
 
+    # The service registered for a task type, nil for none (see
+    # Configuration#services).
+    def service(type)
+      service = services[type.to_s] or return
+      service.is_a?(Class) ? service.new : service
+    end
+
     def start(process_id: nil, start_event_id: nil, variables: {})
       process = process_id ? process_by_id(process_id) : default_process
       raise ExecutionError.new(process_id ? "Process #{process_id} not found." : "No default process found.") if process.nil?

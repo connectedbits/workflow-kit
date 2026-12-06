@@ -199,6 +199,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- BPMN: a service or send task runs the service registered for its type, in
+  `BPMN.config.services` or `BPMN.new(sources, services:)` /
+  `BPMN.restore(..., services:)`: a callable, or a class of them, called
+  with the variables and headers. It no longer makes the type a Ruby
+  constant (`Object.const_get(type).new`), which let a model choose any
+  class to run and failed on Zeebe types such as `send-email`. With no
+  service registered, the task waits for a signal, as a Zeebe job waits for
+  a worker. To keep a class working, register it: `services: {
+  "ChooseFortuneService" => ChooseFortuneService }`.
 - FEEL: a date and time or a duration comes out as FEEL's own
   `FEEL::DateAndTime` or `FEEL::Duration`, not a DateTime, TimeWithZone or
   ActiveSupport::Duration, to callers (FEEL, DMN, BPMN) and to Ruby functions.

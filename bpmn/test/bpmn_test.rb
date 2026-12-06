@@ -63,6 +63,8 @@ class ChooseFortuneService
 end
 
 module BPMN
+  SERVICES = { "ChooseFortuneService" => ChooseFortuneService }.freeze
+
   describe :module do
     it "should have a version" do
       _(BPMN::VERSION).wont_be_nil
@@ -103,7 +105,7 @@ module BPMN
     end
 
     describe :execution do
-      before { @execution = BPMN.new(sources).start }
+      before { @execution = BPMN.new(sources, services: SERVICES).start }
 
       let(:execution) { @execution }
       let(:start_event) { execution.child_by_step_id("Start") }
@@ -120,7 +122,7 @@ module BPMN
         variables = { start: { nested: [1] } }
         result = { name: "Eric", language: "it", formal: false, cookie: true, extra: { list: [1] } }
         before = Marshal.load(Marshal.dump([variables, result]))
-        execution = BPMN.new(sources).start(variables: variables)
+        execution = BPMN.new(sources, services: SERVICES).start(variables: variables)
         execution.child_by_step_id("IntroduceYourself").signal(result)
         execution.run_automated_tasks
         execution.variables["start"]["nested"] << 2
@@ -142,7 +144,7 @@ module BPMN
         end
 
         describe :deserialization do
-          before { @execution = BPMN.restore(sources, execution_state: execution_state) }
+          before { @execution = BPMN.restore(sources, execution_state: execution_state, services: SERVICES) }
 
           it "process should be restored to waiting state" do
             _(execution.started?).must_equal true

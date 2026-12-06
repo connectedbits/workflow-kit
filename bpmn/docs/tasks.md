@@ -12,7 +12,10 @@ This task represents work done by a human user.
 
 ## Service Task
 
-This task represents work done by a ruby service proc when supplied to the context.
+This task represents work done by a service: one registered for its task type
+(`BPMN.config.services`, or `BPMN.new(sources, services:)`), called with the
+task's variables and headers. With none registered it waits for a worker
+outside the engine to signal it. See the README's "Service tasks".
 
 ## Script Task
 

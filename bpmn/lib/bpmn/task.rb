@@ -48,8 +48,6 @@ module BPMN
   end
 
   class ServiceTask < Task
-    attr_accessor :service
-
     def automated?
       true
     end
@@ -80,11 +78,14 @@ module BPMN
       extension_elements&.task_headers&.headers
     end
 
+    # The service registered for its type does the work (see
+    # Configuration#services). A type with none is a job for a worker
+    # outside the engine, as in Zeebe: the task waits for its signal. The
+    # type names a service, never a Ruby class, so a model can't choose
+    # what code runs.
     def run(execution)
-      unless task_type.to_s.strip.empty?
-        klass = Object.const_get(task_type)
-        klass.new.call(execution.visible_variables, headers || {})
-      end
+      service = execution.context.service(task_type) or return
+      service.call(execution.visible_variables, headers || {})
     end
   end
 

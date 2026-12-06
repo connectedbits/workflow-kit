@@ -11,7 +11,7 @@ The engine executes business processes like [this one](/test/fixtures/files/hell
 Processes are made of a series of tasks. Tasks can be manual (require `signal` to be called) or automated (can be `run` by the engine). The engine supports the following task types:
 
 - Task and UserTask (manual): requires a signal to continue.
-- ServiceTask (automated): instantiates a type defined in the task definition and invokes `call` on it.
+- ServiceTask (automated): calls the service registered for its task definition's type (see [Service tasks](#service-tasks)); without one it waits for a signal.
 - BusinessRuleTask (automated): evaluates the decision_id (expects dmn source to be included in the context).
 - ScriptTask (automated): evaluates the FEEL expression in the script property.
 
@@ -22,8 +22,26 @@ sources = [
   File.read("hello_world.bpmn"),
   File.read("choose_greeting.dmn")
 ]
-execution = BPMN.new(sources).start
+# The ChooseFortune service task's type is ChooseFortuneService.
+services = { "ChooseFortuneService" => ->(variables, headers) { "A closed mouth gathers no feet." } }
+execution = BPMN.new(sources, services:).start
 ```
+
+### Service tasks
+
+A service task's `zeebe:taskDefinition type` names a service, which you
+register by that type: in `BPMN.config.services` for every context, or
+`BPMN.new(sources, services:)` and `BPMN.restore(sources, execution_state:,
+services:)` for one. A service is a callable, or a class whose instances
+are, called as `call(variables, headers)` with the variables the task sees
+and its `zeebe:taskHeaders`. What it returns completes the task: a Hash is
+merged into the variables, anything else is stored under the task's id in
+snake case. `nil` leaves the task waiting, for your code to `signal` it
+later, as when the work is done in a background job.
+
+A type with no service registered waits the same way: as in Zeebe, it's a
+job for a worker outside the engine. The type is never a Ruby class name,
+so a model, even one a user edited, can't choose which code runs.
 
 It's often useful to print the process state to the console.
 

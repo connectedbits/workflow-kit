@@ -87,15 +87,15 @@ module BPMN
   #
   # Entry point for starting a process execution.
   #
-  def self.new(sources = [], time_zone: nil)
-    Context.new(sources, time_zone: time_zone)
+  def self.new(sources = [], time_zone: nil, services: {})
+    Context.new(sources, time_zone: time_zone, services: services)
   end
 
   #
   # Entry point for continuing a process execution.
   #
-  def self.restore(sources = [], execution_state:, time_zone: nil)
-    Context.new(sources, time_zone: time_zone).restore(execution_state)
+  def self.restore(sources = [], execution_state:, time_zone: nil, services: {})
+    Context.new(sources, time_zone: time_zone, services: services).restore(execution_state)
   end
 
   #

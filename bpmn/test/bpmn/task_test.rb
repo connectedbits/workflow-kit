@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-class ServiceTask
+class GreetingService
   def call(variables, headers)
     "👋 #{headers["greeting"]} #{variables["name"]}!"
   end
@@ -70,7 +70,7 @@ module BPMN
 
   describe ServiceTask do
     let(:sources) { fixture_source("service_task_test.bpmn") }
-    let(:context) { BPMN.new(sources) }
+    let(:context) { BPMN.new(sources, services: { "ServiceTask" => GreetingService }) }
 
     describe :definition do
       let(:process) { context.process_by_id("ServiceTaskTest") }
@@ -96,6 +96,37 @@ module BPMN
         _(service_task.completed?).must_equal true
         _(execution.variables["service_task"]).must_equal "👋 Bonjour Eric!"
         _(service_task.variables["service_task"]).must_equal "👋 Bonjour Eric!"
+      end
+    end
+
+    describe "services" do
+      def run_with(services, configured: {})
+        BPMN.config.services = configured
+        execution = BPMN.new(sources, services: services).start(variables: { name: "Eric" })
+        execution.child_by_step_id("ServiceTask").run
+        execution
+      ensure
+        BPMN.config.services = {}
+      end
+
+      it "should take a callable, a class of them, or one configured for every context" do
+        _(run_with({ "ServiceTask" => ->(variables, _headers) { "hi #{variables["name"]}" } }).variables["service_task"]).must_equal "hi Eric"
+        _(run_with({ ServiceTask: GreetingService }).variables["service_task"]).must_equal "👋 Bonjour Eric!"
+        _(run_with({}, configured: { "ServiceTask" => GreetingService }).variables["service_task"]).must_equal "👋 Bonjour Eric!"
+      end
+
+      it "should leave the task waiting for a worker when no service has its type" do
+        execution = run_with({})
+        _(execution.child_by_step_id("ServiceTask").waiting?).must_equal true
+        execution.child_by_step_id("ServiceTask").signal("done by a worker")
+        _(execution.completed?).must_equal true
+      end
+
+      it "should never take a Ruby class the model names" do
+        xml = fixture_source("service_task_test.bpmn").sub(/type="ServiceTask"/, 'type="GreetingService"')
+        execution = BPMN.new(xml).start(variables: { name: "Eric" })
+        execution.child_by_step_id("ServiceTask").run
+        _(execution.child_by_step_id("ServiceTask").waiting?).must_equal true
       end
     end
   end
