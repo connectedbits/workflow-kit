@@ -329,6 +329,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- FEEL: requires parslet 1.8 or later, not 2.0, which conflicted with gems
+  that need parslet 1.x (such as rison 2.1). The suite passes on 1.8.2.
+- DMN: declares its dependency on ox, which it calls directly; it came in
+  only through xmlhasher.
 - FEEL: `free_variables` and `called_functions` skipped everything inside a
   filter (`xs[item > y]` gave only `xs`). A bare name in a filter is listed,
   as it may be a variable; `item` isn't.

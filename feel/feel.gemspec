@@ -22,7 +22,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "activemodel", ENV.fetch("RAILS_VERSION", ">= 6.0")
   spec.add_dependency "activesupport", ENV.fetch("RAILS_VERSION", ">= 6.0")
   spec.add_dependency "ostruct"
-  spec.add_dependency "parslet", ">= 2.0"
+  spec.add_dependency "parslet", ">= 1.8"
 
   spec.add_development_dependency "rake"
   spec.add_development_dependency "guard"
