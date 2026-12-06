@@ -241,6 +241,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- BPMN: message, error and escalation throw events reach their catchers.
+  They threw at their own execution, which has no children, so they
+  reached nothing. A message now goes to the first event waiting for it
+  anywhere in the process. An error or escalation goes to a boundary
+  event on the thrower or on the nearest activity around it, such as the
+  subprocess an error end event is in, one with that name before one
+  with none (which catches any). `throw_error` and `throw_escalation`
+  called on a task go to its boundary events the same way.
+- BPMN: an interrupting boundary event that fires completes; it was
+  terminated along with its host's other boundary events.
 - BPMN: expressions see the variables of every scope from the process
   down to the activity, nearer ones winning. Before, they saw only the
   variables of their direct parent, so a gateway, script, service or

@@ -141,9 +141,10 @@ module BPMN
       true
     end
 
+    # An interrupting catcher around the thrower ends it.
     def execute(execution)
       super
-      leave(execution)
+      leave(execution) unless execution.ended?
     end
   end
 
@@ -197,7 +198,10 @@ module BPMN
       execution.check_conditions if is_conditional?
     end
 
+    # The host's end terminates its waiting boundary events, so this one stops
+    # waiting first, to complete rather than be terminated with them.
     def signal(execution)
+      execution.status = "started"
       execution.attached_to.terminate if cancel_activity
       leave(execution)
       rearm(execution) if is_conditional? && !cancel_activity
@@ -224,9 +228,10 @@ module BPMN
       true
     end
 
+    # An interrupting catcher around the thrower ends it.
     def execute(execution)
       super
-      execution.end(true)
+      execution.end(true) unless execution.ended?
     end
   end
 end

@@ -162,14 +162,11 @@ module BPMN
       end
     end
 
+    # A message goes to one catcher: the first event waiting for it anywhere
+    # in the process, whichever execution it is thrown from.
     def throw_message(message_name, variables: {})
-      waiting_children.each do |child|
-        step = child.step
-        if step.is_a?(BPMN::Event) && step.message_event_definitions.any? { |message_event_definition| message_event_definition.message_name == message_name }
-          child.signal(variables)
-          break
-        end
-      end
+      catcher = root.waiting_catchers { |step| step.message_event_definitions.any? { |med| med.message_name == message_name } }.first
+      catcher&.signal(variables)
       context.notify_listener(:message_thrown, execution: self, message_name: message_name)
     end
 
@@ -177,41 +174,23 @@ module BPMN
     # waiting for it anywhere in the process, including in subprocesses,
     # whichever execution it is thrown from.
     def throw_signal(signal_name, variables: {})
-      catchers = root.waiting_signal_catchers(signal_name)
+      catchers = root.waiting_catchers { |step| step.signal_event_definitions.any? { |sed| sed.signal_name == signal_name } }
       catchers.each { |child| child.signal(variables) if child.waiting? }
       context.notify_listener(:signal_thrown, execution: self, signal_name: signal_name)
     end
 
+    # An error goes to the boundary event on this execution or on the nearest
+    # activity around it that catches it (see #catcher_for). An interrupting
+    # one ends that activity, and with it the thrower.
     def throw_error(error_name, variables: {})
-      waiting_children.each do |child|
-        step = child.step
-        if step.is_a?(BPMN::Event) && step.error_event_definitions.any? { |error_event_definition| error_event_definition.error_name == error_name }
-          child.signal(variables)
-          break
-        end
-      end
+      catcher_for(error_name) { |step| step.error_event_definitions.map(&:error_name) }&.signal(variables)
       context.notify_listener(:error_thrown, execution: self, error_name: error_name)
     end
 
+    # An escalation travels outward like an error; one nobody catches is
+    # ignored.
     def throw_escalation(escalation_name, variables: {})
-      caught = false
-      waiting_children.each do |child|
-        step = child.step
-        if step.is_a?(BPMN::Event) && step.escalation_event_definitions.any? { |eed| eed.escalation_name == escalation_name }
-          child.signal(variables)
-          caught = true
-          break
-        end
-      end
-      unless caught
-        waiting_children.each do |child|
-          step = child.step
-          if step.is_a?(BPMN::Event) && step.escalation_event_definitions.any? { |eed| eed.escalation_name.nil? }
-            child.signal(variables)
-            break
-          end
-        end
-      end
+      catcher_for(escalation_name) { |step| step.escalation_event_definitions.map(&:escalation_name) }&.signal(variables)
       context.notify_listener(:escalation_thrown, execution: self, escalation_name: escalation_name)
     end
 
@@ -395,11 +374,12 @@ module BPMN
       parent ? parent.root : self
     end
 
-    def waiting_signal_catchers(signal_name)
+    # The waiting events, here and in every scope below, whose step the
+    # block accepts, depth first.
+    def waiting_catchers(&accepts)
       children.flat_map do |child|
-        step = child.step
-        catches = child.waiting? && step.is_a?(BPMN::Event) && step.signal_event_definitions.any? { |sed| sed.signal_name == signal_name }
-        (catches ? [child] : []) + child.waiting_signal_catchers(signal_name)
+        catches = child.waiting? && child.step.is_a?(BPMN::Event) && accepts.call(child.step)
+        (catches ? [child] : []) + child.waiting_catchers(&accepts)
       end
     end
 
@@ -470,6 +450,29 @@ module BPMN
     end
 
     private
+
+    # The catcher for an error or escalation thrown by this execution: a
+    # waiting boundary event attached to it, or else to the nearest scope
+    # around it that has one. At each step one with that name wins over one
+    # with no name, which catches any. Thrown at an execution with nothing
+    # attached all the way up, such as the process, it goes to any such event
+    # waiting directly in it. The block gives the names a step catches, nil
+    # for any.
+    def catcher_for(name, &names)
+      catches = lambda do |candidates|
+        events = candidates.select { |child| child.waiting? && child.step.is_a?(BoundaryEvent) }
+        events.find { |child| names.(child.step).include?(name) } || events.find { |child| names.(child.step).include?(nil) }
+      end
+
+      scope = self
+      while scope.parent
+        found = catches.(scope.parent.children.select { |child| child.attached_to.equal?(scope) })
+        return found if found
+
+        scope = scope.parent
+      end
+      catches.(children)
+    end
 
     # The variables of `scope` and the executions above it, nearer ones
     # winning, up to a call activity: the called process's scope. A boundary
