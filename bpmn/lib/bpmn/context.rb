@@ -216,10 +216,6 @@ module BPMN
       executions.find { |e| e.id == id }
     end
 
-    def execution_by_step_id(step_id)
-      executions.find { |e| e.step.id == step_id }
-    end
-
     def decision_by_id(id)
       decisions.find { |d| d.id == id }
     end

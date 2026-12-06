@@ -41,8 +41,7 @@ module BPMN
         # Steps inside a subprocess, or an event subprocess's armed start event, are only found through it.
         parent_step.deep_element_by_id(step_id) || context.element_by_id(step_id)
       else
-        # Steps inside a subprocess are only found through it.
-        (parent_step.element_by_id(step_id) if parent_step.is_a?(SubProcess)) || context.element_by_id(step_id)
+        context.element_by_id(step_id)
       end
       child_attributes = attributes.delete("children")
       Execution.new(attributes.merge(step: step, context: context)).tap do |execution|
@@ -99,10 +98,6 @@ module BPMN
 
     def terminated?
       status == "terminated"
-    end
-
-    def execute_steps(steps)
-      steps.each { |step| execute_step(step) }
     end
 
     # A converging gateway gathers its tokens in one execution; any other
@@ -214,10 +209,6 @@ module BPMN
       end
     end
 
-    def call(process)
-      execute_step(process, attached_to: self)
-    end
-
     #
     # Called by a child when its path has ended: an end event, or a step with
     # no outgoing flows. The scope ends once no child is still active and no
@@ -253,10 +244,6 @@ module BPMN
 
     def children_by_step_id(id)
       children.select { |child| child.step.id == id }
-    end
-
-    def waiting_children
-      children.filter { |child| child.waiting? }
     end
 
     def root

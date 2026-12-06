@@ -144,10 +144,6 @@ module BPMN
       event_sub_processes.each { |sub_process| sub_process.start_events.each { |start_event| execution.arm(start_event) } }
     end
 
-    def elements_by_type(type)
-      elements.select { |e| e.class == type }
-    end
-
     def default_start_event
       start_events.find { |se| se.event_definitions.empty? }
     end

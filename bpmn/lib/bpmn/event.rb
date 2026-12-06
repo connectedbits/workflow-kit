@@ -42,10 +42,6 @@ module BPMN
       true
     end
 
-    def event_definition_ids
-      event_definitions.map(&:id)
-    end
-
     def catching?
       false
     end

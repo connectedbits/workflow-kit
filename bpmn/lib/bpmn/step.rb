@@ -24,10 +24,6 @@ module BPMN
       @for_compensation
     end
 
-    def diverging?
-      outgoing.length > 1
-    end
-
     def converging?
       incoming.length > 1
     end

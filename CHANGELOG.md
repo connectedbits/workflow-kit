@@ -315,6 +315,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- BPMN: methods nothing called, in this repo or in spot-server:
+  `Execution#execute_steps`, `#waiting_children` and `#call`,
+  `Context#execution_by_step_id`, `Process#elements_by_type`,
+  `Step#diverging?` and `Event#event_definition_ids`.
 - BPMN: `Execution#invoke_listeners`, which nothing called and which
   raised NoMethodError when called (it read `context.listeners`, which
   doesn't exist). Listeners are notified through `Context#notify_listener`.
