@@ -63,6 +63,26 @@ DMN.evaluate('reverse("Hello World!")', functions:)
 # => "!dlroW olleH"
 ```
 
+Dates, times and durations go in and come out as Ruby values. A
+`Date` is a date; a `Time`, `DateTime` or `ActiveSupport::TimeWithZone` is a
+date and time; an `ActiveSupport::Duration` is a duration. A date and time
+comes out as a `DateTime`, or an `ActiveSupport::TimeWithZone` when it has a
+zone like `@Europe/Paris`. Ruby has no time of day without a date, so a FEEL
+time comes out as a `FEEL::TimeOfDay` (pass one in the same way).
+
+```ruby
+FEEL.evaluate('date("2024-01-31") + duration("P1D")')
+# => Thu, 01 Feb 2024
+FEEL.evaluate('time("10:30:00+02:00")')
+# => 10:30:00+02:00 (a FEEL::TimeOfDay)
+FEEL.evaluate("due - today()", variables: { due: Date.new(2030, 1, 1) })
+# => an ActiveSupport::Duration of days
+```
+
+FEEL keeps its two kinds of duration apart: years and months, and days and
+time. An `ActiveSupport::Duration` that mixes them, like `1.month + 1.day`,
+becomes days and time, counting its seconds.
+
 To evaluate a unary tests:
 
 ```ruby
@@ -130,8 +150,8 @@ UnaryTests.new(text: '> speed - speed_limit').variable_names
 
 ### Built-in Functions
 
-- [x] Conversion: `string`, `number`
-- [x] Boolean: `not`, `is defined`, `get or else`
+- [x] Conversion: `string`, `number`, `date`, `time`, `date and time`, `duration`, `years and months duration`, `range`, `context`
+- [x] Boolean: `not`, `is`, `is defined`, `get or else`
 - [x] String: `substring`, `substring before`, `substring after`, `string length`, `upper case`, `lower case`, `contains`, `starts with`, `ends with`, `matches`, `replace`, `split`, `strip`, `extract`
 - [x] Numeric: `decimal`, `floor`, `ceiling`, `round`, `abs`, `modulo`, `sqrt`, `log`, `exp`, `odd`, `even`, `random number`
 - [x] List: `list contains`, `count`, `min`, `max`, `sum`, `product`, `mean`, `median`, `stddev`, `mode`, `all`, `any`, `sublist`, `append`, `concatenate`, `insert before`, `remove`, `reverse`, `index of`, `union`, `distinct values`, `duplicate values`, `flatten`, `sort`, `string join`

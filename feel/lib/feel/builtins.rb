@@ -99,8 +99,9 @@ module FEEL
       when :context then value.is_a?(Hash)
       when :function then value.respond_to?(:call)
       when :list then return value.is_a?(Array) ? value : [value]
-      when :number_or_duration then number?(value) || value.is_a?(ActiveSupport::Duration)
-      when :date then %i[date date_time].include?(AST::Arithmetic.type_of(value))
+      when :number_or_duration then number?(value) || value.is_a?(Duration)
+      # A date, or the date of a date and time.
+      when :date then return value.is_a?(DateAndTime) ? value.date : (value.is_a?(Date) ? value : :invalid)
       else raise ArgumentError, "unknown parameter type #{type}"
       end
       fits ? value : :invalid
@@ -117,6 +118,10 @@ module FEEL
     # A BigDecimal, for the math BigDecimal has and Integer lacks.
     def big(number)
       BigDecimal(Number.decimal(number))
+    end
+
+    def feel_type(value)
+      AST::Arithmetic.type_of(value) || value.class
     end
 
     def numbers?(list)
@@ -348,6 +353,7 @@ module FEEL
     # 10.3.4.1 Conversion functions
     define("string", :not_null) do |from|
       if number?(from) then Number.to_text(from)
+      elsif from.is_a?(Date) then Temporal.date_text(from)
       else from.to_s
       end
     end
@@ -502,13 +508,59 @@ module FEEL
     # 10.3.4.5 Numeric functions
     define("decimal", :number, :number) { |n, scale| round(n, scale, :half_even) }
     define("floor", :number, [:opt, :number]) { |n, scale = 0| round(n, scale, :floor) }
+    # 10.3.4.1 Conversion functions: temporal values. A string must be in
+    # the form of the literal; other values must be valid dates and times.
+    define("date", :string) { |from| Temporal.parse_date(from) }
+    define("date", :not_null) do |from|
+      case from
+      when DateAndTime then from.date
+      when Date then from
+      end
+    end
+    define("date", :integer, :integer, :integer) { |year, month, day| Temporal.date(year, month, day) }
+
+    define("date and time", :string) { |from| DateAndTime.parse(from) }
+    define("date and time", :not_null) { |from| from if from.is_a?(DateAndTime) }
+    define("date and time", :not_null, :not_null) do |date, time|
+      date = date.date if date.is_a?(DateAndTime)
+      DateAndTime.new(date, time) if date.is_a?(Date) && time.is_a?(TimeOfDay)
+    end
+
+    define("time", :string) { |from| TimeOfDay.parse(from) }
+    define("time", :not_null) do |from|
+      case from
+      when DateAndTime then from.time
+      when TimeOfDay then from
+      # A date counts as UTC midnight (DMN 1.5 section 10.3.2.3.5).
+      when Date then TimeOfDay.new(0, 0, 0, 0)
+      end
+    end
+    define("time", :integer, :integer, :number, [:opt, :any]) do |hour, minute, second, offset = nil|
+      next nil unless offset.nil? || (offset.is_a?(Duration) && offset.days_time? && offset.value.abs <= 14 * 3600)
+      next nil unless hour.between?(0, 23) && minute.between?(0, 59) && second >= 0 && second < 60
+
+      TimeOfDay.new(hour.to_i, minute.to_i, second, offset&.value&.to_i)
+    end
+
+    define("duration", :string) { |from| Duration.parse(from) }
+    # Not in the spec: the days from one date to another.
+    define("duration", :not_null, :not_null) do |from, to|
+      from, to = [from, to].map { |value| value.is_a?(String) ? Temporal.parse_date(value) : value }
+      AST::Arithmetic.subtract(to, from) if from.is_a?(Date) && to.is_a?(Date)
+    end
+    define("years and months duration", :not_null, :not_null) do |from, to|
+      next nil unless [from, to].all? { |value| value.is_a?(Date) || value.is_a?(DateAndTime) }
+
+      Duration.years_months(Temporal.months_between(from, to))
+    end
+
     define("ceiling", :number, [:opt, :number]) { |n, scale = 0| round(n, scale, :ceiling) }
     define("round up", :number, [:opt, :number]) { |n, scale = 0| round(n, scale, :up) }
     define("round down", :number, [:opt, :number]) { |n, scale = 0| round(n, scale, :down) }
     define("round half up", :number, :number) { |n, scale| round(n, scale, :half_up) }
     define("round half down", :number, :number) { |n, scale| round(n, scale, :half_down) }
     define("abs", :number_or_duration) do |n|
-      number?(n) ? Number.result(big(n).abs) : (n.negative? ? -n : n)
+      number?(n) ? Number.result(big(n).abs) : n.abs
     end
     define("modulo", :number, :number) do |dividend, divisor|
       next nil if divisor.zero?
@@ -572,12 +624,21 @@ module FEEL
       contexts.reduce({}) { |merged, context| merged.merge(context) }
     end
 
+    # Whether two values are the same element of FEEL's domain: of the same
+    # type, and for dates and times with the same offset or zone.
+    define("is", :any, [:opt, :any]) do |value1, value2 = nil|
+      case value1
+      when DateAndTime, TimeOfDay, Duration then value1.same?(value2)
+      else feel_type(value1) == feel_type(value2) && value1 == value2
+      end
+    end
+
     # Not in the spec.
     define("is defined", :any) { |value| value.nil? ? nil : true }
     define("get or else", :any, :any) { |value, default| value.nil? ? default : value }
 
     # 10.3.4.11 Miscellaneous functions
-    define("now") { Time.current.to_datetime }
+    define("now") { DateAndTime.from_ruby(Time.current.to_datetime) }
     define("today") { Date.today }
 
     functions.freeze

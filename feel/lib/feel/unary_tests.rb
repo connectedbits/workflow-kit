@@ -25,7 +25,7 @@ module FEEL
 
     def test(input, variables = {})
       return true if text.nil? || text == "-"
-      tree_for(variables).eval(scope(variables)).call(input)
+      tree_for(variables).eval(scope(variables)).call(Number.internal(input))
     end
   end
 end

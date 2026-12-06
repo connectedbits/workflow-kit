@@ -16,6 +16,7 @@ end
 
 require "feel/configuration"
 require "feel/number"
+require "feel/temporal"
 require "feel/range"
 require "feel/function"
 require "feel/parameters"

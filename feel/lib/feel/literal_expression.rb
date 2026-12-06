@@ -79,17 +79,9 @@ module FEEL
     end
 
     # The names an expression sees: the functions, then the variables. Ruby
-    # procs and ranges become FEEL functions and ranges.
+    # procs, ranges and temporal values become FEEL ones.
     def scope(variables)
-      functions.merge(variables.to_h.transform_values { |value| internal(value) })
-    end
-
-    def internal(value)
-      case value
-      when Proc then Number.external_function(value)
-      when ::Range then FEEL::Range.from_ruby(value)
-      else value
-      end
+      functions.merge(variables.to_h.transform_values { |value| Number.internal(value) })
     end
 
     def parse(scope_names)

@@ -101,7 +101,21 @@ module FEEL
       when Hash then value.transform_values { |item| external(item) }
       when FEEL::Range then value.map_endpoints { |endpoint| external(endpoint) }
       when FEEL::Function then external_results(value)
+      when FEEL::DateAndTime, FEEL::Duration then value.to_ruby
       else value
+      end
+    end
+
+    # A value from Ruby, also inside lists and contexts: a Ruby range is a
+    # FEEL::Range, a proc a function, and a Ruby Time, DateTime, TimeWithZone
+    # or ActiveSupport::Duration a FEEL temporal value (see FEEL::Temporal).
+    def internal(value)
+      case value
+      when Proc then external_function(value)
+      when ::Range then FEEL::Range.from_ruby(value).map_endpoints { |endpoint| internal(endpoint) }
+      when Hash then value.transform_values { |item| internal(item) }
+      when Array then value.map { |item| internal(item) }
+      else Temporal.internal(value)
       end
     end
 
@@ -109,7 +123,7 @@ module FEEL
     def external_function(function)
       return function unless function.respond_to?(:call)
 
-      wrapper = ->(*args) { function.call(*args.map { |arg| external(arg) }) }
+      wrapper = ->(*args) { internal(function.call(*args.map { |arg| external(arg) })) }
       # Its parameters name the arguments of a call with named ones.
       wrapper.define_singleton_method(:feel_parameters) { function.parameters }
       wrapper

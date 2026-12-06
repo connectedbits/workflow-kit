@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- FEEL: dates, times and durations follow DMN 1.5. Times and dates and
+  times keep an offset, a zone ID (`@Europe/Paris`, following its daylight
+  saving rules) or neither, and the two kinds of duration, years and
+  months and days and time, stay apart. New: `date(2019, 9, 17)`,
+  `time(10, 30, 0, duration("PT2H"))`, `date and time(date, time)`,
+  `years and months duration(from, to)`, `is(a, b)`, the `time offset`
+  and `timezone` properties, years beyond 9999 and before year 1, and
+  `24:00:00`.
 - FEEL: built-in functions follow DMN 1.5's parameter domains: an argument
   outside its domain, or the wrong number of arguments, makes the result
   null instead of raising. New: `range`, `context`, `round half up`,
@@ -87,6 +95,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- FEEL: a time comes out as a `FEEL::TimeOfDay` (it was a Ruby `Time` on
+  today's date), and a Ruby `Time` passed in is a date and time, as a
+  `DateTime` is. Values inside lists and contexts are converted too. A
+  date and time with a zone ID comes out as an
+  `ActiveSupport::TimeWithZone`, otherwise a `DateTime`.
+- FEEL: `date + duration("PT1H")` is a date (it was a `TimeWithZone`), and
+  adding years and months to a date or date and time is null when the
+  month has no such day (`date("2020-01-31") + duration("P1M")`; it was
+  February 29). Subtracting a date and a local date and time is null,
+  since a date counts as UTC midnight. A duration times or divided by a
+  number keeps its kind; years and months round to whole months.
+- FEEL: `date`, `time` and `date and time` take only strings in the
+  literal form: `date("2019-9-17")` is null. `duration(from, to)`, which
+  isn't in the spec, still gives the days between two dates. An
+  `ActiveSupport::Duration` that mixes years or months with days or time,
+  like `1.month + 1.day`, becomes a days and time duration of its seconds.
+- FEEL: comparing values that can't be compared, like `1 < "a"` or
+  `@"P1Y" < @"P1D"`, is null; it raised `ArgumentError`.
 - FEEL: built-ins now return what the spec says: `index of` every
   position, as a list; `mode` a list; `stddev` the sample standard
   deviation; `day of week` and `month of year` names ("Tuesday",
@@ -154,6 +180,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- FEEL: durations of different kinds don't combine: `duration("P1M") /
+  duration("P1D")` is null (it was 30), and so is `duration("P1Y").days`.
+  A time with an offset or zone compares by its instant, and a local date
+  and time compares with one that has an offset using that offset.
 - FEEL: `insert before`, `remove` and `context put` no longer change the
   list or context passed to them; `sqrt`, `log`, `exp`, `modulo`, `stddev`
   and the rounding functions compute with decimals.

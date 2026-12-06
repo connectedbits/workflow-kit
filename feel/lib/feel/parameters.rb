@@ -73,7 +73,7 @@ module FEEL
       "odd"                       => [%w[number]],
       "even"                      => [%w[number]],
       # 10.3.4.6 Date and time functions
-      "is"                        => [%w[value1 value2]],
+      "is"                        => [%w[value1? value2?]],
       # 10.3.4.8 Temporal built-in functions
       "day of year"               => [%w[date]],
       "day of week"               => [%w[date]],

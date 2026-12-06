@@ -108,14 +108,18 @@ module FEEL
         end
 
         it "should eval times" do
+          # Ruby has no time of day, so a time is a FEEL::TimeOfDay.
           value = LiteralExpression.new(text: 'time("04:25:12")').evaluate
-          _(value.class).must_equal Time
+          _(value).must_equal TimeOfDay.new(4, 25, 12)
+          _(value.to_s).must_equal "04:25:12"
 
           value = LiteralExpression.new(text: 'time("14:10:00+02:00")').evaluate
-          _(value.class).must_equal Time
+          _(value.offset).must_equal 7200
+          _(value.to_s).must_equal "14:10:00+02:00"
 
           value = LiteralExpression.new(text: 'time("09:30:00@Europe/Rome")').evaluate
-          _(value.class).must_equal Time
+          _(value.zone).must_equal "Europe/Rome"
+          _(value.to_s).must_equal "09:30:00@Europe/Rome"
         end
 
         it "should eval date and times" do
@@ -167,7 +171,7 @@ module FEEL
         end
 
         it "should eval @ literal times" do
-          _(LiteralExpression.new(text: '@"08:00:00"').evaluate).must_be_kind_of Time
+          _(LiteralExpression.new(text: '@"08:00:00"').evaluate).must_be_kind_of TimeOfDay
         end
 
         it "should eval @ literal date-times" do
@@ -276,7 +280,7 @@ module FEEL
             n:         2,
             date:      Date.new(2020, 1, 31),
             date_time: DateTime.new(2020, 1, 31, 10, 0, 0),
-            time:      Time.new(2020, 1, 31, 10, 0, 0),
+            time:      TimeOfDay.new(10, 0, 0),
             dur:       ActiveSupport::Duration.parse("P1D"),
             list:      [1],
             ctx:       { a: 1 },
@@ -354,8 +358,14 @@ module FEEL
         end
 
         it "should add a years and months duration to a date on either side" do
-          _(LiteralExpression.new(text: 'date("2020-01-31") + duration("P1M")').evaluate).must_equal Date.new(2020, 2, 29)
-          _(LiteralExpression.new(text: 'duration("P1M") + date("2020-01-31")').evaluate).must_equal Date.new(2020, 2, 29)
+          _(LiteralExpression.new(text: 'date("2020-01-29") + duration("P1M")').evaluate).must_equal Date.new(2020, 2, 29)
+          _(LiteralExpression.new(text: 'duration("P1Y1M") + date("2019-01-29")').evaluate).must_equal Date.new(2020, 2, 29)
+        end
+
+        # DMN 1.5 Table 57 builds the result with date(year, month, day).
+        it "should be null when the month has no such day" do
+          _(LiteralExpression.new(text: 'date("2020-01-31") + duration("P1M")').evaluate).must_be_nil
+          _(LiteralExpression.new(text: 'date and time("2020-03-31T10:00:00") - duration("P1M")').evaluate).must_be_nil
         end
 
         it "should subtract a duration from a date" do
@@ -364,9 +374,14 @@ module FEEL
 
         it "should subtract dates and dates and times to a duration" do
           _(LiteralExpression.new(text: 'date("2020-01-02") - date("2020-01-01")').evaluate).must_equal 1.day
-          _(LiteralExpression.new(text: 'date and time("2020-01-01T06:30:00") - date("2020-01-01")').evaluate).must_equal 6.hours + 30.minutes
+          _(LiteralExpression.new(text: 'date and time("2020-01-01T06:30:00Z") - date("2020-01-01")').evaluate).must_equal 6.hours + 30.minutes
           _(LiteralExpression.new(text: 'date("2020-01-01") - date and time("2020-01-01T06:00:00Z")').evaluate).must_equal(-6.hours)
           _(LiteralExpression.new(text: '(date("2020-01-02") - date("2020-01-01")) + duration("P1D")').evaluate).must_equal 2.days
+        end
+
+        # A date is at UTC midnight, and only one side has an offset.
+        it "should be null subtracting a date and a local date and time" do
+          _(LiteralExpression.new(text: 'date and time("2020-01-01T06:30:00") - date("2020-01-01")').evaluate).must_be_nil
         end
 
         it "should subtract times to a duration" do
@@ -382,8 +397,11 @@ module FEEL
           _(LiteralExpression.new(text: 'ts - date("2020-01-01")').evaluate(variables)).must_equal 1.hour
         end
 
-        it "should subtract from a date plus a time duration" do
-          _(LiteralExpression.new(text: '(date("2020-01-01") + duration("PT1H")) - date("2020-01-01")').evaluate).must_equal 1.hour
+        it "should keep a date a date when adding a time duration" do
+          _(LiteralExpression.new(text: 'date("2020-01-01") + duration("PT1H")').evaluate).must_equal Date.new(2020, 1, 1)
+          _(LiteralExpression.new(text: 'date("2020-01-01") + duration("PT25H")').evaluate).must_equal Date.new(2020, 1, 2)
+          _(LiteralExpression.new(text: 'date("2020-01-01") - duration("PT1H")').evaluate).must_equal Date.new(2019, 12, 31)
+          _(LiteralExpression.new(text: '(date and time("2020-01-01T00:00:00Z") + duration("PT1H")) - date("2020-01-01")').evaluate).must_equal 1.hour
         end
 
         it "should multiply and divide durations by numbers" do
@@ -1701,12 +1719,12 @@ module FEEL
         end
 
         it "should eval day of year" do
-          _(LiteralExpression.new(text: 'day of year(date("1963-1-1"))').evaluate).must_equal 1
+          _(LiteralExpression.new(text: 'day of year(date("1963-01-01"))').evaluate).must_equal 1
           _(LiteralExpression.new(text: "day of year(null)").evaluate).must_be_nil
         end
 
         it "should eval week of year" do
-          _(LiteralExpression.new(text: 'week of year(date("1963-1-1"))').evaluate).must_equal 1
+          _(LiteralExpression.new(text: 'week of year(date("1963-01-01"))').evaluate).must_equal 1
           _(LiteralExpression.new(text: "week of year(null)").evaluate).must_be_nil
         end
 

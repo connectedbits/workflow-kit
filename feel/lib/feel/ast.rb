@@ -36,30 +36,15 @@ module FEEL
 
       def access_property(result, property_name)
         case result
-        when DateTime
+        # DMN 1.5 Tables 65 and 66. A time's offset is a days and time
+        # duration, null for a local time or one with a zone ID.
+        when DateAndTime, Date, TimeOfDay
           case property_name
-          when "year" then result.year
-          when "month" then result.month
-          when "day" then result.day
-          when "weekday" then result.cwday
-          when "hour" then result.hour
-          when "minute" then result.min
-          when "second" then result.sec
-          end
-        when Date
-          case property_name
-          when "year" then result.year
-          when "month" then result.month
-          when "day" then result.day
-          when "weekday" then result.cwday
-          end
-        when Time
-          case property_name
-          when "hour" then result.hour
-          when "minute" then result.min
-          when "second" then result.sec
-          when "time offset" then result.utc_offset
-          when "timezone" then result.zone
+          when "year", "month", "day" then result.public_send(property_name) unless result.is_a?(TimeOfDay)
+          when "weekday" then result.is_a?(Date) ? result.cwday : result.weekday unless result.is_a?(TimeOfDay)
+          when "hour", "minute", "second" then result.public_send(property_name) unless result.is_a?(Date)
+          when "time offset" then result.time_offset unless result.is_a?(Date)
+          when "timezone" then result.zone unless result.is_a?(Date)
           end
         when FEEL::Range
           case property_name
@@ -68,15 +53,9 @@ module FEEL
           when "start included" then result.start_included
           when "end included" then result.end_included
           end
-        when ActiveSupport::Duration
-          case property_name
-          when "years" then result.parts[:years] || 0
-          when "months" then result.parts[:months] || 0
-          when "days" then result.parts[:days] || 0
-          when "hours" then result.parts[:hours] || 0
-          when "minutes" then result.parts[:minutes] || 0
-          when "seconds" then result.parts[:seconds] || 0
-          end
+        # Only the parts of its own kind: duration("P1Y").days is null.
+        when Duration
+          result.parts[property_name.to_sym] if %w[years months days hours minutes seconds].include?(property_name)
         when Hash
           if result.key?(property_name.to_sym)
             result[property_name.to_sym]
@@ -150,17 +129,7 @@ module FEEL
       end
 
       def eval(_context = {})
-        return nil if @string_value.nil?
-        case @string_value
-        when /\AP/
-          ActiveSupport::Duration.parse(@string_value)
-        when /\A\d{4}-\d{2}-\d{2}T/
-          DateTime.parse(@string_value)
-        when /\A\d{4}-\d{2}-\d{2}\z/
-          Date.parse(@string_value)
-        when /\A\d{2}:\d{2}/
-          Time.parse(@string_value)
-        end
+        Temporal.parse_at(@string_value) unless @string_value.nil?
       end
     end
 
@@ -213,143 +182,96 @@ module FEEL
     module Arithmetic
       module_function
 
-      # The FEEL type of a Ruby value, as far as arithmetic cares. Duration is
-      # checked before Numeric because ActiveSupport::Duration claims to be a
-      # Numeric through is_a?, and DateTime before Date since it's a subclass.
-      # A TimeWithZone (a Rails timestamp, or a date plus a time duration) is an
-      # instant, so it counts as a date and time; time("10:00") is a plain Time.
+      # The FEEL type of a value, as far as arithmetic cares.
       def type_of(value)
         case value
-        when ActiveSupport::Duration then :duration
+        when Duration then :duration
+        when ActiveSupport::Duration then nil # converted on the way in
         when Numeric then :number
         when String then :string
-        when DateTime, ActiveSupport::TimeWithZone then :date_time
+        when DateAndTime then :date_time
         when Date then :date
-        when Time then :time
+        when TimeOfDay then :time
         end
       end
 
+      # Which of FEEL's two duration types a value is: :years_and_months,
+      # :days_and_time, or nil when it isn't a duration.
+      def duration_kind(value)
+        return unless value.is_a?(Duration)
+
+        value.years_months? ? :years_and_months : :days_and_time
+      end
+
+      # DMN 1.5 Table 57.
       def add(left, right)
         case [type_of(left), type_of(right)]
-        when [:number, :number]
-          Number.add(left, right)
-        when [:string, :string], [:duration, :duration],
-             [:date, :duration], [:date_time, :duration], [:time, :duration]
-          left + right
-        when [:duration, :date], [:duration, :date_time], [:duration, :time]
-          # Table 57: addition is commutative for these.
-          right + left
+        when [:number, :number] then Number.add(left, right)
+        when [:string, :string] then left + right
+        when [:duration, :duration] then combine(left, right) { |a, b| Number.add(a, b) }
+        when [:date, :duration], [:date_time, :duration], [:time, :duration] then shift(left, right)
+        when [:duration, :date], [:duration, :date_time], [:duration, :time] then shift(right, left)
         end
       end
 
       def subtract(left, right)
         case [type_of(left), type_of(right)]
-        when [:number, :number]
-          Number.subtract(left, right)
-        when [:duration, :duration],
-             [:date, :duration], [:date_time, :duration], [:time, :duration]
-          left - right
-        when [:date, :date], [:date, :date_time], [:date_time, :date], [:date_time, :date_time]
-          # Table 57: a date counts as midnight UTC on that day.
-          seconds_between(left.to_datetime, right.to_datetime)
-        when [:time, :time]
-          seconds_between(left, right)
+        when [:number, :number] then Number.subtract(left, right)
+        when [:duration, :duration] then combine(left, right) { |a, b| Number.subtract(a, b) }
+        when [:date, :duration], [:date_time, :duration], [:time, :duration] then shift(left, -right)
+        when [:date, :date] then Duration.days_time((left - right).to_i * 86_400)
+        when [:date, :date_time], [:date_time, :date], [:date_time, :date_time]
+          date_time(left).minus(date_time(right))
+        when [:time, :time] then left.minus(right)
         end
       end
 
-      # The days and time duration from right to left. DateTime differences
-      # are Rational days and Time differences Float seconds.
-      def seconds_between(left, right)
-        difference = left - right
-        days_and_time(left.is_a?(DateTime) ? difference * 86_400 : difference)
+      # Durations of the same kind, combined by their values.
+      def combine(left, right)
+        left.with_value(yield(left.value, right.value)) if left.kind == right.kind
       end
 
-      # Which of FEEL's two duration types a duration is, by the parts it
-      # holds: :years_and_months, :days_and_time, or nil for a value that
-      # isn't a duration or mixes the two. A duration with no parts is a
-      # plain count of seconds.
-      def duration_kind(value)
-        return unless value.is_a?(ActiveSupport::Duration)
-
-        keys = value.parts.keys
-        if keys.any? && (keys - %i[years months]).empty?
-          :years_and_months
-        elsif (keys - %i[weeks days hours minutes seconds]).empty?
-          :days_and_time
+      # A date, date and time, or time moved by a duration. A date stays a
+      # date; a time can't move by years and months.
+      def shift(value, duration)
+        case value
+        when Date then DateAndTime.new(value, TimeOfDay.new(0, 0, 0)).plus(duration)&.date
+        when DateAndTime then value.plus(duration)
+        when TimeOfDay then value.plus(duration) if duration.days_time?
         end
       end
 
-      # A days and time duration of the given seconds, split into days, hours,
-      # minutes and seconds. ActiveSupport::Duration.build would split long
-      # spans into months and years, which makes them years and months.
-      def days_and_time(seconds)
-        sign = seconds.negative? ? -1 : 1
-        days, rest = seconds.abs.divmod(86_400)
-        hours, rest = rest.divmod(3600)
-        minutes, rest = rest.divmod(60)
-        parts = { days: days, hours: hours, minutes: minutes, seconds: rest }
-        duration(seconds, parts, sign, :seconds)
-      end
-
-      # A years and months duration of the given months.
-      def years_and_months(months)
-        sign = months.negative? ? -1 : 1
-        years, rest = months.abs.divmod(12)
-        seconds = (years * ActiveSupport::Duration::SECONDS_PER_YEAR) +
-                  (rest * ActiveSupport::Duration::SECONDS_PER_MONTH)
-        duration(sign * seconds, { years: years, months: rest }, sign, :months)
-      end
-
-      # Builds a duration from non-negative parts, dropping the zero ones but
-      # keeping the smallest when all are zero.
-      def duration(value, parts, sign, smallest)
-        parts = parts.reject { |_, amount| amount.zero? }.transform_values { |amount| sign * whole(amount) }
-        parts = { smallest => 0 } if parts.empty?
-        ActiveSupport::Duration.new(whole(value), parts)
-      end
-
-      # An Integer when the number is whole, otherwise a Float.
-      def whole(number)
-        number == number.to_i ? number.to_i : number.to_f
+      # A date as a date and time at UTC midnight (DMN 1.5 Table 57).
+      def date_time(value)
+        value.is_a?(DateAndTime) ? value : DateAndTime.new(value, TimeOfDay.new(0, 0, 0, 0))
       end
 
       def multiply(left, right)
         case [type_of(left), type_of(right)]
-        when [:number, :number]
-          Number.multiply(left, right)
-        # Durations get Integers and Floats, as before decimals (see Number).
-        when [:duration, :number]
-          left * Number.external(right)
-        when [:number, :duration]
-          right * Number.external(left)
+        when [:number, :number] then Number.multiply(left, right)
+        when [:duration, :number] then scale(left, Number.multiply(left.value, right))
+        when [:number, :duration] then scale(right, Number.multiply(right.value, left))
         end
       end
 
       def divide(left, right)
-        # Table 59: dividing by zero is null.
-        return if right.respond_to?(:zero?) && right.zero?
-
         case [type_of(left), type_of(right)]
-        when [:number, :number]
-          Number.divide(left, right)
-        when [:duration, :duration]
-          left / right
+        when [:number, :number] then Number.divide(left, right)
+        when [:duration, :duration] then Number.divide(left.value, right.value) if left.kind == right.kind
         when [:duration, :number]
-          divide_duration(left, Number.external(right))
+          value = Number.divide(left.value, right)
+          scale(left, value) unless value.nil?
         end
       end
 
-      # ActiveSupport drops a duration's parts when dividing it, and divides
-      # integers with truncation, so rebuild it as the same type of duration.
-      def divide_duration(duration, number)
-        case duration_kind(duration)
-        when :years_and_months
-          years_and_months(((duration.parts[:years] || 0) * 12 + (duration.parts[:months] || 0)).to_r / number)
-        when :days_and_time
-          days_and_time(duration.value.to_r / number)
-        else
-          duration / number
-        end
+      # A duration of the same kind with the value: years and months rounded
+      # to whole months, half toward positive infinity, as the TCK expects
+      # (0100-arithmetic, P1Y11M * -2.5 is -P4Y9M).
+      def scale(duration, value)
+        return if value.nil?
+
+        value = (BigDecimal(Number.decimal(value)) + BigDecimal("0.5")).floor if duration.years_months?
+        duration.with_value(value)
       end
 
       # DMN 1.5 Table 60: the base is a number and the exponent a number in
@@ -466,7 +388,14 @@ module FEEL
         Comparison.compare(@operator, @left.eval(context), @right.eval(context))
       end
 
+      # Values that can't be compared, like 1 < "a", are null.
       def self.compare(operator, left_val, right_val)
+        order(operator, left_val, right_val)
+      rescue ArgumentError, NoMethodError
+        nil
+      end
+
+      def self.order(operator, left_val, right_val)
         case operator
         when "<"
           return nil if left_val.nil? || right_val.nil?
@@ -484,6 +413,7 @@ module FEEL
         when "=" then left_val == right_val
         end
       end
+      private_class_method :order
     end
 
     class Disjunction < Node
@@ -887,29 +817,9 @@ module FEEL
         else
           @args.map { |arg| arg.eval(context) }
         end
-        return nil if values.nil? || values.empty?
+        return nil if values.nil?
 
-        head_val = values.first
-        return nil if head_val.nil?
-        already_temporal = head_val.is_a?(ActiveSupport::Duration) || head_val.is_a?(DateTime) || head_val.is_a?(Date) || head_val.is_a?(Time)
-
-        result = already_temporal ? head_val : case @keyword
-        when "date and time"
-          DateTime.parse(head_val)
-        when "date"
-          Date.parse(head_val)
-        when "time"
-          Time.parse(head_val)
-        when "duration"
-          if values.length > 1
-            tail_val = values[1]
-            (Date.parse(tail_val) - Date.parse(head_val)).to_i.days
-          else
-            ActiveSupport::Duration.parse(head_val)
-          end
-        end
-
-        access_path(result, @properties)
+        access_path(Builtins.functions.fetch(@keyword).call(*values), @properties)
       end
     end
 
