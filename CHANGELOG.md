@@ -26,6 +26,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: path expressions on any expression, e.g. `{a: 1}.a`, `(x).a.b`,
   `f(x).a.b` and `@"2020-03-04".month`. A path on a list of contexts maps
   over it, so `[{x: 1}, {x: 2}].x` is `[1, 2]`.
+- FEEL: ranges are values, returned as `FEEL::Range`: `[1..10]`, `(1..10]`
+  and `(< 10)` can be compared, kept in lists (`x in [[1..3], [5..7]]`) and
+  read with `.start`, `.end`, `.start included` and `.end included`.
+- FEEL: `=` and `!=` tests, e.g. `x in =10`, `x in !=10`, and in decision
+  table cells; and lists and contexts on either side of `in`, e.g.
+  `[1, 2] in [[1, 2], [3]]`.
 - FEEL: filters and indexes on any expression, e.g. `l[item > 2]`,
   `orders[status = "open"]` (a context item's entries are visible directly),
   `l[1]` and `l[-1]`, followed by paths or more filters, e.g.
@@ -64,6 +70,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- FEEL: a Ruby `Range` passed as a variable becomes a `FEEL::Range`
+  (`1...10` is `[1..10)`, `..10` is `<= 10`), so an expression that returns
+  it returns a `FEEL::Range`.
 - FEEL: the parser is now Parslet instead of Treetop, with parsing separate
   from evaluation.
 - FEEL: multi-word names end at a keyword (`and`, `or`, `in`, `instance`,

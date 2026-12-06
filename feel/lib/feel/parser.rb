@@ -137,7 +137,7 @@ module FEEL
     }
 
     rule(:simple_value) {
-      literal | function_invocation | qualified_name
+      literal | function_invocation | qualified_name | interval
     }
 
     # Path expression (DMN 1.5 grammar rule 43): `.name` after an expression,
@@ -266,8 +266,8 @@ module FEEL
     # In expression
     rule(:in_positive_unary_test) {
       interval |
-      (unary_operator.as(:ut_op) >> spaces >> additive_expression.as(:ut_endpoint)) |
-      list.as(:ut_endpoint) >> path_step.absent? |
+      (unary_operator.as(:ut_op) >> spaces >> (additive_expression | boxed_expression).as(:ut_endpoint)) |
+      boxed_expression.as(:ut_endpoint) >> postfix_step.absent? |
       (additive_expression.as(:ut_endpoint) >> (spaces >> comparison_operator).absent?)
     }
 
@@ -277,7 +277,7 @@ module FEEL
     }
 
     rule(:in_expression) {
-      additive_expression.as(:in_left) >> spaces >> kw("in") >> spaces >>
+      (additive_expression | boxed_expression).as(:in_left) >> spaces >> kw("in") >> spaces >>
       (
         in_positive_unary_test.as(:in_test) |
         str("(") >> spaces >> in_positive_unary_tests.as(:in_tests) >> spaces >> str(")")
@@ -383,11 +383,15 @@ module FEEL
       arithmetic_expression |
       boxed_expression |
       simple_value |
+      operator_range |
       str("(") >> spaces >> expression >> spaces >> str(")")
     }
 
     # Unary test rules
-    rule(:unary_operator) { str("<=") | str(">=") | str("<") | str(">") }
+    rule(:unary_operator) { str("<=") | str(">=") | str("!=") | str("<") | str(">") | str("=") }
+    # A range from a comparison and one endpoint, `< 10` or `= 5`, as a value
+    # (DMN 1.5 grammar rule 2.h).
+    rule(:operator_range) { unary_operator.as(:ut_op) >> spaces >> endpoint.as(:ut_endpoint) }
     rule(:endpoint) { arithmetic_expression | simple_value }
 
     # An `instance of` is a boolean expression, so like a comparison it's

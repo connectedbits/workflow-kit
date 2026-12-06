@@ -149,19 +149,6 @@ compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#datetime_011  #
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#dt_duration_007  # FAILURE: dt_duration_007: expected nil, got true
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#ym_duration_006  # FAILURE: ym_duration_006: expected nil, got false
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#ym_duration_008  # FAILURE: ym_duration_008: expected nil, got true
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#range_001  # ERROR: range_001: FEEL::LiteralExpression::Invalid Invalid expression: "[1..10] = [1..10]"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#range_002  # ERROR: range_002: FEEL::LiteralExpression::Invalid Invalid expression: "[1..2] = [1..3]"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#range_003  # ERROR: range_003: FEEL::LiteralExpression::Invalid Invalid expression: "[2..10] = [1..10]"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#range_004  # ERROR: range_004: FEEL::LiteralExpression::Invalid Invalid expression: "(1..10] = ]1..10]"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#range_005  # ERROR: range_005: FEEL::LiteralExpression::Invalid Invalid expression: "[1..10) = [1..10["
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#range_006  # ERROR: range_006: FEEL::LiteralExpression::Invalid Invalid expression: "(< 10) = (null..10)"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#range_006_a  # ERROR: range_006_a: FEEL::LiteralExpression::Invalid Invalid expression: "(< 10) = (< 10)"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#range_007  # ERROR: range_007: FEEL::LiteralExpression::Invalid Invalid expression: "(<= 10) = (null..10]"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#range_008  # ERROR: range_008: FEEL::LiteralExpression::Invalid Invalid expression: "(> 10) = (10..null)"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#range_009  # ERROR: range_009: FEEL::LiteralExpression::Invalid Invalid expression: "(>= 10) = [10..null)"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#range_010  # ERROR: range_010: FEEL::LiteralExpression::Invalid Invalid expression: "(=10) = [10..10]"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#range_011  # ERROR: range_011: FEEL::LiteralExpression::Invalid Invalid expression: "(=10) = (=10)"
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#range_012  # ERROR: range_012: FEEL::LiteralExpression::Invalid Invalid expression: "(!=10) = (!=10)"
 compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#number_013  # FAILURE: number_013: expected true, got nil
 compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#string_013  # FAILURE: string_013: expected true, got nil
 compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#list_013  # FAILURE: list_013: expected true, got nil
@@ -185,78 +172,6 @@ compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#function_
 compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#function_008  # ERROR: function_008: FEEL::LiteralExpression::Invalid Invalid expression: "(function() \"foo\") instance of list<Any>"
 compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#function_009  # ERROR: function_009: FEEL::LiteralExpression::Invalid Invalid expression: "(function() \"foo\") instance of years and months duration"
 compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#function_010  # ERROR: function_010: FEEL::LiteralExpression::Invalid Invalid expression: "(function() \"foo\") instance of days and time duration"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#number_002  # ERROR: number_002: FEEL::LiteralExpression::Invalid Invalid expression: "1 in [[2..4], [1..3]]"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#number_002_a  # ERROR: number_002_a: FEEL::LiteralExpression::Invalid Invalid expression: "5 in [[2..4], [1..3]]"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#number_015_a  # ERROR: number_015_a: FEEL::LiteralExpression::Invalid Invalid expression: "10 in =10"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#number_015_b  # ERROR: number_015_b: FEEL::LiteralExpression::Invalid Invalid expression: "10 in (=10)"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#number_015_c  # ERROR: number_015_c: FEEL::LiteralExpression::Invalid Invalid expression: "10 in =11"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#number_016_a  # ERROR: number_016_a: FEEL::LiteralExpression::Invalid Invalid expression: "10 in !=10"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#number_016_b  # ERROR: number_016_b: FEEL::LiteralExpression::Invalid Invalid expression: "10 in (!=10)"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#number_016_c  # ERROR: number_016_c: FEEL::LiteralExpression::Invalid Invalid expression: "10 in !=11"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#string_002  # ERROR: string_002: FEEL::LiteralExpression::Invalid Invalid expression: "\"b\" in [[\"f\"..\"h\"], [\"a\"..\"c\"]]"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#string_002_a  # ERROR: string_002_a: FEEL::LiteralExpression::Invalid Invalid expression: "\"i\" in [[\"f\"..\"h\"], [\"a\"..\"c\"]]"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#string_015_a  # ERROR: string_015_a: FEEL::LiteralExpression::Invalid Invalid expression: "\"a\" in =\"a\""
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#string_015_b  # ERROR: string_015_b: FEEL::LiteralExpression::Invalid Invalid expression: "\"a\" in (=\"a\")"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#string_015_c  # ERROR: string_015_c: FEEL::LiteralExpression::Invalid Invalid expression: "\"a\" in =\"b\""
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#string_016_a  # ERROR: string_016_a: FEEL::LiteralExpression::Invalid Invalid expression: "\"a\" in !=\"a\""
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#string_016_b  # ERROR: string_016_b: FEEL::LiteralExpression::Invalid Invalid expression: "\"a\" in (!=\"a\")"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#string_016_c  # ERROR: string_016_c: FEEL::LiteralExpression::Invalid Invalid expression: "\"a\" in !=\"b\""
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#boolean_015_a  # ERROR: boolean_015_a: FEEL::LiteralExpression::Invalid Invalid expression: "true in =true"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#boolean_015_b  # ERROR: boolean_015_b: FEEL::LiteralExpression::Invalid Invalid expression: "true in (=true)"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#boolean_015_c  # ERROR: boolean_015_c: FEEL::LiteralExpression::Invalid Invalid expression: "true in =false"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#boolean_016_a  # ERROR: boolean_016_a: FEEL::LiteralExpression::Invalid Invalid expression: "true in !=true"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#boolean_016_b  # ERROR: boolean_016_b: FEEL::LiteralExpression::Invalid Invalid expression: "true in (!=true)"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#boolean_016_c  # ERROR: boolean_016_c: FEEL::LiteralExpression::Invalid Invalid expression: "true in !=false"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#date_002  # ERROR: date_002: FEEL::LiteralExpression::Invalid Invalid expression: "date(\"2018-12-11\") in [[date(\"2018-12-05\") .. date(\"2018-12-07\")], [date(\"2018-12-10\") .
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#date_002_a  # ERROR: date_002_a: FEEL::LiteralExpression::Invalid Invalid expression: "date(\"2018-12-04\") in [[date(\"2018-12-05\") .. date(\"2018-12-07\")], [date(\"2018-12-10\")
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#date_015_a  # ERROR: date_015_a: FEEL::LiteralExpression::Invalid Invalid expression: "@\"2018-12-05\" in =@\"2018-12-05\""
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#date_015_b  # ERROR: date_015_b: FEEL::LiteralExpression::Invalid Invalid expression: "@\"2018-12-05\" in (=@\"2018-12-05\")"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#date_015_c  # ERROR: date_015_c: FEEL::LiteralExpression::Invalid Invalid expression: "@\"2018-12-05\" in =@\"2018-12-06\""
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#date_016_a  # ERROR: date_016_a: FEEL::LiteralExpression::Invalid Invalid expression: "@\"2018-12-05\" in !=@\"2018-12-05\""
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#date_016_b  # ERROR: date_016_b: FEEL::LiteralExpression::Invalid Invalid expression: "@\"2018-12-05\" in (!=@\"2018-12-05\")"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#date_016_c  # ERROR: date_016_c: FEEL::LiteralExpression::Invalid Invalid expression: "@\"2018-12-05\" in !=@\"2018-12-06\""
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#time_002  # ERROR: time_002: FEEL::LiteralExpression::Invalid Invalid expression: "time(\"10:30:11\") in [[time(\"10:30:05\") .. time(\"10:30:07\")], [time(\"10:30:10\") .. time(\
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#time_002_a  # ERROR: time_002_a: FEEL::LiteralExpression::Invalid Invalid expression: "time(\"10:30:04\") in [[time(\"10:30:05\") .. time(\"10:30:07\")], [time(\"10:30:10\") .. time
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#time_015_a  # ERROR: time_015_a: FEEL::LiteralExpression::Invalid Invalid expression: "@\"10:30:05\" in =@\"10:30:05\""
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#time_015_b  # ERROR: time_015_b: FEEL::LiteralExpression::Invalid Invalid expression: "@\"10:30:05\" in (=@\"10:30:05\")"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#time_015_c  # ERROR: time_015_c: FEEL::LiteralExpression::Invalid Invalid expression: "@\"10:30:05\" in =@\"10:30:06\""
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#time_016_a  # ERROR: time_016_a: FEEL::LiteralExpression::Invalid Invalid expression: "@\"10:30:05\" in !=@\"10:30:05\""
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#time_016_b  # ERROR: time_016_b: FEEL::LiteralExpression::Invalid Invalid expression: "@\"10:30:05\" in (!=@\"10:30:05\")"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#time_016_c  # ERROR: time_016_c: FEEL::LiteralExpression::Invalid Invalid expression: "@\"10:30:05\" in !=@\"10:30:06\""
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#dateTime_002  # ERROR: dateTime_002: FEEL::LiteralExpression::Invalid Invalid expression: "date and time(\"2018-12-08T10:30:11\") in [[date and time(\"2018-12-08T10:30:05\") .. date a
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#dateTime_002_a  # ERROR: dateTime_002_a: FEEL::LiteralExpression::Invalid Invalid expression: "date and time(\"2018-12-08T10:30:04\") in [[date and time(\"2018-12-08T10:30:05\") .. date
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#datetime_015_a  # ERROR: datetime_015_a: FEEL::LiteralExpression::Invalid Invalid expression: "@\"2018-12-08T10:30:05\" in =@\"2018-12-08T10:30:05\""
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#datetime_015_b  # ERROR: datetime_015_b: FEEL::LiteralExpression::Invalid Invalid expression: "@\"2018-12-08T10:30:05\" in (=@\"2018-12-08T10:30:05\")"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#datetime_015_c  # ERROR: datetime_015_c: FEEL::LiteralExpression::Invalid Invalid expression: "@\"2018-12-08T10:30:05\" in =@\"2018-12-08T10:30:06\""
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#datetime_016_a  # ERROR: datetime_016_a: FEEL::LiteralExpression::Invalid Invalid expression: "@\"2018-12-08T10:30:05\" in !=@\"2018-12-08T10:30:05\""
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#datetime_016_b  # ERROR: datetime_016_b: FEEL::LiteralExpression::Invalid Invalid expression: "@\"2018-12-08T10:30:05\" in (!=@\"2018-12-08T10:30:05\")"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#datetime_016_c  # ERROR: datetime_016_c: FEEL::LiteralExpression::Invalid Invalid expression: "@\"2018-12-08T10:30:05\" in !=@\"2018-12-08T10:30:06\""
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#list_001  # ERROR: list_001: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3] in [[1,2,3,4], [1,2,3]]"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#list_001_a  # ERROR: list_001_a: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3,5] in [[1,2,3,4], [1,2,3]]"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#list_011_a  # ERROR: list_011_a: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3] in [[1,2,3], [1,2,3,4]]"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#list_011_b  # ERROR: list_011_b: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,2] in [[1,2,3], [1,2,3,4]]"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#list_014_a  # ERROR: list_014_a: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3] in ([[1,2,3,4]], [[1,2,3,5]])"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#list_015_a  # ERROR: list_015_a: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3] in =[1,2,3]"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#list_015_b  # ERROR: list_015_b: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3] in (=[1,2,3])"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#list_015_c  # ERROR: list_015_c: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3] in =[1,2,3,4]"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#list_016_a  # ERROR: list_016_a: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3] in !=[1,2,3]"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#list_016_b  # ERROR: list_016_b: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3] in (!=[1,2,3])"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#list_016_c  # ERROR: list_016_c: FEEL::LiteralExpression::Invalid Invalid expression: "[1,2,3] in !=[1,2,3,4]"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#context_001  # ERROR: context_001: FEEL::LiteralExpression::Invalid Invalid expression: "{a: \"foo\"} in [{b: \"bar\"}, {a: \"foo\"}]"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#context_001_a  # ERROR: context_001_a: FEEL::LiteralExpression::Invalid Invalid expression: "{c: \"baz\"} in [{b: \"bar\"}, {a: \"foo\"}]"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#context_011  # ERROR: context_011: FEEL::LiteralExpression::Invalid Invalid expression: "{a: \"foo\"} in {a: \"foo\"}"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#context_014  # ERROR: context_014: FEEL::LiteralExpression::Invalid Invalid expression: "{a: \"foo\"} in ({a: \"bar\"}, {a: \"foo\"})"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#context_014_a  # ERROR: context_014_a: FEEL::LiteralExpression::Invalid Invalid expression: "{a: \"foo\"} in ({a: \"bar\"}, {a: \"baz\"})"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#ym_duration_002  # ERROR: ym_duration_002: FEEL::LiteralExpression::Invalid Invalid expression: "duration(\"P11Y\") in [[duration(\"P5Y\") .. duration(\"P7Y\")], [duration(\"P10Y\") .. d
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#ym_duration_002_a  # ERROR: ym_duration_002_a: FEEL::LiteralExpression::Invalid Invalid expression: "duration(\"P4Y\") in [[duration(\"P5Y\") .. duration(\"P7Y\")], [duration(\"P10Y\") .. 
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#dt_duration_002  # ERROR: dt_duration_002: FEEL::LiteralExpression::Invalid Invalid expression: "duration(\"P11D\") in [[duration(\"P5D\") .. duration(\"P7D\")], [duration(\"P10D\") .. d
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#dt_duration_002_a  # ERROR: dt_duration_002_a: FEEL::LiteralExpression::Invalid Invalid expression: "duration(\"P4D\") in [[duration(\"P5D\") .. duration(\"P7D\")], [duration(\"P10D\") .. 
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#dt_duration_015_a  # ERROR: dt_duration_015_a: FEEL::LiteralExpression::Invalid Invalid expression: "@\"P5D\" in =@\"P5D\""
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#dt_duration_015_b  # ERROR: dt_duration_015_b: FEEL::LiteralExpression::Invalid Invalid expression: "@\"P5D\" in (=@\"P5D\")"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#dt_duration_015_c  # ERROR: dt_duration_015_c: FEEL::LiteralExpression::Invalid Invalid expression: "@\"P5D\" in =@\"P6D\""
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#dt_duration_016_a  # ERROR: dt_duration_016_a: FEEL::LiteralExpression::Invalid Invalid expression: "@\"P5D\" in !=@\"P5D\""
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#dt_duration_016_b  # ERROR: dt_duration_016_b: FEEL::LiteralExpression::Invalid Invalid expression: "@\"P5D\" in (!=@\"P5D\")"
-compliance-level-3/0072-feel-in/0072-feel-in-test-01#dt_duration_016_c  # ERROR: dt_duration_016_c: FEEL::LiteralExpression::Invalid Invalid expression: "@\"P5D\" in !=@\"P6D\""
 compliance-level-3/0073-feel-comments/0073-feel-comments-test-01#decision_002  # ERROR: decision_002: FEEL::LiteralExpression::Invalid Invalid expression: "1 + // eol comment 1"
 compliance-level-3/0074-feel-properties/0074-feel-properties-test-01#dateTime_008  # FAILURE: dateTime_008: expected 5 hours, got nil
 compliance-level-3/0074-feel-properties/0074-feel-properties-test-01#dateTime_009  # FAILURE: dateTime_009: expected "Etc/UTC", got nil
@@ -913,23 +828,23 @@ compliance-level-3/1156-range-function/1156-range-function-test-01#001_g  # FAIL
 compliance-level-3/1156-range-function/1156-range-function-test-01#001_h  # FAILURE: decision001_h: expected true, got false
 compliance-level-3/1156-range-function/1156-range-function-test-01#001_i  # FAILURE: decision001_i: expected true, got false
 compliance-level-3/1156-range-function/1156-range-function-test-01#002  # FAILURE: decision002: expected true, got false
-compliance-level-3/1156-range-function/1156-range-function-test-01#003_a  # ERROR: decision003_a: FEEL::LiteralExpression::Invalid Invalid expression: "range(\"[18..21]\") = [18..21]"
-compliance-level-3/1156-range-function/1156-range-function-test-01#003_b  # ERROR: decision003_b: FEEL::LiteralExpression::Invalid Invalid expression: "range(\"(18..21]\") = (18..21]"
-compliance-level-3/1156-range-function/1156-range-function-test-01#003_c  # ERROR: decision003_c: FEEL::LiteralExpression::Invalid Invalid expression: "range(\"]18..21]\") = ]18..21]"
-compliance-level-3/1156-range-function/1156-range-function-test-01#003_d  # ERROR: decision003_d: FEEL::LiteralExpression::Invalid Invalid expression: "range(\"[18..21)\") = [18..21)"
-compliance-level-3/1156-range-function/1156-range-function-test-01#003_e  # ERROR: decision003_e: FEEL::LiteralExpression::Invalid Invalid expression: "range(\"[18..21[\") = [18..21["
-compliance-level-3/1156-range-function/1156-range-function-test-01#005_a  # ERROR: decision005_a: FEEL::LiteralExpression::Invalid Invalid expression: "range(\"[\\\"a\\\"..\\\"c\\\"]\") = [\"a\"..\"c\"]"
-compliance-level-3/1156-range-function/1156-range-function-test-01#005_b  # ERROR: decision005_b: FEEL::LiteralExpression::Invalid Invalid expression: "range(\"[@\\\"1970-01-01\\\"..@\\\"1970-01-02\\\"]\") = [@\"1970-01-01\"..@\"1970-01-02\"]"
-compliance-level-3/1156-range-function/1156-range-function-test-01#005_c  # ERROR: decision005_c: FEEL::LiteralExpression::Invalid Invalid expression: "range(\"[@\\\"1970-01-01T00:00:00\\\"..@\\\"1970-01-02T00:00:00\\\"]\") = [@\"1970-01-01T00
-compliance-level-3/1156-range-function/1156-range-function-test-01#005_d  # ERROR: decision005_d: FEEL::LiteralExpression::Invalid Invalid expression: "range(\"[@\\\"00:00:00\\\"..@\\\"00:00:00\\\"]\") = [@\"00:00:00\"..@\"00:00:00\"]"
-compliance-level-3/1156-range-function/1156-range-function-test-01#005_e  # ERROR: decision005_e: FEEL::LiteralExpression::Invalid Invalid expression: "range(\"[@\\\"P1D\\\"..@\\\"P2D\\\"]\") = [@\"P1D\"..@\"P2D\"]"
-compliance-level-3/1156-range-function/1156-range-function-test-01#005_f  # ERROR: decision005_f: FEEL::LiteralExpression::Invalid Invalid expression: "range(\"[@\\\"P1Y\\\"..@\\\"P2Y\\\"]\") = [@\"P1Y\"..@\"P2Y\"]"
-compliance-level-3/1156-range-function/1156-range-function-test-01#006  # ERROR: decision006: FEEL::LiteralExpression::Invalid Invalid expression: "range(\" [ 1 .. 3 ] \") = [1..3]"
-compliance-level-3/1156-range-function/1156-range-function-test-01#007_a  # ERROR: decision007_a: FEEL::LiteralExpression::Invalid Invalid expression: "range(\"[date(\\\"1970-01-01\\\")..date(\\\"1970-01-02\\\")]\") = [date(\"1970-01-01\")..da
-compliance-level-3/1156-range-function/1156-range-function-test-01#008_a  # ERROR: decision008_a: FEEL::LiteralExpression::Invalid Invalid expression: "range(\"[date and time(\\\"1970-01-01T00:00:00\\\")..@\\\"1970-01-02T00:00:00\\\"]\") = [@\
-compliance-level-3/1156-range-function/1156-range-function-test-01#009_a  # ERROR: decision009_a: FEEL::LiteralExpression::Invalid Invalid expression: "range(\"[time(\\\"00:00:00\\\")..@\\\"00:00:00\\\"]\") = [@\"00:00:00\"..@\"00:00:00\"]"
-compliance-level-3/1156-range-function/1156-range-function-test-01#010_a  # ERROR: decision010_a: FEEL::LiteralExpression::Invalid Invalid expression: "range(\"[duration(\\\"P1D\\\")..@\\\"P2D\\\"]\") = [@\"P1D\"..@\"P2D\"]"
-compliance-level-3/1156-range-function/1156-range-function-test-01#011  # ERROR: decision011: FEEL::LiteralExpression::Invalid Invalid expression: "range(from: \"[1..3]\") = [1..3]"
+compliance-level-3/1156-range-function/1156-range-function-test-01#003_a  # FAILURE: decision003_a: expected true, got false
+compliance-level-3/1156-range-function/1156-range-function-test-01#003_b  # FAILURE: decision003_b: expected true, got false
+compliance-level-3/1156-range-function/1156-range-function-test-01#003_c  # FAILURE: decision003_c: expected true, got false
+compliance-level-3/1156-range-function/1156-range-function-test-01#003_d  # FAILURE: decision003_d: expected true, got false
+compliance-level-3/1156-range-function/1156-range-function-test-01#003_e  # FAILURE: decision003_e: expected true, got false
+compliance-level-3/1156-range-function/1156-range-function-test-01#005_a  # FAILURE: decision005_a: expected true, got false
+compliance-level-3/1156-range-function/1156-range-function-test-01#005_b  # FAILURE: decision005_b: expected true, got false
+compliance-level-3/1156-range-function/1156-range-function-test-01#005_c  # FAILURE: decision005_c: expected true, got false
+compliance-level-3/1156-range-function/1156-range-function-test-01#005_d  # FAILURE: decision005_d: expected true, got false
+compliance-level-3/1156-range-function/1156-range-function-test-01#005_e  # FAILURE: decision005_e: expected true, got false
+compliance-level-3/1156-range-function/1156-range-function-test-01#005_f  # FAILURE: decision005_f: expected true, got false
+compliance-level-3/1156-range-function/1156-range-function-test-01#006  # FAILURE: decision006: expected true, got false
+compliance-level-3/1156-range-function/1156-range-function-test-01#007_a  # FAILURE: decision007_a: expected true, got false
+compliance-level-3/1156-range-function/1156-range-function-test-01#008_a  # FAILURE: decision008_a: expected true, got false
+compliance-level-3/1156-range-function/1156-range-function-test-01#009_a  # FAILURE: decision009_a: expected true, got false
+compliance-level-3/1156-range-function/1156-range-function-test-01#010_a  # FAILURE: decision010_a: expected true, got false
+compliance-level-3/1156-range-function/1156-range-function-test-01#011  # FAILURE: decision011: expected true, got false
 compliance-level-3/1157-implicit-conversions/1157-implicit-conversions-test-01#001  # FAILURE: To Singleton List: expected ["abc"], got "abc"
 compliance-level-3/1157-implicit-conversions/1157-implicit-conversions-test-01#002  # FAILURE: From Singleton List: expected "abc", got ["abc"]
 compliance-level-3/1157-implicit-conversions/1157-implicit-conversions-test-01#002_a  # FAILURE: From Singleton List Error: expected nil, got ["abc", "bcd"]

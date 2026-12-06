@@ -61,6 +61,13 @@ module FEEL
           when "time offset" then result.utc_offset
           when "timezone" then result.zone
           end
+        when FEEL::Range
+          case property_name
+          when "start" then result.start
+          when "end" then result.end
+          when "start included" then result.start_included
+          when "end included" then result.end_included
+          end
         when ActiveSupport::Duration
           case property_name
           when "years" then result.parts[:years] || 0
@@ -970,6 +977,18 @@ module FEEL
       end
     end
 
+    # Whether a value matches a test's endpoint: it equals it, is in it when
+    # it is a range, or, when it is a list, matches one of its members
+    # (`x in [1, 2]`, `x in [[1..2], [5..6]]`).
+    def self.matches?(input, endpoint)
+      return endpoint.include?(input) == true if endpoint.is_a?(FEEL::Range)
+      return true if input == endpoint
+
+      endpoint.is_a?(Array) && endpoint.any? do |member|
+        member.is_a?(FEEL::Range) ? member.include?(input) == true : member == input
+      end
+    end
+
     class SimplePositiveUnaryTest < Node
       attr_reader :operator, :endpoint
 
@@ -990,26 +1009,14 @@ module FEEL
         endpoint_val = @endpoint.eval(context)
 
         case @operator
-        when "<"
-          ->(input) { input.nil? || endpoint_val.nil? ? nil : input < endpoint_val }
-        when "<="
-          ->(input) { input.nil? || endpoint_val.nil? ? nil : input <= endpoint_val }
-        when ">"
-          ->(input) { input.nil? || endpoint_val.nil? ? nil : input > endpoint_val }
-        when ">="
-          ->(input) { input.nil? || endpoint_val.nil? ? nil : input >= endpoint_val }
+        when *FEEL::Range::OPERATORS
+          # A range, `< 10`, which is its own test.
+          FEEL::Range.from_operator(@operator, endpoint_val)
         when "not"
-          ->(input) { !equals_endpoint?(input, endpoint_val) }
+          ->(input) { !AST.matches?(input, endpoint_val) }
         else
-          ->(input) { equals_endpoint?(input, endpoint_val) }
+          ->(input) { AST.matches?(input, endpoint_val) }
         end
-      end
-
-      private
-
-      # A list endpoint also matches any of its members (`x in [1, 2]`).
-      def equals_endpoint?(input, endpoint_val)
-        input == endpoint_val || (endpoint_val.is_a?(Array) && endpoint_val.include?(input))
       end
 
     end
@@ -1032,13 +1039,7 @@ module FEEL
         return ->(input) { @expression.eval(context.merge("?" => input)) } if @expression.references_input?
 
         value = @expression.eval(context)
-        ->(input) {
-          if value == true || value == false
-            value
-          else
-            input == value || (value.is_a?(Array) && value.include?(input))
-          end
-        }
+        ->(input) { value == true || value == false ? value : AST.matches?(input, value) }
       end
     end
 
@@ -1057,19 +1058,7 @@ module FEEL
       end
 
       def eval(context = {})
-        first_val = @first.eval(context)
-        second_val = @second.eval(context)
-        return ->(_input) { nil } if first_val.nil? || second_val.nil?
-
-        start_inclusive = @start_token == "["
-        end_inclusive = @end_token == "]"
-
-        ->(input) {
-          return nil if input.nil?
-          above_start = start_inclusive ? first_val <= input : first_val < input
-          below_end = end_inclusive ? input <= second_val : input < second_val
-          above_start && below_end
-        }
+        FEEL::Range.new(@first.eval(context), @second.eval(context), @start_token == "[", @end_token == "]")
       end
     end
 
@@ -1164,7 +1153,7 @@ module FEEL
         return point_type unless point_type.mapped?
 
         new("range<#{point_type.name}>") do |value|
-          value.is_a?(Range) && point_type.accepts?(value.begin) && point_type.accepts?(value.end)
+          value.is_a?(FEEL::Range) && [value.start, value.end].compact.all? { |point| point_type.accepts?(point) }
         end
       end
 

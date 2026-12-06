@@ -99,6 +99,7 @@ module FEEL
       when BigDecimal then value.frac.zero? ? value.to_i : value.to_f
       when Array then value.map { |item| external(item) }
       when Hash then value.transform_values { |item| external(item) }
+      when FEEL::Range then value.map_endpoints { |endpoint| external(endpoint) }
       else value
       end
     end

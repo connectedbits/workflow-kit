@@ -61,9 +61,18 @@ module FEEL
       ActiveSupport::HashWithIndifferentAccess.new(builtins.merge(custom))
     end
 
-    # The names an expression sees: the functions, then the variables.
+    # The names an expression sees: the functions, then the variables. Ruby
+    # procs and ranges become FEEL functions and ranges.
     def scope(variables)
-      functions.merge(variables.to_h.transform_values { |value| value.is_a?(Proc) ? Number.external_function(value) : value })
+      functions.merge(variables.to_h.transform_values { |value| internal(value) })
+    end
+
+    def internal(value)
+      case value
+      when Proc then Number.external_function(value)
+      when ::Range then FEEL::Range.from_ruby(value)
+      else value
+      end
     end
 
     def named_functions
