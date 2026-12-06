@@ -31,11 +31,11 @@ module BPMN
     def met?(variables)
       raise not_feel_error unless feel?
 
-      DMN.evaluate(condition.delete_prefix("="), variables: variables) == true
+      BPMN.evaluate(condition, variables: variables) == true
     end
 
     def feel?
-      condition.to_s.start_with?("=")
+      BPMN.feel?(condition)
     end
 
     private

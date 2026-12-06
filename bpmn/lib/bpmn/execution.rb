@@ -397,13 +397,7 @@ module BPMN
     end
 
     def evaluate_expression(expression, variables: visible_variables)
-      return nil if expression.nil?
-
-      if expression.start_with?("=")
-        DMN.evaluate(expression.delete_prefix("="), variables: variables)
-      else
-        expression
-      end
+      BPMN.evaluate(expression, variables: variables)
     end
 
     def run_automated_tasks

@@ -40,6 +40,19 @@ module BPMN
     end
   end
 
+  # An expression's value: FEEL after a leading "=", otherwise the text
+  # itself, as Zeebe reads a static value. nil stays nil.
+  def self.evaluate(expression, variables: {})
+    return nil if expression.nil?
+    return expression unless feel?(expression)
+
+    DMN.evaluate(expression.delete_prefix("="), variables: variables)
+  end
+
+  def self.feel?(expression)
+    expression.to_s.start_with?("=")
+  end
+
   def self.config
     @config ||= Configuration.new
   end
