@@ -163,25 +163,31 @@ module BPMN
       super(attributes.except(:time_date, :time_duration, :time_cycle))
 
       @time_duration_type = attributes[:time_duration_type]
+      @time_date = attributes[:time_date]
       @time_duration = attributes[:time_duration]
+      @time_cycle = attributes[:time_cycle]
     end
 
     def execute(execution)
       if execution.step.is_catching?
-        execution.timer_expires_at = time_due
+        execution.timer_expires_at = time_due(execution)
       end
     end
 
     private
 
-    def time_due
-      # Return the next time the timer is due
+    # When the timer is due. A date is ISO 8601 and a duration is an ISO
+    # 8601 duration, or either is a FEEL expression starting with "=".
+    # Cycles aren't supported yet: such a timer is due at once.
+    def time_due(execution)
       if time_date
-        return Date.parse(time_date)
+        date = execution.evaluate_expression(time_date)
+        date.is_a?(String) ? Time.parse(date) : date.to_time
       elsif time_duration
-        return Time.current + ActiveSupport::Duration.parse(time_duration)
+        duration = execution.evaluate_expression(time_duration)
+        Time.current + (duration.is_a?(String) ? ActiveSupport::Duration.parse(duration) : duration)
       else
-        return Time.current # time_cycle not yet implemented
+        Time.current
       end
     end
   end

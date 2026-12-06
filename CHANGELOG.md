@@ -241,6 +241,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- BPMN: a timer with a `timeDate` waits until that date and time; it was
+  never read, so the timer was due at once. A timer's date or duration
+  can be a FEEL expression starting with `=`, such as
+  `=date and time(due)` or `=duration(wait)`.
 - BPMN: message, error and escalation throw events reach their catchers.
   They threw at their own execution, which has no children, so they
   reached nothing. A message now goes to the first event waiting for it
