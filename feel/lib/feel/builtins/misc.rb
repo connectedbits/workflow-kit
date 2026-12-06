@@ -1,0 +1,16 @@
+# frozen_string_literal: true
+
+module FEEL
+  module Builtins
+    # 10.3.4.2 Boolean function
+    define("not", :any) { |negand| [true, false].include?(negand) ? !negand : nil }
+
+    # Not in the spec.
+    define("is defined", :any) { |value| value.nil? ? nil : true }
+    define("get or else", :any, :any) { |value, default| value.nil? ? default : value }
+
+    # 10.3.4.11 Miscellaneous functions
+    define("now") { DateAndTime.from_ruby(Time.current.to_datetime) }
+    define("today") { Date.today }
+  end
+end

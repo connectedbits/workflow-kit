@@ -57,8 +57,10 @@ cd bpmn && bundle install
 - Core expression parser using a Parslet grammar
 - Evaluates FEEL expressions and unary tests
 - Key files: `lib/feel/literal_expression.rb`, `lib/feel/unary_tests.rb`
+- Built-in functions: `lib/feel/builtins.rb` (overloads and helpers), defined in `lib/feel/builtins/` by DMN 1.5 section
+- Value kinds, three-valued logic and Ruby conversion: `FEEL::Kind`, `FEEL::Logic`, `FEEL::Value`
 - Grammar definition: `lib/feel/parser.rb` (Parslet rules)
-- Parse tree to AST: `lib/feel/transform.rb` (Parslet transform) builds nodes from `lib/feel/ast.rb`, which evaluate themselves
+- Parse tree to AST: `lib/feel/transform.rb` (Parslet transform) builds nodes from `lib/feel/ast/` (by theme: literals, names, arithmetic, comparison, ...), which evaluate themselves
 - Multi-word names (`order total`) end at keywords (`and`, `or`, `in`, `return`, ...); function names that contain a keyword (built-in `get or else`, or any in `FEEL.config.functions`) are matched whole by the `keyword_name` rule, only when followed by `(`. Names in scope that contain a keyword or a name symbol (`values in a list`, `decision A 2.1`, `Person.Gender`) are matched whole by the `scope_name` rule (see `Parser.whole_names`); other such names need backticks
 
 ### DMN (dmn/)
