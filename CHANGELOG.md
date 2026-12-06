@@ -199,6 +199,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- BPMN: BPMN whose elements share an id raises `BPMN::InvalidDefinitions`
+  when loaded. Ids must be unique (they are XML IDs), and the engine finds
+  elements by them: a process sharing its id with a task lost the task when
+  restored. The diagram's ids aren't checked.
 - BPMN: a terminate end event completes its scope, as in Zeebe, after
   terminating what else is active in it; the scope was marked terminated.
 - FEEL: `LiteralExpression#named_variables` is `#free_variables`, and
@@ -331,9 +335,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- BPMN: restoring a step whose id is also its process's (invalid BPMN, but
-  easy to generate) made the step a copy of the process, taking it for an
-  instance of a multi-instance activity, so a waiting task went missing.
 - FEEL: requires parslet 1.8 or later, not 2.0, which conflicted with gems
   that need parslet 1.x (such as rison 2.1). The suite passes on 1.8.2.
 - DMN: declares its dependency on ox, which it calls directly; it came in

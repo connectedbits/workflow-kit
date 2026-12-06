@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 module BPMN
+  # Raised for BPMN that breaks the spec in a way the engine can't run.
+  class InvalidDefinitions < ArgumentError; end
+
   class Definitions
     include ActiveModel::Model
 
@@ -13,12 +16,29 @@ module BPMN
 
     def self.from_xml(xml)
       hash = DMN::XmlParser.parse(xml)
+      check_unique_ids(hash[:definitions])
       Definitions.new(hash[:definitions].except(:bpmn_diagram)).tap do |definitions|
         definitions.processes.each do |process|
           process.wire_references(definitions)
         end
       end
     end
+
+    # Ids are XML IDs (xsd:ID in the BPMN schema), unique in the document, and
+    # the engine finds elements and restores executions by them. The
+    # diagram's own ids are left out: a clash there harms nothing.
+    def self.check_unique_ids(definitions)
+      duplicates = ids_in(definitions).tally.select { |_id, count| count > 1 }.keys
+      raise InvalidDefinitions, "Duplicate id#{"s" if duplicates.size > 1} in BPMN: #{duplicates.join(", ")}." if duplicates.any?
+    end
+    def self.ids_in(node)
+      case node
+      when Hash  then [*(node[:id] if node[:id].is_a?(String)), *node.except(:bpmn_diagram).values.flat_map { |value| ids_in(value) }]
+      when Array then node.flat_map { |value| ids_in(value) }
+      else            []
+      end
+    end
+    private_class_method :check_unique_ids, :ids_in
 
     def initialize(attributes = {})
       super(attributes.slice(*MODEL_ATTRIBUTES))

@@ -62,5 +62,38 @@ module BPMN
       end
     end
 
+    describe "ids" do
+      let(:xml) do
+        <<~XML
+          <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" id="D" targetNamespace="x">
+            <bpmn:process id="inspect" isExecutable="true">
+              <bpmn:startEvent id="start"><bpmn:outgoing>f1</bpmn:outgoing></bpmn:startEvent>
+              <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="#{task_id}" />
+              <bpmn:userTask id="#{task_id}"><bpmn:incoming>f1</bpmn:incoming></bpmn:userTask>
+            </bpmn:process>
+            <bpmndi:BPMNDiagram id="Diagram"><bpmndi:BPMNPlane id="Diagram" bpmnElement="inspect" /></bpmndi:BPMNDiagram>
+          </bpmn:definitions>
+        XML
+      end
+
+      describe "when unique" do
+        let(:task_id) { "inspect_task" }
+
+        it "should load, whatever the diagram's ids" do
+          _(BPMN.new(xml).process_by_id("inspect")).wont_be_nil
+        end
+      end
+
+      # spot-server's legacy exporter named a process after its workflow,
+      # which a task could share; the engine then lost the task on restore.
+      describe "when two elements share one" do
+        let(:task_id) { "inspect" }
+
+        it "should raise" do
+          error = _ { BPMN.new(xml) }.must_raise BPMN::InvalidDefinitions
+          _(error.message).must_equal "Duplicate id in BPMN: inspect."
+        end
+      end
+    end
   end
 end
