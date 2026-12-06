@@ -11,12 +11,11 @@ module DMN
 
     def self.from_json(json)
       json = DMN.symbolize(json)
-      json ||= {}
       function_item = json[:function_item]
       new(
         id: json[:id], name: json[:name], type_ref: json[:type_ref].presence,
         is_collection: json[:is_collection].to_s == "true",
-        item_components: Array.wrap(json[:item_components] || json[:item_component]).map { |component| from_json(component) },
+        item_components: DMN.elements(json, :item_components, :item_component).map { |component| from_json(component) },
         function_output_type_ref: json[:function_output_type_ref] || (function_item[:output_type_ref] if function_item.is_a?(Hash)),
         function_item: json.key?(:function_item) || json.key?(:function_output_type_ref),
       )

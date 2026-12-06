@@ -280,6 +280,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- DMN: `DMN.test` reads a name in scope whole, as `FEEL.test` does
+  (`< limit in force`); it raised DMN::SyntaxError.
 - FEEL: named arguments to a built-in missing from the spec's parameter
   tables (`get or else`, `extract`, `strip`, `is defined`, ...) bind by
   its own parameter names; they raised NoMethodError. `round up` and

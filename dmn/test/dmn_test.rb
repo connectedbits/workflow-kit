@@ -44,6 +44,7 @@ module DMN
     it "should test an input against unary tests" do
       _(DMN.test(5, "> 3")).must_equal true
       _(DMN.test(1, "> limit", variables: { limit: 3 })).must_equal false
+      _(DMN.test(3, "< limit in force", variables: { "limit in force" => 5 })).must_equal true
     end
 
     it "should raise a syntax error for invalid unary tests" do

@@ -9,9 +9,9 @@ module DMN
 
     def self.from_json(json)
       json = DMN.symbolize(json)
-      inputs = Array.wrap(json[:inputs] || json[:input]).map { |input| Input.from_json(input) }
-      outputs = Array.wrap(json[:outputs] || json[:output]).map { |output| Output.from_json(output) }
-      rules = Array.wrap(json[:rules] || json[:rule]).map { |rule| Rule.from_json(rule) }
+      inputs = DMN.elements(json, :inputs, :input).map { |input| Input.from_json(input) }
+      outputs = DMN.elements(json, :outputs, :output).map { |output| Output.from_json(output) }
+      rules = DMN.elements(json, :rules, :rule).map { |rule| Rule.from_json(rule) }
       DecisionTable.new(id: json[:id], hit_policy: json[:hit_policy], aggregation: json[:aggregation], inputs: inputs, outputs: outputs, rules: rules)
     end
 

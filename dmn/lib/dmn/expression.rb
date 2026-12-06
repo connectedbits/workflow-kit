@@ -113,7 +113,7 @@ module DMN
 
     def self.from_json(json)
       json = DMN.symbolize(json)
-      entries = Array.wrap(json[:context_entries] || json[:context_entry]).map do |entry|
+      entries = DMN.elements(json, :context_entries, :context_entry).map do |entry|
         entry ||= {}
         variable = entry[:variable] || {}
         Entry.new(variable[:name], variable[:type_ref], Expression.from_json(entry[:expression] || entry))
@@ -160,7 +160,7 @@ module DMN
 
     def self.from_json(json)
       json = DMN.symbolize(json)
-      bindings = Array.wrap(json[:bindings] || json[:binding]).map do |binding|
+      bindings = DMN.elements(json, :bindings, :binding).map do |binding|
         binding ||= {}
         name = binding[:name] || binding.dig(:parameter, :name)
         Binding.new(name, Expression.from_json(binding[:expression] || binding))
@@ -235,8 +235,8 @@ module DMN
 
     def self.from_json(json)
       json = DMN.symbolize(json)
-      columns = Array.wrap(json[:columns] || json[:column]).map { |column| column.is_a?(Hash) ? column[:name] : column }
-      rows = Array.wrap(json[:rows] || json[:row]).map do |row|
+      columns = DMN.elements(json, :columns, :column).map { |column| column.is_a?(Hash) ? column[:name] : column }
+      rows = DMN.elements(json, :rows, :row).map do |row|
         Array.wrap(row.is_a?(Hash) ? row[:items] : row).map { |cell| Expression.from_json(cell) }
       end
       new(id: json[:id], columns: columns, rows: rows)
@@ -267,54 +267,28 @@ module DMN
 
     Parameter = Struct.new(:name, :type_ref)
 
-    # A function defined in DMN, callable from FEEL. Its arguments are
-    # converted to its parameters' types, and if one can't be it isn't
-    # called: its value is null. A business knowledge model's function type
-    # (a function item definition) gives the type of its result.
-    class Closure
-      attr_reader :names
-
+    # The function a definition makes in a scope: its body evaluated there
+    # with the arguments. A business knowledge model's function type gives
+    # the type of its result.
+    class Closure < TypedFunction
       def initialize(names, body, scope, type_refs: [], function_type_ref: nil)
-        @names = names
+        super(names, type_refs, function_type_ref, FEEL::AST::TypeExpression.types_in(scope))
         @body = body
         @scope = scope
-        @type_refs = type_refs
-        @function_type_ref = function_type_ref
       end
 
-      def call(*args)
-        return nil unless args.size == @names.size
+      private
 
-        types = FEEL::AST::TypeExpression.types_in(@scope)
-        if types
-          coerced = @type_refs.zip(args).map { |type_ref, value| types.coerce(value, type_ref) }
-          return nil if coerced.zip(args).any? { |converted, value| converted.nil? && !value.nil? }
-
-          args = coerced
-        end
-        result = Expression.value(@body, Expression.scope(@scope, @names.zip(args).to_h))
-        types ? types.coerce(result, types.function_output(@function_type_ref)) : result
+      def evaluate(arguments)
+        Expression.value(@body, Expression.scope(@scope, arguments))
       end
-
-      def arity
-        @names.size
-      end
-
-      def feel_signatures
-        [@names]
-      end
-
-      def inspect
-        "function(#{@names.join(', ')})"
-      end
-      alias to_s inspect
     end
 
     attr_reader :id, :kind, :parameters, :body
 
     def self.from_json(json)
       json = DMN.symbolize(json)
-      parameters = Array.wrap(json[:parameters] || json[:formal_parameter]).map do |parameter|
+      parameters = DMN.elements(json, :parameters, :formal_parameter).map do |parameter|
         Parameter.new(parameter[:name], parameter[:type_ref])
       end
       new(id: json[:id], kind: json[:kind], parameters: parameters, body: Expression.from_json(json[:body] || json))

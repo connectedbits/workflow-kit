@@ -15,6 +15,7 @@ require "dmn/configuration"
 require "dmn/xml_parser"
 
 require "dmn/variable"
+require "dmn/typed_function"
 require "dmn/input"
 require "dmn/output"
 require "dmn/rule"
@@ -23,6 +24,8 @@ require "dmn/expression"
 require "dmn/item_definition"
 require "dmn/import"
 require "dmn/business_knowledge_model"
+require "dmn/input_data"
+require "dmn/decision_service"
 require "dmn/information_requirement"
 require "dmn/decision"
 require "dmn/definitions"
@@ -40,7 +43,7 @@ module DMN
 
   def self.test(input, unary_tests_text, variables: {})
     unary_tests = FEEL::UnaryTests.new(text: unary_tests_text)
-    raise SyntaxError, "Unary tests are not valid" unless unary_tests.valid?
+    raise SyntaxError, "Unary tests are not valid" unless unary_tests.valid?(variables)
     unary_tests.test(input, variables)
   end
 
@@ -63,16 +66,26 @@ module DMN
     DMN::Definitions.from_json(json, imports: imports)
   end
 
-  # Deprecated: nothing in DMN reads this configuration. FEEL evaluates every
-  # expression, so its settings live in FEEL.config (functions, strict).
   # A hash with symbol keys, all the way down, as the from_json methods
   # read: one with string keys, as JSON.parse gives, is converted. Nested
   # hashes are converted along with it, so one whose keys are already
-  # symbols is taken as it is.
+  # symbols is taken as it is. nil, for an element left out, is an empty
+  # hash.
   def self.symbolize(json)
+    return {} if json.nil?
+
     json.is_a?(Hash) && json.each_key.any?(String) ? json.deep_symbolize_keys : json
   end
 
+  # The elements of a list in JSON, under its plural key (as as_json
+  # writes) or its singular one (as XML gives a repeated element); one
+  # element alone is a list of one.
+  def self.elements(json, plural, singular)
+    Array.wrap(json[plural] || json[singular])
+  end
+
+  # Deprecated: nothing in DMN reads this configuration. FEEL evaluates every
+  # expression, so its settings live in FEEL.config (functions, strict).
   def self.config
     warn_config_deprecated
     @config ||= Configuration.new

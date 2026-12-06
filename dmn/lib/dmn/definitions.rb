@@ -28,7 +28,7 @@ module DMN
       json = json.deep_symbolize_keys
       json = json[:definitions] if json.keys == [:definitions] && json[:definitions].is_a?(Hash)
       elements = lambda do |plural, singular, type|
-        Array.wrap(json[plural] || json[singular]).map { |element| type.from_json(element) }
+        DMN.elements(json, plural, singular).map { |element| type.from_json(element) }
       end
       Definitions.new(
         id: json[:id], name: json[:name], namespace: json[:namespace], exporter: json[:exporter],
