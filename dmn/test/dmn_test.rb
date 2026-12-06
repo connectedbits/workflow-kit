@@ -131,7 +131,7 @@ module DMN
         end
       end
 
-      it "should unwrap XmlHasher's whole output" do
+      it "should unwrap XmlParser's whole output" do
         hash = XmlParser.parse(fixture_source("fine.dmn"), ordered: Definitions::ORDERED_ELEMENTS)
         _(hash.keys).must_equal [:definitions]
         _(DMN.definitions_from_json(hash).decisions.size).must_equal 1

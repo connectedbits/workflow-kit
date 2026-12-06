@@ -1,0 +1,36 @@
+# frozen_string_literal: true
+
+# Loaded by the root Gemfile and each gem's: what developing the gems needs,
+# which isn't the gems' to declare.
+
+gem "rake"
+
+group :test do
+  gem "minitest-focus"
+  gem "minitest-reporters"
+  gem "minitest-spec"
+  gem "nokogiri" # the DMN TCK runner
+  gem "simplecov"
+end
+
+group :development do
+  gem "guard"
+  gem "guard-minitest"
+  gem "pry"
+  gem "pry-byebug"
+  gem "pry-doc"
+  gem "rubocop"
+  gem "rubocop-minitest"
+  gem "rubocop-performance"
+  gem "rubydex", require: false if RUBY_VERSION >= "3.2" # rubocop's AllCops/UseProjectIndex
+  gem "solargraph"
+end
+
+# CI runs each Rails version (.github/workflows/ruby_ci.yml), set here and
+# not in the gemspecs, where it would be built into a released gem.
+if (rails_version = ENV["RAILS_VERSION"])
+  gem "activemodel", rails_version
+  gem "activesupport", rails_version
+  # ActiveSupport before 8.1 passes JSON.generate a quirks_mode option that json 3 rejects.
+  gem "json", "< 3" unless Gem::Requirement.new(rails_version).satisfied_by?(Gem::Version.new("8.1.0"))
+end

@@ -20,16 +20,6 @@ module DMN
         _(definitions.decisions.size).must_equal(2)
       end
 
-      it "should parse with its own settings, whatever XmlHasher's global parser uses" do
-        global_parser = XmlHasher.instance_variable_get(:@parser)
-        XmlHasher.instance_variable_set(:@parser, XmlHasher::Parser.new(snakecase: false, ignore_namespaces: false, string_keys: true))
-
-        _(definitions.decisions.size).must_equal(2)
-        _(definitions.execution_platform).must_equal("Camunda Cloud")
-      ensure
-        XmlHasher.instance_variable_set(:@parser, global_parser)
-      end
-
       it "should find a decision by name when it has no id" do
         xml = <<~XML
           <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="d" name="d" namespace="n">

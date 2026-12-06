@@ -68,7 +68,7 @@ cd bpmn && bundle install
 - Decision table evaluation engine
 - Uses FEEL for expression evaluation
 - Key files: `lib/dmn/decision_table.rb`, `lib/dmn/decision.rb`, `lib/dmn/definitions.rb`
-- Supports XML and JSON input formats via xmlhasher
+- Supports XML (read by `DMN::XmlParser`, on Ox; BPMN uses it too) and JSON input formats
 
 ### BPMN (bpmn/)
 

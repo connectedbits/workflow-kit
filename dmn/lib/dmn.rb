@@ -9,7 +9,6 @@ require "active_support/core_ext/hash"
 
 require "feel"
 
-require "xmlhasher"
 
 require "dmn/configuration"
 require "dmn/xml_parser"

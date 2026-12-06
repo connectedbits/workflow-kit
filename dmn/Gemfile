@@ -1,6 +1,9 @@
 # frozen_string_literal: true
+
 source "https://rubygems.org"
 
 gem "feel", path: "../"
 
 gemspec
+
+eval_gemfile "../Gemfile.shared"

@@ -199,6 +199,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Dependencies. FEEL drops activemodel and ostruct, which it didn't use, and
+  declares bigdecimal, a bundled gem since Ruby 3.4 that it had only through
+  ActiveSupport. DMN drops activemodel, ostruct and xmlhasher: `DMN::XmlParser`
+  now has its own copy of the two xmlhasher classes it built on, and needs
+  only Ox. BPMN drops xmlhasher, which it didn't use, and declares
+  activesupport. The gemspecs no longer read `RAILS_VERSION`, which a release
+  built with it set would have carried, and no longer list development
+  dependencies: both are in `Gemfile.shared`, which every Gemfile loads.
 - BPMN: BPMN whose elements share an id raises `BPMN::InvalidDefinitions`
   when loaded. Ids must be unique (they are XML IDs), and the engine finds
   elements by them: a process sharing its id with a task lost the task when

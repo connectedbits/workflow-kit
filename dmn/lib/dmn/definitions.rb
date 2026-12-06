@@ -17,9 +17,9 @@ module DMN
     end
 
     # Takes a hash, or a JSON string. Reads both the shape as_json writes
-    # (e.g. `decisions:`) and the one from_xml passes in (XmlHasher's output
+    # (e.g. `decisions:`) and the one from_xml passes in (XmlParser's output
     # inside `definitions:`, e.g. `decision:`), with string or symbol keys.
-    # XmlHasher's whole output, still wrapped in `definitions:`, is
+    # XmlParser's whole output, still wrapped in `definitions:`, is
     # unwrapped.
     def self.from_json(json, imports: [])
       json = JSON.parse(json) if json.is_a?(String)
