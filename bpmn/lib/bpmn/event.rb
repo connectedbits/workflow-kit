@@ -4,38 +4,33 @@ module BPMN
   class Event < Step
     attr_accessor :event_definitions
 
+    # Each kind of event definition, in the order an event executes them.
+    # Each gives an event `<kind>_event_definition` (the first),
+    # `<kind>_event_definitions` and `is_<kind>?`.
+    DEFINITIONS = {
+      conditional: ConditionalEventDefinition,
+      message:     MessageEventDefinition,
+      signal:      SignalEventDefinition,
+      error:       ErrorEventDefinition,
+      escalation:  EscalationEventDefinition,
+      terminate:   TerminateEventDefinition,
+      timer:       TimerEventDefinition,
+    }.freeze
+
+    DEFINITIONS.each do |kind, klass|
+      define_method(:"#{kind}_event_definitions") { event_definitions.grep(klass) }
+      define_method(:"#{kind}_event_definition") { event_definitions.find { |definition| definition.is_a?(klass) } }
+      define_method(:"is_#{kind}?") { event_definitions.any?(klass) }
+    end
+
     def initialize(attributes = {})
-      super(attributes.except(:conditional_event_definition, :message_event_definition, :signal_event_definition, :error_event_definition, :escalation_event_definition, :terminate_event_definition, :timer_event_definition))
+      keys = DEFINITIONS.keys.map { |kind| :"#{kind}_event_definition" }
+      super(attributes.except(*keys))
 
-      @event_definitions = []
-
-      Array.wrap(attributes[:conditional_event_definition]).each do |ced|
-        @event_definitions.push ConditionalEventDefinition.new(ced)
-      end if attributes[:conditional_event_definition].present?
-
-      Array.wrap(attributes[:message_event_definition]).each do |med|
-        @event_definitions.push MessageEventDefinition.new(med)
-      end if attributes[:message_event_definition].present?
-
-      Array.wrap(attributes[:signal_event_definition]).each do |sed|
-        @event_definitions.push SignalEventDefinition.new(sed)
-      end if attributes[:signal_event_definition].present?
-
-      Array.wrap(attributes[:error_event_definition]).each do |eed|
-        @event_definitions.push ErrorEventDefinition.new(eed)
-      end if attributes[:error_event_definition].present?
-
-      Array.wrap(attributes[:escalation_event_definition]).each do |esed|
-        @event_definitions.push EscalationEventDefinition.new(esed)
-      end if attributes[:escalation_event_definition].present?
-
-      Array.wrap(attributes[:terminate_event_definition]).each do |ted|
-        @event_definitions.push TerminateEventDefinition.new(ted)
-      end if attributes[:terminate_event_definition].present?
-
-      Array.wrap(attributes[:timer_event_definition]).each do |ted|
-        @event_definitions.push TimerEventDefinition.new(ted)
-      end if attributes[:timer_event_definition].present?
+      @event_definitions = DEFINITIONS.flat_map do |kind, klass|
+        definitions = attributes[:"#{kind}_event_definition"]
+        definitions.present? ? Array.wrap(definitions).map { |definition| klass.new(definition) } : []
+      end
     end
 
     def event_definition_ids
@@ -52,70 +47,6 @@ module BPMN
 
     def is_none?
       event_definitions.empty?
-    end
-
-    def is_conditional?
-      conditional_event_definition.present?
-    end
-
-    def is_escalation?
-      escalation_event_definition.present?
-    end
-
-    def is_error?
-      error_event_definition.present?
-    end
-
-    def is_message?
-      !message_event_definitions.empty?
-    end
-
-    def is_signal?
-      !signal_event_definitions.empty?
-    end
-
-    def is_terminate?
-      terminate_event_definition.present?
-    end
-
-    def is_timer?
-      timer_event_definition.present?
-    end
-
-    def conditional_event_definition
-      event_definitions.find { |ed| ed.is_a?(ConditionalEventDefinition) }
-    end
-
-    def escalation_event_definition
-      event_definitions.find { |ed| ed.is_a?(EscalationEventDefinition) }
-    end
-
-    def escalation_event_definitions
-      event_definitions.select { |ed| ed.is_a?(EscalationEventDefinition) }
-    end
-
-    def error_event_definitions
-      event_definitions.select { |ed| ed.is_a?(ErrorEventDefinition) }
-    end
-
-    def error_event_definition
-      event_definitions.find { |ed| ed.is_a?(ErrorEventDefinition) }
-    end
-
-    def message_event_definitions
-      event_definitions.select { |ed| ed.is_a?(MessageEventDefinition) }
-    end
-
-    def signal_event_definitions
-      event_definitions.select { |ed| ed.is_a?(SignalEventDefinition) }
-    end
-
-    def terminate_event_definition
-      event_definitions.find { |ed| ed.is_a?(TerminateEventDefinition) }
-    end
-
-    def timer_event_definition
-      event_definitions.find { |ed| ed.is_a?(TimerEventDefinition) }
     end
 
     def execute(execution)
