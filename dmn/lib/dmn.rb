@@ -12,6 +12,7 @@ require "feel"
 require "xmlhasher"
 
 require "dmn/configuration"
+require "dmn/xml_parser"
 
 require "dmn/variable"
 require "dmn/input"

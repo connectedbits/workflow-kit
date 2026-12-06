@@ -162,7 +162,6 @@ compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#context_0
 compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#context_014  # FAILURE: context_014: expected true, got nil
 compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#context_015  # FAILURE: context_015: expected false, got nil
 compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#context_016  # FAILURE: context_016: expected false, got nil
-compliance-level-3/0073-feel-comments/0073-feel-comments-test-01#decision_002  # ERROR: decision_002: FEEL::LiteralExpression::Invalid Invalid expression: "1 + // eol comment 1"
 compliance-level-3/0074-feel-properties/0074-feel-properties-test-01#dateTime_008  # FAILURE: dateTime_008: expected 5 hours, got nil
 compliance-level-3/0074-feel-properties/0074-feel-properties-test-01#dateTime_009  # FAILURE: dateTime_009: expected "Etc/UTC", got nil
 compliance-level-3/0074-feel-properties/0074-feel-properties-test-01#time_004_a  # FAILURE: time_004_a: expected nil, got -18000

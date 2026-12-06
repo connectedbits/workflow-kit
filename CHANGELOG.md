@@ -125,6 +125,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- DMN, BPMN: expressions keep their line breaks when read from XML. They
+  were collapsed to spaces, so a `//` comment swallowed the rest of the
+  expression.
+- FEEL: `date and time` written across a line break.
 - FEEL: invoking a variable that isn't a function, e.g. `x(2)` with `x` a
   number, is null instead of raising `NoMethodError`.
 - FEEL: an `if` whose condition is a bare variable, e.g. `if x then 1 else 2`.

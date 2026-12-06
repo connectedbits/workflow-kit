@@ -12,9 +12,7 @@ module BPMN
     attr_reader :messages, :signals, :errors, :escalations, :item_definitions, :processes
 
     def self.from_xml(xml)
-      # Our own parser: XmlHasher.configure changes the settings of every
-      # XmlHasher user, and has no effect after XmlHasher's first parse.
-      hash = XmlHasher::Parser.new(snakecase: true, ignore_namespaces: true, string_keys: false).parse(xml)
+      hash = DMN::XmlParser.parse(xml)
       Definitions.new(hash[:definitions].except(:bpmn_diagram)).tap do |definitions|
         definitions.processes.each do |process|
           process.wire_references(definitions)

@@ -29,6 +29,24 @@ module DMN
       ensure
         XmlHasher.instance_variable_set(:@parser, global_parser)
       end
+
+      it "should keep an expression's line breaks, so a // comment ends at one" do
+        xml = <<~XML
+          <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="d" name="d" namespace="n">
+            <decision id="sum" name="sum">
+              <variable name="sum"/>
+              <literalExpression>
+                <text>1 + // one more
+                  1 + date and
+                  time("2018-12-08T00:00:00").day</text>
+              </literalExpression>
+            </decision>
+          </definitions>
+        XML
+        definitions = Definitions.from_xml(xml)
+        _(definitions.decisions.first.literal_expression.text).must_include("\n")
+        _(definitions.evaluate("sum")).must_equal({ "sum" => 10 })
+      end
     end
 
     describe :evaluate do

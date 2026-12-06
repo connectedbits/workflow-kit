@@ -42,10 +42,10 @@ module FEEL
 
     # Date/time literal
     rule(dt_keyword: simple(:kw), dt_head: simple(:head), dt_tail: sequence(:tail), dt_property: sequence(:property)) {
-      AST::DateTimeLiteral.new(kw.to_s, [head] + tail, property)
+      AST::DateTimeLiteral.new(kw.to_s.gsub(/\s+/, " "), [head] + tail, property)
     }
     rule(dt_keyword: simple(:kw), dt_named_params: simple(:named), dt_property: sequence(:property)) {
-      AST::DateTimeLiteral.new(kw.to_s, nil, property, named)
+      AST::DateTimeLiteral.new(kw.to_s.gsub(/\s+/, " "), nil, property, named)
     }
 
     # Path expression

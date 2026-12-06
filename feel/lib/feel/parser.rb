@@ -67,7 +67,8 @@ module FEEL
     rule(:false_token) { str("false") >> name_part_char.absent? }
     rule(:null_token)  { str("null") >> name_part_char.absent? }
     rule(:date_time_keyword) {
-      str("date and time") | str("time") | str("date") | str("duration")
+      (str("date") >> space.repeat(1) >> str("and") >> space.repeat(1) >> str("time")) |
+      str("time") | str("date") | str("duration")
     }
     rule(:reserved_word) {
       (true_token | false_token | null_token | date_time_keyword) >> name_part_char.absent?
