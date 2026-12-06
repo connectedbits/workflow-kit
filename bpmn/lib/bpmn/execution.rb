@@ -2,7 +2,7 @@
 
 module BPMN
   class Execution
-    attr_accessor :id, :status, :started_at, :ended_at, :variables, :tokens_in, :tokens_out, :start_event_id, :timer_expires_at, :message_names, :signal_names, :error_names, :escalation_names, :condition, :condition_disarmed, :correlation_key
+    attr_accessor :id, :status, :started_at, :ended_at, :variables, :tokens_in, :tokens_out, :start_event_id, :timer_expires_at, :message_names, :signal_names, :error_names, :escalation_names, :condition, :condition_disarmed, :correlation_key, :loop_counter, :loop_items
     attr_accessor :step, :parent, :children, :context, :attached_to_id
 
     delegate :print, to: :printer
@@ -28,6 +28,8 @@ module BPMN
       step_type = attributes.delete("step_type")
       step = if step_type == "Process"
         context.process_by_id(step_id)
+      elsif parent_step&.id == step_id
+        parent_step # an instance of a multi-instance activity
       else
         # Steps inside a subprocess are only found through it.
         (parent_step.element_by_id(step_id) if parent_step.is_a?(SubProcess)) || context.element_by_id(step_id)
@@ -103,11 +105,46 @@ module BPMN
     def start
       @status = "started"
       @started_at = Time.current
-      variables.merge!(scope_variables) if step.is_a?(CallActivity) && step.propagate_all_parent_variables?
-      map_input_variables if step&.input_mappings.present?
+      unless multi_instance_body?
+        variables.merge!(scope_variables) if step.is_a?(CallActivity) && step.propagate_all_parent_variables?
+        map_input_variables if step&.input_mappings.present?
+      end
       context.notify_listener(:execution_started, execution: self)
-      step.attachments.each { |attachment| parent.execute_step(attachment, attached_to: self) unless ended? } if step.is_a?(BPMN::Activity) || step.is_a?(BPMN::SubProcess)
-      continue unless ended? # an interrupting boundary event may already have fired
+      step.attachments.each { |attachment| parent.execute_step(attachment, attached_to: self) unless ended? } if (step.is_a?(BPMN::Activity) || step.is_a?(BPMN::SubProcess)) && !loop_counter
+      return if ended? # an interrupting boundary event may already have fired
+
+      multi_instance_body? ? start_instances : continue
+    end
+
+    # The execution of a multi-instance activity as a whole: its children
+    # are the instances, one per item, each with a loop_counter.
+    def multi_instance_body?
+      step.respond_to?(:multi_instance) && step.multi_instance.present? && loop_counter.nil?
+    end
+
+    # Called by an instance of this multi-instance body when it completes:
+    # collects its output, then starts the next one in sequence, or
+    # completes the body once all are done or the completion condition is
+    # met, terminating any still active.
+    def instance_completed(instance)
+      instance.end
+      return if ended?
+
+      loop = step.multi_instance
+      if loop.output_collection
+        collected = Array(variables[loop.output_collection]).dup
+        collected[instance.loop_counter - 1] = instance.evaluate_expression(loop.output_element) if loop.output_element
+        variables[loop.output_collection] = collected
+      end
+
+      if completion_condition_met?
+        instances.each { |other| other.terminate unless other.ended? }
+        step.leave(self)
+      elsif loop.sequential? && instances.length < loop_items.length
+        start_instance(instances.length)
+      elsif instances.all?(&:ended?)
+        step.leave(self)
+      end
     end
 
     def continue
@@ -394,8 +431,11 @@ module BPMN
       end
     end
 
+    # The tasks waiting here and in every scope below.
     def waiting_tasks
-      waiting_children.select { |child| child.step.is_a?(BPMN::Task) }
+      children.flat_map do |child|
+        (child.waiting? && child.step.is_a?(BPMN::Task) ? [child] : []) + child.waiting_tasks
+      end
     end
 
     def waiting_automated_tasks
@@ -435,6 +475,8 @@ module BPMN
         condition:          condition,
         condition_disarmed: condition_disarmed,
         correlation_key:    correlation_key,
+        loop_counter:       loop_counter,
+        loop_items:         loop_items,
         children:           children.map { |child| child.as_json },
       }.transform_values(&:presence).compact
     end
@@ -520,13 +562,65 @@ module BPMN
     # mappings, which are local to it. A call activity without
     # propagateAllChildVariables passes on only its output mappings.
     def propagated_variables
+      return variables if multi_instance_body? # its output collection and what its instances passed on
+
       if step&.output_mappings.present?
         step.output_mappings.to_h { |parameter| [parameter.target, evaluate_expression(parameter.source)] }
       elsif step.is_a?(CallActivity) && !step.propagate_all_child_variables?
         {}
       else
-        variables.except(*Array(step&.input_mappings).map(&:target))
+        variables.except(*Array(step&.input_mappings).map(&:target), *loop_locals)
       end
+    end
+
+    # An instance's item and loopCounter, which stay local to it.
+    def loop_locals
+      loop_counter ? [step.multi_instance.input_element, "loopCounter"].compact : []
+    end
+
+    def instances
+      children.select(&:loop_counter)
+    end
+
+    # Starts the instances: all at once, or the first of a sequence. An empty
+    # collection completes the body at once.
+    def start_instances
+      loop = step.multi_instance
+      items = evaluate_expression(loop.input_collection)
+      items = [] if items.nil?
+      raise ExecutionError.new("The input collection of #{step.id} is not a list: #{items.inspect}.", execution: self) unless items.is_a?(Array)
+
+      self.loop_items = items
+      variables[loop.output_collection] = Array.new(items.length) if loop.output_collection
+      return step.leave(self) if items.empty?
+
+      (loop.sequential? ? 1 : items.length).times do |index|
+        break if ended?
+
+        start_instance(index)
+      end
+    end
+
+    def start_instance(index)
+      Execution.new(context: context, step: step, parent: self, loop_counter: index + 1).tap do |instance|
+        children.push instance
+        instance.variables[step.multi_instance.input_element] = loop_items[index] if step.multi_instance.input_element
+        instance.variables["loopCounter"] = index + 1
+        instance.start
+      end
+    end
+
+    def completion_condition_met?
+      condition = step.multi_instance.completion_condition
+      return false unless condition
+
+      counts = {
+        "numberOfInstances"           => loop_items.length,
+        "numberOfActiveInstances"     => instances.count { |instance| !instance.ended? },
+        "numberOfCompletedInstances"  => instances.count(&:completed?),
+        "numberOfTerminatedInstances" => instances.count(&:terminated?),
+      }
+      evaluate_condition(condition, variables: visible_variables.merge(counts))
     end
 
     def result_to_variables(result)

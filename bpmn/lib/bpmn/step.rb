@@ -2,14 +2,15 @@
 
 module BPMN
   class Step < Element
-    attr_accessor :incoming, :outgoing, :default, :default_ref
+    attr_accessor :incoming, :outgoing, :default, :default_ref, :multi_instance
 
     def initialize(attributes = {})
-      super(attributes.except(:incoming, :outgoing, :default))
+      super(attributes.except(:incoming, :outgoing, :default, :multi_instance_loop_characteristics))
 
       @incoming = Array.wrap(attributes[:incoming]) || []
       @outgoing = Array.wrap(attributes[:outgoing]) || []
       @default_ref = attributes[:default]
+      @multi_instance = MultiInstance.new(attributes[:multi_instance_loop_characteristics]) if attributes[:multi_instance_loop_characteristics]
     end
 
     def diverging?
@@ -20,8 +21,11 @@ module BPMN
       incoming.length > 1
     end
 
-    # A step with no outgoing flows ends its path, like an end event.
+    # A step with no outgoing flows ends its path, like an end event. An
+    # instance of a multi-instance activity reports to its body instead.
     def leave(execution)
+      return execution.parent.instance_completed(execution) if execution.loop_counter
+
       execution.end(outgoing.empty?)
       execution.take_all(outgoing_flows(execution))
     end
@@ -42,6 +46,27 @@ module BPMN
 
     def output_mappings
       extension_elements&.io_mapping&.outputs || []
+    end
+  end
+
+  # A multi-instance activity's loop: Zeebe's
+  # `<zeebe:loopCharacteristics>` and the completion condition.
+  class MultiInstance
+    attr_reader :input_collection, :input_element, :output_collection, :output_element, :completion_condition
+
+    def initialize(attributes)
+      attributes = {} unless attributes.is_a?(Hash)
+      zeebe = attributes.dig(:extension_elements, :loop_characteristics) || {}
+      @sequential = attributes[:is_sequential] == "true"
+      @input_collection = zeebe[:input_collection]
+      @input_element = zeebe[:input_element]
+      @output_collection = zeebe[:output_collection]
+      @output_element = zeebe[:output_element]
+      @completion_condition = attributes[:completion_condition].presence
+    end
+
+    def sequential?
+      @sequential
     end
   end
 

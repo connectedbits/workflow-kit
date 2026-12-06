@@ -22,4 +22,39 @@ This task represents work done by the execution process engine written in FEEL.
 
 This task represents work done by the execution rule engine, generally, a complex decision.
 
+## Multi-Instance Activities
+
+Any task, subprocess or call activity can run once per item of a list, as in
+Zeebe:
+
+```xml
+<bpmn:userTask id="Review">
+  <bpmn:multiInstanceLoopCharacteristics isSequential="false">
+    <bpmn:extensionElements>
+      <zeebe:loopCharacteristics inputCollection="=reviewers" inputElement="reviewer"
+                                 outputCollection="decisions" outputElement="=decision" />
+    </bpmn:extensionElements>
+    <bpmn:completionCondition>=numberOfCompletedInstances &gt;= 2</bpmn:completionCondition>
+  </bpmn:multiInstanceLoopCharacteristics>
+</bpmn:userTask>
+```
+
+- The activity's execution (the body) has one child per item, an instance.
+  Each has the item under `inputElement` and its 1-based `loopCounter`,
+  both local to it. Its input and output mappings apply per instance.
+  `execution.waiting_tasks` lists the waiting instances.
+- In parallel, every instance starts at once; in sequence
+  (`isSequential="true"`), each starts when the one before completes.
+- As each instance completes, `outputElement` is evaluated in its scope
+  and stored at its position in `outputCollection`, so the list is in the
+  items' order; instances that didn't complete leave `nil`.
+- The completion condition is checked after each instance, with
+  `numberOfInstances`, `numberOfActiveInstances`,
+  `numberOfCompletedInstances` and `numberOfTerminatedInstances` in scope.
+  Once it is true, the other instances are terminated and the activity
+  completes.
+- An empty collection completes the activity at once.
+- Boundary events attach to the body: an interrupting one ends every
+  instance.
+
 [source](../lib/bpmn/task.rb) | [tests](../test/bpmn/task_test.rb)

@@ -8,7 +8,7 @@ Expressions are evaluated at execution time to make decisions. They are frequent
 Required Expressions:
 - Sequence flow on an exclusive gateway: condition
 - Message catch event/receive task (not yet implemented) 
-- Multi-instance activity: input collection, output element (not yet implemented)
+- Multi-instance activity: input collection, output element, completion condition
 - Input/output variable mappings: source
 
 Optional Expressions (conditions can be used in place of a static value):

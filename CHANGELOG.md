@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- BPMN: multi-instance activities, as in Zeebe
+  (`<bpmn:multiInstanceLoopCharacteristics>` with
+  `<zeebe:loopCharacteristics>`): a task, subprocess or call activity runs
+  once per item, in parallel or in sequence, collecting `outputElement`
+  into `outputCollection` in the items' order, until all complete or the
+  completion condition is met. See `bpmn/docs/tasks.md`.
+- BPMN: `waiting_tasks` and `run_automated_tasks` reach tasks in
+  subprocesses and multi-instance activities, not only direct children.
 - BPMN: message correlation keys, as in Zeebe. A message's
   `<zeebe:subscription correlationKey>` is evaluated when a catcher starts
   waiting (`Execution#correlation_key`, serialized), and
