@@ -281,20 +281,25 @@ module BPMN
     end
 
     # The variables a condition sees: those of every execution from the root
-    # down to the event's scope, nearer ones winning. A boundary event's scope
-    # is the activity it is attached to. A called process stops at its call
-    # activity: it sees what was mapped into the call, not the caller's
-    # variables.
+    # down to the event's scope (see scope_variables). A boundary event's
+    # scope is the activity it is attached to.
     def condition_variables
-      scope = attached_to || parent
-      chain = []
-      while scope
-        chain.unshift(scope)
-        break if scope.step.is_a?(CallActivity) && !scope.equal?(attached_to)
+      attached_to ? variables_from(attached_to, attached: attached_to) : scope_variables
+    end
 
-        scope = scope.parent
-      end
-      chain.each_with_object({}.with_indifferent_access) { |execution, variables| variables.merge!(execution.variables) }
+    # The variables of the scopes this execution is in: those of every
+    # execution from the root down to its parent, nearer ones winning. A
+    # called process stops at its call activity: it sees what was mapped
+    # into the call, not the caller's variables.
+    def scope_variables
+      variables_from(parent)
+    end
+
+    # What an expression evaluated for this execution sees: its scopes'
+    # variables and its own, such as an activity's input mappings and
+    # result.
+    def visible_variables
+      scope_variables.merge(variables)
     end
 
     protected
@@ -314,11 +319,11 @@ module BPMN
 
     public
 
-    def evaluate_condition(condition, variables: parent&.variables || {}.with_indifferent_access)
+    def evaluate_condition(condition, variables: visible_variables)
       evaluate_expression(condition, variables: variables) == true
     end
 
-    def evaluate_expression(expression, variables: parent&.variables || {}.with_indifferent_access)
+    def evaluate_expression(expression, variables: visible_variables)
       return nil if expression.nil?
 
       if expression.start_with?("=")
@@ -465,6 +470,20 @@ module BPMN
     end
 
     private
+
+    # The variables of `scope` and the executions above it, nearer ones
+    # winning, up to a call activity: the called process's scope. A boundary
+    # event `attached` to a call activity is in the caller's scope instead.
+    def variables_from(scope, attached: nil)
+      chain = []
+      while scope
+        chain.unshift(scope)
+        break if scope.step.is_a?(CallActivity) && !scope.equal?(attached)
+
+        scope = scope.parent
+      end
+      chain.each_with_object({}.with_indifferent_access) { |execution, variables| variables.merge!(execution.variables) }
+    end
 
     # True when a flow was taken more often than its targets have ended.
     def tokens_in_flight?

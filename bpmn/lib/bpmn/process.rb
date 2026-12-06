@@ -170,10 +170,7 @@ module BPMN
     attr_reader :process_id
 
     def execute(execution)
-      @process_id = execution.evaluate_expression(
-        extension_elements&.called_element&.process_id,
-        variables: execution.variables,
-      )
+      @process_id = execution.evaluate_expression(extension_elements&.called_element&.process_id)
 
       execution.wait
 

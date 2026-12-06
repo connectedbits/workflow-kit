@@ -241,6 +241,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- BPMN: expressions see the variables of every scope from the process
+  down to the activity, nearer ones winning. Before, they saw only the
+  variables of their direct parent, so a gateway, script, service or
+  business rule task, or input mapping inside a subprocess couldn't see
+  the process's variables. Service, script and business rule tasks also
+  see their own input mappings now, and output mappings see the task's
+  result: `=payment_status` mapped to `status` was nil.
 - DMN: the `from_json` of each element (Decision, DecisionTable, Rule,
   Input, Output, Variable, InformationRequirement, and the boxed
   expressions), and FEEL's LiteralExpression and UnaryTests, read string
