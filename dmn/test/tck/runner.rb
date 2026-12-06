@@ -59,8 +59,6 @@ module DMN
 
     def run_test_case(model, test_case)
       return ["ERROR", "loading the model: #{e_message(model)}"] if model.is_a?(Exception)
-      return ["UNSUPPORTED", "decision service invocation"] if test_case["invocableName"] || test_case["type"] == "decisionService"
-
       definitions, doc = model
       inputs = test_case.xpath("inputNode").to_h { |node| [node["name"], parse_value(node)] }
       status = "SUCCESS"
@@ -69,12 +67,16 @@ module DMN
         expected = parse_value(node.at_xpath("expected"))
         error_result = node["errorResult"] == "true"
         begin
-          decision = doc.xpath("//decision").find { |el| el["name"] == node["name"] }
-          raise "no decision named #{node["name"]}" unless decision
-
           actual = Timeout.timeout(TIMEOUT) do
-            # decide merges the results of required decisions into the variables.
-            value_of(DMN.decide(decision["id"] || decision["name"], definitions: definitions, variables: inputs.dup))
+            if (service = test_case["invocableName"])
+              service_output(DMN.decide(service, definitions: definitions, variables: inputs.dup)[service], node["name"])
+            else
+              decision = doc.xpath("//decision").find { |el| el["name"] == node["name"] }
+              raise "no decision named #{node["name"]}" unless decision
+
+              # decide merges the results of required decisions into the variables.
+              value_of(DMN.decide(decision["id"] || decision["name"], definitions: definitions, variables: inputs.dup))
+            end
           end
           next if (error_result && actual.nil?) || same?(expected, actual)
 
@@ -101,6 +103,12 @@ module DMN
       when Array then result.map { |item| value_of(item) }
       else result
       end
+    end
+
+    # A decision service's value is its single output decision's, or a
+    # context of each output decision's.
+    def service_output(result, name)
+      result.is_a?(Hash) && result.key?(name) ? result[name] : result
     end
 
     # A value of a test case: a value, a list or a context (components).

@@ -41,10 +41,16 @@ module DMN
     # unnamed output (which DMN allows). It is positional, not a keyword, so
     # that variables can still be passed as keywords: evaluate(age: 21).
     def evaluate(variables = {}, default_output_name = nil)
+      FEEL::Number.external(evaluate_feel(variables, default_output_name))
+    end
+
+    # As evaluate, with values as FEEL holds them (see
+    # FEEL::LiteralExpression#evaluate_feel).
+    def evaluate_feel(variables = {}, default_output_name = nil)
       input_values = inputs.map do |input|
         raise SyntaxError, "Input '#{input.label || input.id}' is missing an input expression but it is required" if input.input_expression.nil? || input.input_expression.text.blank?
 
-        input.input_expression.evaluate(variables)
+        input.input_expression.evaluate_feel(variables)
       end
 
       matches = rules.select { |rule| rule.evaluate(input_values, variables).all?(true) }
@@ -53,6 +59,19 @@ module DMN
       matches = matches.first(1) if hit_policy == :first
       results = matches.map { |rule| rule.output_value(outputs, variables, default_output_name: default_output_name) }
       combine(results, variables)
+    end
+
+    # The table's value as an expression (DMN 1.5 section 10.3.2.10): a
+    # single output's value rather than a context of it, in a list for a
+    # multiple hit policy.
+    def value(scope)
+      value_of(evaluate_feel(scope, "value"))
+    end
+
+    # The value from evaluate's result: see value.
+    def value_of(result)
+      single = ->(outputs) { outputs.is_a?(Hash) && self.outputs.one? ? outputs.values.first : outputs }
+      result.is_a?(Array) ? result.map(&single) : single.call(result)
     end
 
     def as_json
@@ -109,7 +128,7 @@ module DMN
       name = results.first.keys.first
       values = results.map { |result| result.values.first }
       function = { sum: "sum", count: "count", min: "min", max: "max" }.fetch(aggregation)
-      { name => FEEL::Number.external(FEEL::Builtins.functions.fetch(function).call(FEEL::Number.internal(values))) }
+      { name => FEEL::Builtins.functions.fetch(function).call(values) }
     end
 
     def default_output(variables, default_output_name)
@@ -117,7 +136,7 @@ module DMN
 
       outputs.each_with_index.to_h do |output, index|
         name = output.name.presence || (default_output_name if outputs.one?) || index.to_s
-        [name, output.default_output_entry&.evaluate(variables)]
+        [name, output.default_output_entry&.evaluate_feel(variables)]
       end.with_indifferent_access
     end
   end

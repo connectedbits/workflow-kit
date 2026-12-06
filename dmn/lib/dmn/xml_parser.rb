@@ -13,9 +13,30 @@ module DMN
   module XmlParser
     OPTIONS = { snakecase: true, ignore_namespaces: true, string_keys: false }.freeze
 
+    # An element whose children may be different elements in an order that
+    # matters, like a DMN `<list>` of a literal expression and a context.
+    # XmlHasher groups children by name, so this holds them, in order, under
+    # `items:`, each as a hash of its own name: `{ list: { items: [{
+    # literal_expression: ... }, { context: ... }] } }`.
+    class OrderedNode < XmlHasher::Node
+      def to_hash
+        { name => attributes.reject { |_, value| value.to_s.empty? }.merge(items: children.map(&:to_hash)) }
+      end
+    end
+
     # Keeps text whole, but ignores whitespace between elements, which
     # would otherwise replace an element's children.
     class Handler < XmlHasher::Handler
+      def initialize(options, ordered = [])
+        super(options)
+        @ordered = ordered
+      end
+
+      def start_element(name)
+        name = transform(name)
+        @stack.push((@ordered.include?(name) ? OrderedNode : XmlHasher::Node).new(name))
+      end
+
       def text(value)
         return if value.strip.empty?
 
@@ -26,8 +47,10 @@ module DMN
 
     module_function
 
-    def parse(xml)
-      handler = Handler.new(OPTIONS)
+    # `ordered` names the elements (as snake case symbols) whose children are
+    # kept in order: see OrderedNode.
+    def parse(xml, ordered: [])
+      handler = Handler.new(OPTIONS, ordered)
       Ox.sax_parse(handler, xml.respond_to?(:read) ? xml : StringIO.new(xml), skip: :skip_none)
       handler.to_hash
     end

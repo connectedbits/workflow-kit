@@ -28,6 +28,11 @@ result = DMN.decide('fine_decision', definitions_xml: fixture_source("fine.dmn")
 - [x] Evaluate DMN Decision Tables, with every hit policy (Unique, Any, Priority, First, Output order, Rule order, Collect with sum, count, min or max) and default output entries
 - [x] Evaluate dependent DMN Decision Tables
 - [x] Evaluate Expression Decisions
+- [x] Boxed expressions: contexts, invocations, lists, relations, function definitions, conditionals, filters, and for, some and every iterators
+- [x] Business knowledge models, called from FEEL or a boxed invocation
+- [x] Decision services, evaluated by name or called from FEEL
+- [ ] Item definitions and type checking
+- [ ] Imports
 
 ## Installation
 

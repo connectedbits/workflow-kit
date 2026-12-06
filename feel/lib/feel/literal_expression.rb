@@ -60,6 +60,14 @@ module FEEL
 
     # Numbers that aren't whole come out as Floats (see FEEL::Number).
     def evaluate(variables = {})
+      Number.external(evaluate_feel(variables))
+    end
+
+    # The value as FEEL holds it, not converted for Ruby: decimals as
+    # BigDecimal, and dates, times and durations as FEEL's own values. For
+    # passing values between expressions, as DMN does, without losing
+    # precision on the way.
+    def evaluate_feel(variables = {})
       raise Invalid, "Cannot parse: #{@text.inspect}" if blank?
 
       tree = begin
@@ -67,7 +75,7 @@ module FEEL
       rescue SyntaxError => e
         raise Invalid, e.message
       end
-      Number.external(tree.eval(scope(variables)))
+      tree.eval(scope(variables))
     end
 
     # Functions supplied from Ruby, configured or passed as variables, get

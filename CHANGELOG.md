@@ -10,6 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- DMN: boxed expressions as decision logic, context entries and function
+  bodies: contexts, invocations, lists, relations, function definitions,
+  conditionals, filters, and `for`, `some` and `every`. Business knowledge
+  models are functions that decisions call by name, from FEEL or a boxed
+  invocation. A decision service is evaluated by its id or name, with the
+  variables as its inputs, or called from FEEL as a function. Values pass
+  between decisions as FEEL holds them, so decimals and dates and times
+  keep their precision and offsets.
+- FEEL: `LiteralExpression#evaluate_feel`, for the value as FEEL holds it
+  (BigDecimal, and FEEL's dates, times and durations).
 - DMN: every decision table hit policy. PRIORITY and OUTPUT ORDER rank
   matches by the outputs' output values; ANY returns the match if all
   matches agree; RULE ORDER lists every match; COLLECT can aggregate a

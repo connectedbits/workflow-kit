@@ -28,7 +28,7 @@ module DMN
     def allowed_values(variables = {})
       return nil if output_values.nil? || output_values.text.blank?
 
-      Array.wrap(FEEL::LiteralExpression.new(text: "[#{output_values.text}]").evaluate(variables))
+      Array.wrap(FEEL::LiteralExpression.new(text: "[#{output_values.text}]").evaluate_feel(variables))
     end
 
     def as_json

@@ -4,6 +4,15 @@ require "test_helper"
 
 module FEEL
   describe LiteralExpression do
+    describe :evaluate_feel do
+      it "should give values as FEEL holds them" do
+        expression = LiteralExpression.new(text: "a / 4")
+        _(expression.evaluate_feel(a: 1)).must_equal(BigDecimal("0.25"))
+        _(expression.evaluate(a: 1)).must_equal(0.25)
+        _(LiteralExpression.new(text: "@\"10:30:00\"").evaluate_feel).must_be_kind_of(TimeOfDay)
+      end
+    end
+
     describe :valid? do
       it "should return true for valid expressions" do
         _(LiteralExpression.new(text: "(3 + 4) + 2").valid?).must_equal true
