@@ -107,6 +107,10 @@ The buffer belongs to the context, and is part of its state (see
 
 ## Terminate Event Definition
 
+A terminate end event ends its scope at once, as in Zeebe: everything else
+active in it is terminated, and the scope completes. In a subprocess, the
+process goes on past the subprocess.
+
 ## Timer Event Definition
 
 Timer events are events which are triggered by a bpmn:TimerEventDefinition. They can be used as start event, intermediate event or boundary events. Boundary events can be interrupting or not. Timers are configured using an ISO 8601 time format.

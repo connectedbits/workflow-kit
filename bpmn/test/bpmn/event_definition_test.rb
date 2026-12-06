@@ -739,7 +739,7 @@ module BPMN
         before { task_b.signal }
 
         it "should complete the process normally" do
-          _(execution.ended?).must_equal true
+          _(execution).must_be :completed?
           _(task_a.terminated?).must_equal true
           _(task_b.ended?).must_equal true
           _(end_none_event).must_be_nil

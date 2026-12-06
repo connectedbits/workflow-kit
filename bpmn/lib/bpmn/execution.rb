@@ -213,7 +213,8 @@ module BPMN
     # Called by a child when its path has ended: an end event, or a step with
     # no outgoing flows. The scope ends once no child is still active and no
     # token is still on its way to a step, or right away for a terminate end
-    # event.
+    # event, which terminates what else is active (see #end) and completes the
+    # scope, as in Zeebe.
     #
     def has_ended(child)
       return if ended?
@@ -221,11 +222,8 @@ module BPMN
       resume_compensation_thrower(child) if child.compensation_thrower_id
       return if ended?
 
-      if child.step.is_a?(BPMN::EndEvent) && child.step.terminate?
-        @status = "terminated"
-      elsif children.any? { |c| !c.ended? && !c.event_trigger? } || tokens_in_flight?
-        return
-      end
+      terminating = child.step.is_a?(BPMN::EndEvent) && child.step.terminate?
+      return if !terminating && (children.any? { |c| !c.ended? && !c.event_trigger? } || tokens_in_flight?)
 
       if step.is_a?(BPMN::SubProcess) || step.is_a?(BPMN::CallActivity)
         step.leave(self)

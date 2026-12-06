@@ -199,6 +199,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- BPMN: a terminate end event completes its scope, as in Zeebe, after
+  terminating what else is active in it; the scope was marked terminated.
 - FEEL: `LiteralExpression#named_variables` is `#free_variables`, and
   `#named_functions` is `#called_functions`. `free_variables` leaves out `?`,
   the special variable a unary test binds to the value it tests: the caller
