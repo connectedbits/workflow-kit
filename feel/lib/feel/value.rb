@@ -37,7 +37,7 @@ module FEEL
       when Float, Rational then Number.result(value)
       when Proc then function_from_ruby(value)
       when ::Range then FEEL::Range.from_ruby(value).map_endpoints { |endpoint| from_ruby(endpoint) }
-      when Hash then value.transform_values { |item| from_ruby(item) }
+      when Hash then value.to_h { |key, item| [key.is_a?(Symbol) ? key.to_s : key, from_ruby(item)] } # a context's names are Strings
       when Array then value.map { |item| from_ruby(item) }
       when ::Time, ::DateTime then DateAndTime.from_ruby(value) # a TimeWithZone is a Time
       when ACTIVE_SUPPORT_DURATION then Duration.from_ruby(value)

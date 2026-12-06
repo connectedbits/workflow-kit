@@ -105,10 +105,10 @@ module FEEL
 
     # The names an expression sees: the functions, then the variables. Ruby
     # procs, ranges and temporal values become FEEL ones.
-    # Names are strings in FEEL; a variable named by a Symbol is named by
-    # its String.
+    # Names are Strings in FEEL: a variable, or a context's entry, named by
+    # a Symbol is named by its String (see Value.from_ruby).
     def scope(variables)
-      functions.merge(variables.to_h { |name, value| [name.is_a?(Symbol) ? name.to_s : name, Value.from_ruby(value)] })
+      functions.merge(Value.from_ruby(variables.to_h))
     end
 
     def parse(scope_names)

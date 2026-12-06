@@ -692,7 +692,7 @@ module FEEL
       it "should select from a function invocation result" do
         FEEL.config.functions = { "f" => proc { |x| { a: { b: x } } } }
         _(LiteralExpression.new(text: "f(3).a.b").evaluate).must_equal 3
-        _(LiteralExpression.new(text: "f(3).a").evaluate).must_equal({ b: 3 })
+        _(LiteralExpression.new(text: "f(3).a").evaluate).must_equal({ "b" => 3 })
       ensure
         FEEL.config.functions = {}
       end

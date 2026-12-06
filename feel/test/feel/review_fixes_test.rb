@@ -74,6 +74,13 @@ module FEEL
   describe "configured functions" do
     after { FEEL.config.functions = {} }
 
+    it "should give them a Ruby hash as a context, named by Strings at every level" do
+      FEEL.config.functions = { "get" => ->(context, key) { context[key] } }
+      _(FEEL.evaluate('get(c, "a")', variables: { c: { a: 1 } })).must_equal 1
+      _(FEEL.evaluate('get(c.b, "d")', variables: { c: { b: { d: 2 } } })).must_equal 2
+      _(FEEL.evaluate("c", variables: { c: { a: [{ b: 1 }] } })).must_equal({ "a" => [{ "b" => 1 }] })
+    end
+
     it "should see a change to them, even one made in place" do
       FEEL.config.functions = { "twice" => ->(x) { x * 2 } }
       _(FEEL.evaluate("twice(2)")).must_equal 4

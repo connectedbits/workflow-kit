@@ -58,7 +58,7 @@ module FEEL
       end
 
       it "should prefer the item's entry to a variable named by a Symbol" do
-        _(evaluate("l[a > 1]", l: [{ a: 1 }, { a: 2 }], a: 0)).must_equal [{ a: 2 }]
+        _(evaluate("l[a > 1]", l: [{ a: 1 }, { a: 2 }], a: 0)).must_equal [{ "a" => 2 }]
       end
 
       it "should let a name it binds hide a variable named by a Symbol" do
