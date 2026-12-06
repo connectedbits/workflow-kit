@@ -224,9 +224,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   context gets String keys.
 - BPMN: a time is a Ruby `Time` in a TZInfo zone, not a TimeWithZone, and
   `BPMN.time_zone` gives a `TZInfo::Timezone` (it still takes a Rails zone
-  name, such as "Berlin", when ActiveSupport is loaded). Timers add
+  name, such as "Berlin", when ActiveSupport is loaded). Timers read and add
   durations as before: years, months and days on the wall clock of the
-  zone, the rest as time elapsed. `Cron#next_after` is unchanged. A saved
+  zone (or the machine's, for a local time), the rest as time elapsed, with
+  fractions (`PT1.5H`, `P0.5D`) as ActiveSupport took them; a time of day
+  with no date is today's. `FEEL::DateAndTime#to_time` moves a time summer
+  time skips on an hour, and takes the first of an hour repeated. `Cron#next_after` is unchanged. A saved
   state holds the same JSON data, now written by `BPMN::Clock.as_json`
   (without ActiveSupport's escaping of `<`, `>` and `&`).
 - The gems use plain Ruby for what ActiveSupport's core extensions did

@@ -14,7 +14,8 @@ module BPMN
       end
     end
 
-    DURATION = /\A([-+])?P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:[.,]\d+)?)S)?)?\z/
+    NUMBER = /[-+]?\d+(?:[.,]\d+)?/
+    DURATION = /\A([-+])?P(?:(#{NUMBER})Y)?(?:(#{NUMBER})M)?(?:(#{NUMBER})W)?(?:(#{NUMBER})D)?(?:T(?:(#{NUMBER})H)?(?:(#{NUMBER})M)?(?:(#{NUMBER})S)?)?\z/
 
     module_function
 
@@ -68,20 +69,41 @@ module BPMN
     # and days on the wall clock of the time's zone or offset (the 31st of
     # January plus a month is the 28th or 29th of February), then the hours,
     # minutes and seconds as time elapsed.
+    # A fraction of a day is time elapsed, as with ActiveSupport; months
+    # must be whole.
     def add(time, duration)
       span = span(duration)
+      raise ArgumentError, "#{duration.inspect}: a duration's years and months must be whole to add." unless span.months == span.months.to_i
+
+      days = span.days.truncate
       zone = zone_of(time)
-      time = zone ? in_zone(time, zone) : time.to_time
-      unless span.months.zero? && span.days.zero?
-        date = (Date.new(time.year, time.month, time.day) >> span.months) + span.days
-        second = time.sec + time.subsec
-        time = if zone
-          local(zone, date.year, date.month, date.day, time.hour, time.min, second)
-        else
-          Time.new(date.year, date.month, date.day, time.hour, time.min, second, time.utc_offset)
-        end
+      time = zone ? in_zone(time, zone) : ruby_time(time)
+      unless span.months.zero? && days.zero?
+        date = (Date.new(time.year, time.month, time.day) >> span.months.to_i) + days
+        time = on_date(time, date, zone)
       end
-      time + span.seconds
+      time + span.seconds + (span.days - days) * 86_400
+    end
+
+    # A Time as it is, or a DateTime at its own offset (ActiveSupport
+    # before 8 makes to_time local, as it does a UTC Time's).
+    def ruby_time(time)
+      case time
+      when Time then time
+      when DateTime then Time.at(time.to_time.to_r).getlocal((time.offset * 86_400).to_i)
+      else time.to_time
+      end
+    end
+
+    # The time of day of `time` on another date: on the wall clock of its
+    # zone, of the machine's for a local Time, or at its offset.
+    def on_date(time, date, zone)
+      fields = [date.year, date.month, date.day, time.hour, time.min, time.sec + time.subsec]
+      if zone then local(zone, *fields)
+      elsif time.utc? then Time.utc(*fields)
+      elsif time.zone.is_a?(String) then Time.local(*fields) # the machine's zone, which Ruby keeps
+      else Time.new(*fields, time.utc_offset)
+      end
     end
 
     # A duration as a Span: from ISO 8601 text (weeks, and years with days,
@@ -113,11 +135,12 @@ module BPMN
       raise ArgumentError, "#{text.inspect} is not an ISO 8601 duration." if match.nil? || match[2..].none? || text.to_s.strip.end_with?("T")
 
       sign = match[1] == "-" ? -1 : 1
-      number = ->(index) { match[index].to_i }
-      seconds = match[8] ? Rational(match[8].tr(",", ".")) : 0
-      seconds = seconds.to_i if seconds == seconds.to_i
+      number = lambda do |index|
+        value = match[index] ? Rational(match[index].tr(",", ".")) : 0
+        value == value.to_i ? value.to_i : value
+      end
       Span.new(sign * (number.(2) * 12 + number.(3)), sign * (number.(4) * 7 + number.(5)),
-               sign * (number.(6) * 3600 + number.(7) * 60 + seconds))
+               sign * (number.(6) * 3600 + number.(7) * 60 + number.(8)))
     end
 
     # An ISO 8601 date and time, read as Zeebe reads one: its offset, or a
@@ -131,9 +154,12 @@ module BPMN
       end
       zone = zone(time_zone) or raise ArgumentError, "No time zone #{time_zone.inspect}."
       parts = Date._parse(text, false)
-      raise ArgumentError, "#{text.inspect} is not a date and time." unless parts[:year] && parts[:mon] && parts[:mday]
+      raise ArgumentError, "#{text.inspect} is not a date and time." if parts.except(:zone, :offset).empty?
 
-      fields = [parts[:year], parts[:mon], parts[:mday], parts[:hour] || 0, parts[:min] || 0, (parts[:sec] || 0) + (parts[:sec_fraction] || 0)]
+      # What it leaves out is today's, in the zone, as ActiveSupport fills it in.
+      today = in_zone(now, zone)
+      fields = [parts.fetch(:year, today.year), parts.fetch(:mon, today.month), parts.fetch(:mday, parts[:year] || parts[:mon] ? 1 : today.day),
+                parts[:hour] || 0, parts[:min] || 0, (parts[:sec] || 0) + (parts[:sec_fraction] || 0)]
       parts[:offset] ? in_zone(Time.new(*fields, parts[:offset]), zone) : local(zone, *fields)
     end
 
@@ -151,7 +177,9 @@ module BPMN
       when Symbol             then value.to_s
       when Time, DateTime     then value.xmlschema(3)
       when Date               then value.iso8601
-      else value.respond_to?(:as_json) ? as_json(value.as_json) : value.to_s
+      else
+        json = value.respond_to?(:as_json) ? value.as_json : value.to_s
+        json.equal?(value) ? value.to_s : as_json(json) # a Rational's as_json, with ActiveSupport, is itself
       end
     end
   end

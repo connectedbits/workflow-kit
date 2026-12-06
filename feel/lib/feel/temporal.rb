@@ -52,13 +52,22 @@ module FEEL
       nil
     end
 
-    # The zone's offset in seconds at a local date and time of day.
+    # The zone's offset in seconds at a local date and time of day. In an
+    # hour the change back to winter time repeats, the first; a time the
+    # change to summer time skips is moved on by the hours skipped, as
+    # ActiveSupport's TimeZone#local moves it, so the offset given is the
+    # one before the change.
     def zone_offset(id, date, seconds)
       zone = zone(id) or return 0
       local = Time.utc(date.year, date.month, date.day) + seconds.to_r
-      zone.period_for_local(local, true).utc_total_offset
-    rescue StandardError
-      zone.current_period.utc_total_offset
+      moved = 0
+      begin
+        zone.period_for_local(local + moved, true).utc_total_offset - moved
+      rescue TZInfo::PeriodNotFound
+        moved += 3600
+        retry if moved <= 86_400
+        zone.current_period.utc_total_offset
+      end
     end
 
     # The zone's offset in seconds at an instant, in seconds since the epoch.
@@ -368,11 +377,9 @@ module FEEL
     # A Ruby Time: in its zone when it has a zone ID, otherwise at its
     # offset, UTC when local.
     def to_time
-      if zone && (tz = Temporal.zone(zone))
-        ::Time.new(year, month, day, hour, minute, ruby_second, tz)
-      else
-        ::Time.new(year, month, day, hour, minute, ruby_second, offset || 0)
-      end
+      time = ::Time.new(year, month, day, hour, minute, ruby_second, utc_offset || 0)
+      tz = zone && Temporal.zone(zone)
+      tz ? time.getlocal(tz) : time
     end
 
     # A Ruby DateTime, at its offset (its zone's, for a zone ID), UTC when

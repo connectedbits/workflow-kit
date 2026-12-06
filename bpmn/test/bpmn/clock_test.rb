@@ -26,6 +26,10 @@ module BPMN
         _(Clock.as_json(Time.utc(2030, 1, 1).getlocal(berlin))).must_equal "2030-01-01T01:00:00.000+01:00"
       end
 
+      it "should write a number ActiveSupport writes as itself as its text" do
+        _(Clock.as_json([Rational(1, 3), Complex(1, 2)])).must_equal JSON.parse(ActiveSupport::JSON.encode([Rational(1, 3), Complex(1, 2)]))
+      end
+
       it "should write FEEL's values as they write themselves" do
         _(Clock.as_json([FEEL::Duration.parse("PT1H"), FEEL.evaluate('@"2030-01-01T09:00:00@Europe/Berlin"')]))
           .must_equal ["PT1H", "2030-01-01T09:00:00@Europe/Berlin"]
@@ -54,6 +58,37 @@ module BPMN
         _(Clock.add(time, 30)).must_equal time + 30
       end
 
+      it "should add fractions and signs ActiveSupport takes" do
+        time = Time.utc(2024, 3, 30, 9).in_time_zone("Europe/Berlin")
+        ["PT1.5H", "PT0.5M", "P0.5D", "P1DT0,5S", "P1.5W", "P-1D", "PT-1H", "-PT1.5H"].each do |text|
+          _(Clock.add(time, text)).must_equal time + ActiveSupport::Duration.parse(text), text
+        end
+        _(Clock.add(time, 1.5.days)).must_equal time + 1.5.days
+      end
+
+      it "should refuse a fraction of a month, which has no length" do
+        _(Clock.add(Time.utc(2030, 1, 31), "P1.5Y")).must_equal Time.utc(2031, 7, 31)
+        _(Clock.add(Time.utc(2030, 1, 31), "P1.5Y").utc?).must_equal true
+        _ { Clock.add(Time.now, "P0.5M") }.must_raise ArgumentError
+      end
+
+      it "should add to a DateTime at its offset" do
+        added = Clock.add(DateTime.new(2030, 1, 31, 9, 0, 0, "+02:00"), "P1M")
+        _(added).must_equal Time.new(2030, 2, 28, 9, 0, 0, "+02:00")
+        _(added.utc_offset).must_equal 7200
+      end
+
+      it "should add days on the machine's wall clock to a local Time" do
+        zone = ENV.fetch("TZ", nil)
+        ENV["TZ"] = "America/New_York"
+        time = Time.local(2026, 3, 7, 12)
+        _(Clock.add(time, "P1D")).must_equal Time.local(2026, 3, 8, 12)
+        _(Clock.add(time, "P1D").utc_offset).must_equal(-4 * 3600)
+        _(Clock.add(time, "P1M")).must_equal Time.local(2026, 4, 7, 12)
+      ensure
+        ENV["TZ"] = zone
+      end
+
       it "should refuse what isn't a duration" do
         _ { Clock.add(Time.now, "P") }.must_raise ArgumentError
         _ { Clock.add(Time.now, "PT") }.must_raise ArgumentError
@@ -73,6 +108,13 @@ module BPMN
     end
 
     describe :parse_time do
+      it "should fill in today's date in the zone, as ActiveSupport does" do
+        travel_to Time.utc(2030, 1, 1, 23, 30) do
+          _(Clock.parse_time("09:00", time_zone: "Asia/Tokyo")).must_equal ActiveSupport::TimeZone["Asia/Tokyo"].parse("09:00")
+          _(Clock.parse_time("09:00", time_zone: "Asia/Tokyo")).must_equal Time.utc(2030, 1, 2, 0)
+        end
+      end
+
       it "should read an offset, a zone id, or the wall clock of the zone given" do
         _(Clock.parse_time("2030-01-01T09:00:00+02:00", time_zone: "UTC")).must_equal Time.utc(2030, 1, 1, 7)
         zoned = Clock.parse_time("2030-01-01T09:00:00[Europe/Berlin]", time_zone: "UTC")

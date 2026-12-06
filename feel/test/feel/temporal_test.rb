@@ -175,6 +175,16 @@ module FEEL
         _(evaluate('@"2020-01-01T10:00:00"').to_time).must_equal Time.utc(2020, 1, 1, 10)
       end
 
+      it "should convert a date and time a change of summer time skips or repeats, as ActiveSupport has it" do
+        berlin = ActiveSupport::TimeZone["Europe/Berlin"]
+        { "2024-03-31T02:30:00" => "skipped", "2024-10-27T02:30:00" => "repeated" }.each do |text, what|
+          value = evaluate("date and time(\"#{text}@Europe/Berlin\")")
+          _(value.to_time).must_equal berlin.parse(text), what
+          _(value.to_datetime).must_equal berlin.parse(text), what
+          _(value.to_time.zone.identifier).must_equal "Europe/Berlin"
+        end
+      end
+
       it "should convert FEEL's durations for Ruby" do
         _(evaluate('@"PT1.5S"').to_seconds).must_equal 1.5
         _(evaluate('@"P1DT1H"').to_seconds).must_equal 90_000
