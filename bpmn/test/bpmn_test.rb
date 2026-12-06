@@ -116,6 +116,18 @@ module BPMN
       let(:script_task) { execution.child_by_step_id("GenerateMessage") }
       let(:end_event) { execution.child_by_step_id("End") }
 
+      it "should keep its own copy of the variables it's given" do
+        variables = { start: { nested: [1] } }
+        result = { name: "Eric", language: "it", formal: false, cookie: true, extra: { list: [1] } }
+        before = Marshal.load(Marshal.dump([variables, result]))
+        execution = BPMN.new(sources).start(variables: variables)
+        execution.child_by_step_id("IntroduceYourself").signal(result)
+        execution.run_automated_tasks
+        execution.variables["start"]["nested"] << 2
+        execution.variables["extra"]["list"] << 2
+        _([variables, result]).must_equal before
+      end
+
       it "should initialize the context" do
         _(execution.started?).must_equal true
         _(user_task.waiting?).must_equal true

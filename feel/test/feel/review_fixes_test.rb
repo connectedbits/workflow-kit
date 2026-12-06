@@ -74,6 +74,14 @@ module FEEL
   describe "configured functions" do
     after { FEEL.config.functions = {} }
 
+    it "should leave the caller's variables unchanged" do
+      variables = { c: { a: 1, l: [{ b: 2 }] } }
+      before = Marshal.load(Marshal.dump(variables))
+      FEEL.evaluate('context put(c, "z", 9)', variables: variables)
+      FEEL.evaluate("for x in c.l return x.b", variables: variables)
+      _(variables).must_equal before
+    end
+
     it "should give them a Ruby hash as a context, named by Strings at every level" do
       FEEL.config.functions = { "get" => ->(context, key) { context[key] } }
       _(FEEL.evaluate('get(c, "a")', variables: { c: { a: 1 } })).must_equal 1
