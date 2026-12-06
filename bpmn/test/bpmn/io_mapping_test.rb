@@ -16,9 +16,9 @@ module BPMN
 
       it "should parse the task with io mappings" do
         _(collect_money).wont_be_nil
-        _(collect_money.input_mappings.present?).must_equal true
+        _(collect_money.input_mappings).wont_be_empty
         _(collect_money.input_mappings.length).must_equal 4
-        _(collect_money.output_mappings.present?).must_equal true
+        _(collect_money.output_mappings).wont_be_empty
         _(collect_money.output_mappings.length).must_equal 1
       end
     end

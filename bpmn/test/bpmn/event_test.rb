@@ -96,7 +96,7 @@ module BPMN
       let(:end_interrupted_event) { process.element_by_id("EndInterrupted") }
 
       it "should attach boundary to host" do
-        _(host_task.attachments.present?).must_equal true
+        _(host_task.attachments).wont_be_empty
         _(host_task.attachments).must_equal [non_interrupting_event, interrupting_event]
       end
     end

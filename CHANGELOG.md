@@ -199,6 +199,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The gems use plain Ruby for what ActiveSupport's core extensions did
+  (`present?`, `blank?`, `Array.wrap`, `index_by`, `underscore`, ...), and
+  load only the ActiveSupport they still need: durations, times and zones,
+  indifferent access and JSON. A business rule task's result variable, named
+  after its id in snake case, no longer follows acronyms a host app gave
+  ActiveSupport's inflector.
 - Dependencies. FEEL drops activemodel and ostruct, which it didn't use, and
   declares bigdecimal, a bundled gem since Ruby 3.4 that it had only through
   ActiveSupport. DMN drops activemodel, ostruct and xmlhasher: `DMN::XmlParser`
@@ -344,6 +350,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- DMN: loads on Ruby 3.0, which the gems support: an information
+  requirement used hash shorthand (`{ a:, b: }`), which needs Ruby 3.1.
 - FEEL: a Ruby `DateTime` keeps its offset. With ActiveSupport before 8,
   `DateTime#to_time` converts to the host's local time, so a value given at
   +05:00, and `now()`, came out in the host's zone.

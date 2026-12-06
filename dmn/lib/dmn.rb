@@ -5,7 +5,7 @@ require_relative "dmn/version"
 require "logger" # Required for Rails 7.0 and below compatibility, see https://github.com/rails/rails/commit/0f5e7a66143
 require "active_support"
 require "active_support/time"
-require "active_support/core_ext/hash"
+require "active_support/core_ext/hash/indifferent_access"
 
 require "feel"
 
@@ -49,9 +49,10 @@ module DMN
   # `imports` are the definitions of the models the definitions import, for
   # definitions given as XML or JSON (see Definitions#import).
   def self.decide(decision_id, definitions: nil, definitions_json: nil, definitions_xml: nil, variables: {}, imports: [])
-    if definitions_xml.present?
+    # XML is a string or an IO; JSON a string or a hash. Blank ones are skipped.
+    if definitions_xml && !definitions_xml.to_s.strip.empty?
       definitions = DMN::Definitions.from_xml(definitions_xml, imports: imports)
-    elsif definitions_json.present?
+    elsif definitions_json.is_a?(String) ? !definitions_json.strip.empty? : !(definitions_json.nil? || definitions_json == {})
       definitions = DMN::Definitions.from_json(definitions_json, imports: imports)
     end
     definitions.evaluate(decision_id, variables: variables)
@@ -73,14 +74,37 @@ module DMN
   def self.symbolize(json)
     return {} if json.nil?
 
-    json.is_a?(Hash) && json.each_key.any?(String) ? json.deep_symbolize_keys : json
+    json.is_a?(Hash) && json.each_key.any?(String) ? deep_symbolize_keys(json) : json
+  end
+
+  # A plain hash with symbol keys (those that can be symbols), in nested
+  # hashes too, also those in lists.
+  def self.deep_symbolize_keys(value)
+    case value
+    when Hash
+      value.each_with_object({}) do |(key, item), hash|
+        hash[key.respond_to?(:to_sym) ? key.to_sym : key] = deep_symbolize_keys(item)
+      end
+    when Array then value.map { |item| deep_symbolize_keys(item) }
+    else value
+    end
+  end
+
+  # A list: nil is empty, a list is itself, and anything else (a hash, for
+  # one XML element where several would be a list) is a list of one.
+  def self.wrap(value)
+    case value
+    when nil   then []
+    when Array then value
+    else            [value]
+    end
   end
 
   # The elements of a list in JSON, under its plural key (as as_json
   # writes) or its singular one (as XML gives a repeated element); one
   # element alone is a list of one.
   def self.elements(json, plural, singular)
-    Array.wrap(json[plural] || json[singular])
+    wrap(json[plural] || json[singular])
   end
 
   # Deprecated: nothing in DMN reads this configuration. FEEL evaluates every

@@ -19,10 +19,10 @@ module DMN
     # symbols (:rule_order, :sum).
     def initialize(id:, hit_policy:, inputs:, outputs:, rules:, aggregation: nil)
       @id = id
-      @hit_policy = hit_policy.present? ? hit_policy.to_s.downcase.tr(" ", "_").to_sym : :unique
+      @hit_policy = hit_policy.to_s.strip.empty? ? :unique : hit_policy.to_s.downcase.tr(" ", "_").to_sym
       raise ArgumentError, "unknown hit policy #{hit_policy.inspect}" unless HIT_POLICIES.include?(@hit_policy)
 
-      @aggregation = aggregation.present? ? aggregation.to_s.downcase.to_sym : nil
+      @aggregation = aggregation.to_s.strip.empty? ? nil : aggregation.to_s.downcase.to_sym
       raise ArgumentError, "unknown aggregation #{aggregation.inspect}" unless @aggregation.nil? || AGGREGATIONS.include?(@aggregation)
 
       @inputs = inputs
@@ -49,7 +49,7 @@ module DMN
     # FEEL::LiteralExpression#evaluate_feel).
     def evaluate_feel(variables = {}, default_output_name = nil)
       input_values = inputs.map do |input|
-        raise SyntaxError, "Input '#{input.label || input.id}' is missing an input expression but it is required" if input.input_expression.nil? || input.input_expression.text.blank?
+        raise SyntaxError, "Input '#{input.label || input.id}' is missing an input expression but it is required" if input.input_expression.nil? || input.input_expression.text.to_s.strip.empty?
 
         input.input_expression.evaluate_feel(variables)
       end
@@ -117,7 +117,7 @@ module DMN
     # An output's value in a rule's result: by its name, which may be a path
     # (`a.b`), or the only value of a table with a single, unnamed output.
     def output_value(result, output)
-      return result.values.first if output.name.blank?
+      return result.values.first if output.name.to_s.strip.empty?
 
       result.dig(*output.name.split("."))
     end
@@ -136,7 +136,7 @@ module DMN
       return nil if outputs.none?(&:default_output_entry)
 
       outputs.each_with_index.to_h do |output, index|
-        name = output.name.presence || (default_output_name if outputs.one?) || index.to_s
+        name = (output.name unless output.name.to_s.strip.empty?) || (default_output_name if outputs.one?) || index.to_s
         [name, output.default_output_entry&.evaluate_feel(variables)]
       end.with_indifferent_access
     end

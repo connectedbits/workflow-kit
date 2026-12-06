@@ -8,11 +8,11 @@ module BPMN
     # `time_zone` is that of cron expressions, and of dates and times
     # without an offset (see Configuration#time_zone).
     def initialize(sources = [], processes: [], decisions: [], services: {}, time_zone: nil)
-      @sources = Array.wrap(sources)
-      @processes = Array.wrap(processes)
+      @sources = DMN.wrap(sources)
+      @processes = DMN.wrap(processes)
       @bpmn_definitions = []
       @dmn_definitions = []
-      @decisions = Array.wrap(decisions)
+      @decisions = DMN.wrap(decisions)
       @services = BPMN.config.services.merge(services)
 
       @sources.each do |source|
@@ -34,7 +34,7 @@ module BPMN
 
     def start(process_id: nil, start_event_id: nil, variables: {})
       process = process_id ? process_by_id(process_id) : default_process
-      raise ExecutionError.new(process_id ? "Process #{process_id} not found." : "No default process found.") if process.blank?
+      raise ExecutionError.new(process_id ? "Process #{process_id} not found." : "No default process found.") if process.nil?
       Execution.start(context: self, process: process, start_event_id: start_event_id, variables: variables)
     end
 
@@ -226,9 +226,9 @@ module BPMN
 
     def inspect
       parts = ["#<Context"]
-      parts << "@processes=#{processes.inspect}" if processes.present?
-      parts << "@decisions=#{decisions.inspect}" if decisions.present?
-      parts << "@executions=#{executions.inspect}" if executions.present?
+      parts << "@processes=#{processes.inspect}" unless processes.empty?
+      parts << "@decisions=#{decisions.inspect}" unless decisions.empty?
+      parts << "@executions=#{executions.inspect}" unless executions.empty?
       parts.join(" ") + ">"
     end
 
@@ -256,7 +256,8 @@ module BPMN
     # and only those: as a deployment does in Zeebe, it drops the timers no
     # longer there.
     def timer_schedule
-      @timer_schedule.entries.slice!(*processes.flat_map { |process| process.start_events.select(&:timer?).map { |start_event| "#{process.id}/#{start_event.id}" } })
+      keys = processes.flat_map { |process| process.start_events.select(&:timer?).map { |start_event| "#{process.id}/#{start_event.id}" } }
+      @timer_schedule.entries.keep_if { |key, _| keys.include?(key) }
       timer_start_events
       @timer_schedule
     end

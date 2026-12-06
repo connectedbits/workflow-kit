@@ -43,12 +43,12 @@ module BPMN
     def initialize(attributes = {})
       super(attributes.slice(*MODEL_ATTRIBUTES))
 
-      @messages = Array.wrap(attributes[:message]).map { |atts| Message.new(atts) }
-      @signals = Array.wrap(attributes[:signal]).map { |atts| Signal.new(atts) }
-      @errors = Array.wrap(attributes[:error]).map { |atts| Error.new(atts) }
-      @escalations = Array.wrap(attributes[:escalation]).map { |atts| Escalation.new(atts) }
-      @item_definitions = Array.wrap(attributes[:item_definition]).map { |atts| ItemDefinition.new(atts) }
-      @processes = Array.wrap(attributes[:process]).map { |atts| Process.new(atts) }
+      @messages = DMN.wrap(attributes[:message]).map { |atts| Message.new(atts) }
+      @signals = DMN.wrap(attributes[:signal]).map { |atts| Signal.new(atts) }
+      @errors = DMN.wrap(attributes[:error]).map { |atts| Error.new(atts) }
+      @escalations = DMN.wrap(attributes[:escalation]).map { |atts| Escalation.new(atts) }
+      @item_definitions = DMN.wrap(attributes[:item_definition]).map { |atts| ItemDefinition.new(atts) }
+      @processes = DMN.wrap(attributes[:process]).map { |atts| Process.new(atts) }
     end
 
     def message_by_id(id)

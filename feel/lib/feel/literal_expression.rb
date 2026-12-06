@@ -40,7 +40,7 @@ module FEEL
     # With variables, names in scope like `values in a list` are read whole.
     def valid?(variables = {})
       return false if blank?
-      tree_for(variables).present?
+      !tree_for(variables).nil?
     rescue SyntaxError
       false
     end
@@ -54,8 +54,9 @@ module FEEL
       end
     end
 
+    # Unicode spaces too, which `strip` leaves.
     def blank?
-      text.blank?
+      text.nil? || text.match?(/\A[[:space:]]*\z/)
     end
 
     def present?
@@ -114,7 +115,7 @@ module FEEL
 
     # The functions the expression calls, each once.
     def called_functions
-      return [] if text.blank?
+      return [] if blank?
       function_names = Set.new
       walk_tree = lambda do |node|
         if node.is_a?(AST::FunctionInvocation)
@@ -130,7 +131,7 @@ module FEEL
     # they must come from its scope. Names it binds itself (loop variables,
     # context keys, a filter's `item`, a unary test's `?`) aren't listed.
     def free_variables
-      return [] if text.blank?
+      return [] if blank?
       qualified_names = Set.new
       # `bound` holds names the expression defines itself (loop variables,
       # context keys), which aren't inputs; and from the start `?`, the

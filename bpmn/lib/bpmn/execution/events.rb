@@ -51,12 +51,12 @@ module BPMN
       # with one stays waiting until it is signaled. The listener gets
       # :incident_raised.
       def raise_incident(message, **details)
-        self.incident = { "message" => message }.merge(details.stringify_keys)
+        self.incident = { "message" => message }.merge(details.transform_keys(&:to_s))
         context.notify_listener(:incident_raised, execution: self, incident: incident)
       end
 
       def incident?
-        incident.present?
+        incident&.empty? == false
       end
 
       # The executions with an incident, here and in every scope below.
@@ -75,7 +75,7 @@ module BPMN
       # accepts given the step and the execution, depth first.
       def waiting_catchers(&accepts)
         children.flat_map do |child|
-          catches = child.waiting? && child.step.catcher? && accepts.call(child.step, child)
+          catches = child.waiting? && child.step.catcher? && yield(child.step, child)
           (catches ? [child] : []) + child.waiting_catchers(&accepts)
         end
       end
@@ -151,7 +151,7 @@ module BPMN
       def catcher_for(name, &names)
         catches = lambda do |candidates|
           events = candidates.select { |child| child.waiting? && (child.step.is_a?(BoundaryEvent) || child.event_trigger?) }
-          events.find { |child| names.(child.step).include?(name) } || events.find { |child| names.(child.step).include?(nil) }
+          events.find { |child| yield(child.step).include?(name) } || events.find { |child| yield(child.step).include?(nil) }
         end
 
         scope = self

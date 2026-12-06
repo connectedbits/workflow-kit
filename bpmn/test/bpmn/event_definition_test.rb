@@ -340,7 +340,7 @@ module BPMN
       let(:end_failed_event) { process.element_by_id("EndFailed") }
 
       it "should parse the terminate end event" do
-        _(error_event.error_event_definition.present?).must_equal true
+        _(error_event.error_event_definition).wont_be_nil
       end
     end
 
@@ -385,11 +385,11 @@ module BPMN
       let(:end_event) { process.element_by_id("End") }
 
       it "should parse the terminate end event" do
-        _(start_event.message_event_definitions.present?).must_equal true
-        _(catch_event.message_event_definitions.present?).must_equal true
-        _(boundary_event.message_event_definitions.present?).must_equal true
-        _(throw_event.message_event_definitions.present?).must_equal true
-        _(end_event.message_event_definitions.present?).must_equal true
+        _(start_event.message_event_definitions).wont_be_empty
+        _(catch_event.message_event_definitions).wont_be_empty
+        _(boundary_event.message_event_definitions).wont_be_empty
+        _(throw_event.message_event_definitions).wont_be_empty
+        _(end_event.message_event_definitions).wont_be_empty
       end
     end
 
@@ -451,7 +451,7 @@ module BPMN
           let(:message_name) { "Message_NoMatch" }
 
           it "should not start any executions" do
-            _(executions.present?).must_equal false
+            _(executions).must_be_empty
           end
         end
       end
@@ -619,8 +619,8 @@ module BPMN
       let(:non_interrupting_event) { process.element_by_id("EscalationNonInterrupting") }
 
       it "should parse the escalation boundary events" do
-        _(escalation_event.escalation_event_definition.present?).must_equal true
-        _(non_interrupting_event.escalation_event_definition.present?).must_equal true
+        _(escalation_event.escalation_event_definition).wont_be_nil
+        _(non_interrupting_event.escalation_event_definition).wont_be_nil
         _(non_interrupting_event.cancel_activity).must_equal false
       end
     end
@@ -822,7 +822,7 @@ module BPMN
         let(:interrupting_event) { process.element_by_id("Interrupting") }
 
         it "should attach timer boundary events to host" do
-          _(host_task.attachments.present?).must_equal true
+          _(host_task.attachments).wont_be_empty
           _(host_task.attachments).must_equal [non_interrupting_event, interrupting_event]
         end
 

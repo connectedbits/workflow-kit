@@ -12,8 +12,9 @@ module DMN
     def self.from_json(json)
       json = DMN.symbolize(json)
       function_item = json[:function_item]
+      type_ref = json[:type_ref] unless json[:type_ref].to_s.strip.empty?
       new(
-        id: json[:id], name: json[:name], type_ref: json[:type_ref].presence,
+        id: json[:id], name: json[:name], type_ref: type_ref,
         is_collection: json[:is_collection].to_s == "true",
         item_components: DMN.elements(json, :item_components, :item_component).map { |component| from_json(component) },
         function_output_type_ref: json[:function_output_type_ref] || (function_item[:output_type_ref] if function_item.is_a?(Hash)),
@@ -27,7 +28,7 @@ module DMN
       @type_ref = type_ref
       @is_collection = is_collection
       @item_components = item_components
-      @function_item = function_item || function_output_type_ref.present?
+      @function_item = function_item || !function_output_type_ref.to_s.strip.empty?
       @function_output_type_ref = function_output_type_ref
     end
 
@@ -54,7 +55,7 @@ module DMN
         name:                     name,
         type_ref:                 type_ref,
         is_collection:            is_collection || nil,
-        item_components:          item_components.map(&:as_json).presence,
+        item_components:          (item_components.map(&:as_json) unless item_components.empty?),
         function_item:            function_item? || nil,
         function_output_type_ref: function_output_type_ref,
       }.compact
@@ -85,7 +86,7 @@ module DMN
     # definition's name, whatever it contains, or a FEEL type. A namespace
     # prefix, as in `feel:string`, is dropped.
     def expression(type_ref)
-      return nil if type_ref.blank?
+      return nil if type_ref.to_s.strip.empty?
 
       @expressions.fetch(type_ref) do
         @expressions[type_ref] = if @definitions.key?(type_ref) || imported_type(type_ref)
@@ -134,7 +135,7 @@ module DMN
     # without a name.
     def each_import(name)
       @imports.each do |import_name, types|
-        local = import_name.blank? ? name : (name.delete_prefix("#{import_name}.") if name.start_with?("#{import_name}."))
+        local = import_name.to_s.strip.empty? ? name : (name.delete_prefix("#{import_name}.") if name.start_with?("#{import_name}."))
         yield local, types if local
       end
     end

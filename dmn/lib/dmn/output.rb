@@ -27,9 +27,9 @@ module DMN
     # The output values as a list, for the PRIORITY and OUTPUT ORDER hit
     # policies, or nil when there are none.
     def allowed_values(variables = {})
-      return nil if output_values.nil? || output_values.text.blank?
+      return nil if output_values.nil? || output_values.text.to_s.strip.empty?
 
-      Array.wrap(FEEL::LiteralExpression.new(text: "[#{output_values.text}]").evaluate_feel(variables))
+      DMN.wrap(FEEL::LiteralExpression.new(text: "[#{output_values.text}]").evaluate_feel(variables))
     end
 
     def as_json

@@ -23,6 +23,11 @@ module DMN
       @location_uri = location_uri
     end
 
+    # Whether its elements are named after it: it has a name, not blank.
+    def named?
+      !name.to_s.strip.empty?
+    end
+
     def dmn?
       import_type.nil? || import_type.match?(DMN_TYPE)
     end

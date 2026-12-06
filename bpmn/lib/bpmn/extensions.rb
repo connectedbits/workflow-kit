@@ -36,8 +36,8 @@ module Zeebe
     def initialize(attributes = {})
       super(attributes.except(:input, :output))
 
-      @inputs = Array.wrap(attributes[:input]).map { |atts| Parameter.new(atts) } if attributes[:input].present?
-      @outputs = Array.wrap(attributes[:output]).map { |atts| Parameter.new(atts) } if attributes[:output].present?
+      @inputs = DMN.wrap(attributes[:input]).map { |atts| Parameter.new(atts) } if attributes[:input]&.empty? == false
+      @outputs = DMN.wrap(attributes[:output]).map { |atts| Parameter.new(atts) } if attributes[:output]&.empty? == false
     end
   end
 
@@ -64,7 +64,7 @@ module Zeebe
       super(attributes.except(:header))
 
       @headers = HashWithIndifferentAccess.new
-      Array.wrap(attributes[:header]).each { |header| @headers[header[:key]] = header[:value] }
+      DMN.wrap(attributes[:header]).each { |header| @headers[header[:key]] = header[:value] }
     end
   end
 

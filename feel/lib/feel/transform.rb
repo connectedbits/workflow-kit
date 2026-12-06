@@ -28,13 +28,13 @@ module FEEL
     # Function invocation
     rule(fn_name: simple(:name_node), fn_params: subtree(:params), fn_property: sequence(:property)) {
       fn_name = name_node.is_a?(AST::QualifiedName) ? name_node.text : name_node.to_s
-      param_list = params.nil? ? nil : Array.wrap(params)
+      param_list = params.nil? ? nil : FEELTransform.wrap(params)
       AST::FunctionInvocation.new(fn_name, param_list, property, nil, path: (name_node if name_node.is_a?(AST::QualifiedName)))
     }
 
     # Named arguments: `name: value`.
     rule(param_name: simple(:name), param_value: simple(:value)) { AST::NamedArgument.new(name.to_s, value) }
-    rule(named_list: subtree(:arguments)) { AST::NamedArguments.new(Array.wrap(arguments)) }
+    rule(named_list: subtree(:arguments)) { AST::NamedArguments.new(FEELTransform.wrap(arguments)) }
     rule(fn_name: simple(:name_node), fn_named_params: simple(:named), fn_property: sequence(:property)) {
       fn_name = name_node.is_a?(AST::QualifiedName) ? name_node.text : name_node.to_s
       AST::FunctionInvocation.new(fn_name, nil, property, named, path: (name_node if name_node.is_a?(AST::QualifiedName)))
@@ -50,14 +50,14 @@ module FEEL
 
     # Path expression
     rule(filter: simple(:expression)) { AST::Filter.new(expression) }
-    rule(call_params: subtree(:params)) { AST::Call.new(params.nil? ? [] : Array.wrap(params)) }
+    rule(call_params: subtree(:params)) { AST::Call.new(FEELTransform.wrap(params)) }
     rule(call_named: simple(:named)) { AST::Call.new(nil, named) }
 
     # Function definition
     rule(fparam_name: simple(:name)) { [name.to_s, nil] }
     rule(fparam_name: simple(:name), fparam_type: simple(:type)) { [name.to_s, type] }
     rule(fdef_params: subtree(:params), fdef_body: simple(:body)) {
-      list = params.nil? ? [] : Array.wrap(params)
+      list = FEELTransform.wrap(params)
       list = [list] if list.first.is_a?(String)
       AST::FunctionDefinition.new(list.map(&:first), list.map(&:last), body)
     }
@@ -119,7 +119,7 @@ module FEEL
       AST::InExpression.new(left, [test])
     }
     rule(in_left: simple(:left), in_tests: subtree(:tests)) {
-      AST::InExpression.new(left, Array.wrap(tests))
+      AST::InExpression.new(left, FEELTransform.wrap(tests))
     }
 
     # Boolean
@@ -133,24 +133,24 @@ module FEEL
     # List
     rule(empty_list: simple(:_)) { AST::List.new([]) }
     rule(list_entries: subtree(:entries)) {
-      AST::List.new(Array.wrap(entries))
+      AST::List.new(FEELTransform.wrap(entries))
     }
 
     # Context
     rule(empty_context: simple(:_)) { AST::Context.new([]) }
     rule(ctx_key: simple(:key), ctx_value: simple(:value)) { [key, value] }
     rule(context_entries: subtree(:entries)) {
-      items = Array.wrap(entries)
+      items = FEELTransform.wrap(entries)
       pairs = items.first.is_a?(Array) ? items : [items]
       AST::Context.new(pairs)
     }
 
     # Unary tests
     rule(ut_not_tests: subtree(:tests)) {
-      AST::SimpleUnaryTests.new(Array.wrap(tests), negated: true)
+      AST::SimpleUnaryTests.new(FEELTransform.wrap(tests), negated: true)
     }
     rule(ut_tests: subtree(:tests)) {
-      AST::SimpleUnaryTests.new(Array.wrap(tests))
+      AST::SimpleUnaryTests.new(FEELTransform.wrap(tests))
     }
     rule(ut_dash: simple(:_)) { AST::SimpleUnaryTests.new(nil) }
     rule(ut_expression: simple(:expr)) { AST::ExpressionUnaryTest.new(expr) }
@@ -174,14 +174,23 @@ module FEEL
       AST::TypeExpression.public_send(kind.to_s, param)
     }
     rule(function_params: subtree(:params), function_return: simple(:return_type)) {
-      AST::TypeExpression.function(Array.wrap(params), return_type)
+      AST::TypeExpression.function(FEELTransform.wrap(params), return_type)
     }
     rule(type_key: simple(:key), type_value: simple(:type)) { [key.to_s, type] }
     rule(type_entries: subtree(:entries)) {
-      items = Array.wrap(entries)
+      items = FEELTransform.wrap(entries)
       AST::TypeExpression.context(items.first.is_a?(Array) ? items : [items])
     }
     rule(iof_expr: simple(:expr), iof_type: simple(:type)) { AST::InstanceOf.new(expr, type) }
+
+    # A subtree as a list: Parslet gives a lone item bare and none as nil.
+    def self.wrap(value)
+      case value
+      when nil   then []
+      when Array then value
+      else            [value]
+      end
+    end
 
     def self.process_string(raw)
       result = +""

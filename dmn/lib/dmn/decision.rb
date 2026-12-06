@@ -7,7 +7,7 @@ module DMN
     def self.from_json(json)
       json = DMN.symbolize(json)
       information_requirements = json[:information_requirements] || json[:information_requirement]
-      information_requirements = Array.wrap(information_requirements).map { |ir| InformationRequirement.from_json(ir) } if information_requirements
+      information_requirements = DMN.wrap(information_requirements).map { |ir| InformationRequirement.from_json(ir) } if information_requirements
       variable = Variable.from_json(json[:variable]) if json[:variable]
       Decision.new(id: json[:id], name: json[:name], expression: Expression.from_json(json), variable: variable,
                    information_requirements: information_requirements)
@@ -47,7 +47,7 @@ module DMN
       when DecisionTable then expression.evaluate_feel(variables, variable&.name || name)
       else
         result = Expression.coerce(Expression.value(expression, variables), variable&.type_ref, variables)
-        variable.present? ? { variable.name => result } : result
+        variable ? { variable.name => result } : result
       end
     end
 
@@ -57,12 +57,13 @@ module DMN
     def value_of(result)
       return expression.value_of(result) if expression.is_a?(DecisionTable)
 
-      variable.present? && result.is_a?(Hash) ? result[variable.name] : result
+      variable && result.is_a?(Hash) ? result[variable.name] : result
     end
 
     # The name the decision's value goes by in the decisions that require it.
     def variable_name
-      variable&.name.presence || name
+      own = variable&.name
+      own.to_s.strip.empty? ? name : own
     end
 
     def required_decision_ids

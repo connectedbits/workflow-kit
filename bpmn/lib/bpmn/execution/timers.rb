@@ -5,7 +5,7 @@ module BPMN
     # Timers that have come due, here and in every scope below.
     module Timers
       def timer_expired?
-        waiting? && timer_expires_at.present? && Time.current > timer_expires_at
+        waiting? && !timer_expires_at.nil? && Time.current > timer_expires_at
       end
 
       # Expired sibling timers fire in the order they were due, so when they

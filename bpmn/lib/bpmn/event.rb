@@ -34,7 +34,7 @@ module BPMN
         key = :"#{kind}_event_definition"
         next [] unless attributes.key?(key)
 
-        Array.wrap(attributes[key] || {}).map { |definition| klass.new(definition.presence || {}) }
+        DMN.wrap(attributes[key] || {}).map { |definition| klass.new(definition || {}) }
       end
     end
 

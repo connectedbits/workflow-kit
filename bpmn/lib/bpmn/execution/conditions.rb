@@ -8,7 +8,7 @@ module BPMN
       # condition can't make signals elsewhere in the process raise; the
       # listener gets :condition_failed with the error.
       def condition_met?
-        return false unless waiting? && condition.present?
+        return false unless waiting? && !condition.to_s.strip.empty?
 
         met = evaluate_condition(condition, variables: condition_variables)
         if condition_disarmed

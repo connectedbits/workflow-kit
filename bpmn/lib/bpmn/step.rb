@@ -12,8 +12,8 @@ module BPMN
     def initialize(attributes = {})
       super(attributes.except(:incoming, :outgoing, :default, :multi_instance_loop_characteristics))
 
-      @incoming = Array.wrap(attributes[:incoming]) || []
-      @outgoing = Array.wrap(attributes[:outgoing]) || []
+      @incoming = DMN.wrap(attributes[:incoming])
+      @outgoing = DMN.wrap(attributes[:outgoing])
       @default_ref = attributes[:default]
       @multi_instance = MultiInstance.new(attributes[:multi_instance_loop_characteristics]) if attributes[:multi_instance_loop_characteristics]
       @for_compensation = BPMN.boolean(attributes[:is_for_compensation], default: false)
@@ -69,7 +69,7 @@ module BPMN
       @input_element = zeebe[:input_element]
       @output_collection = zeebe[:output_collection]
       @output_element = zeebe[:output_element]
-      @completion_condition = attributes[:completion_condition].presence
+      @completion_condition = attributes[:completion_condition] unless attributes[:completion_condition].to_s.strip.empty?
     end
 
     def sequential?

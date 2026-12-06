@@ -219,7 +219,7 @@ module BPMN
 
     # True when a cycle timer that just fired has firings left.
     def repeats?(execution)
-      time_cycle.present? && (execution.timer_cycles_left.nil? || execution.timer_cycles_left.positive?)
+      !time_cycle.to_s.strip.empty? && (execution.timer_cycles_left.nil? || execution.timer_cycles_left.positive?)
     end
 
     # Sets a timer armed again after `previous` fired, with one firing fewer
@@ -311,7 +311,7 @@ module BPMN
       return Cron.new(text, time_zone: time_zone) if Cron.cron?(text)
 
       match = CYCLE.match(text) or raise ExecutionError.new("Timer cycle #{text.inspect} is neither an ISO 8601 repeating interval such as R3/PT10M nor a cron expression such as 0 0 9 * * MON-FRI.", execution: execution)
-      [match[1].presence&.to_i, match[2] && BPMN.parse_time(match[2], time_zone: time_zone), ActiveSupport::Duration.parse(match[3])]
+      [(match[1].to_i unless match[1].empty?), match[2] && BPMN.parse_time(match[2], time_zone: time_zone), ActiveSupport::Duration.parse(match[3])]
     rescue Cron::Invalid => e
       raise ExecutionError.new("Timer cycle #{e.message}.", execution: execution)
     end

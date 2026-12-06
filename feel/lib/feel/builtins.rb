@@ -57,7 +57,7 @@ module FEEL
         named = @overloads.select do |overload|
           overload.body.parameters.map { |_kind, name| name.to_s.tr("_", " ") } == signature
         end
-        call_overloads(named.presence || @overloads, args)
+        call_overloads(named.empty? ? @overloads : named, args)
       end
 
       private

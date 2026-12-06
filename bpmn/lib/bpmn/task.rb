@@ -81,8 +81,8 @@ module BPMN
     end
 
     def run(execution)
-      if task_type.present?
-        klass = task_type.constantize
+      unless task_type.to_s.strip.empty?
+        klass = Object.const_get(task_type)
         klass.new.call(execution.visible_variables, headers || {})
       end
     end

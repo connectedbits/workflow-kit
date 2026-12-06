@@ -7,7 +7,7 @@ module BPMN
       # The execution of a multi-instance activity as a whole: its children
       # are the instances, one per item, each with a loop_counter.
       def multi_instance_body?
-        step.respond_to?(:multi_instance) && step.multi_instance.present? && loop_counter.nil?
+        step.respond_to?(:multi_instance) && !step.multi_instance.nil? && loop_counter.nil?
       end
 
       # Called by an instance of this multi-instance body when it completes:

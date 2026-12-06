@@ -40,7 +40,7 @@ module BPMN
       end
 
       def map_input_variables
-        return unless step&.input_mappings.present?
+        return unless step&.input_mappings&.empty? == false
         step.input_mappings.each do |parameter|
           variables[parameter.target] = evaluate_expression(parameter.source)
         end
@@ -55,7 +55,7 @@ module BPMN
       def propagated_variables
         return variables if multi_instance_body? # its output collection and what its instances passed on
 
-        if step&.output_mappings.present? && !terminated?
+        if step&.output_mappings&.empty? == false && !terminated?
           step.output_mappings.to_h { |parameter| [parameter.target, evaluate_expression(parameter.source)] }
         elsif step.is_a?(CallActivity) && !step.propagate_all_child_variables?
           {}
@@ -76,9 +76,15 @@ module BPMN
           if result.is_a? Hash
             result
           else
-            {}.tap { |h| h[step.id.underscore] = result }
+            { snake_case(step.id) => result }
           end
         end
+      end
+
+      # `ServiceTask_1` is `service_task_1`, as ActiveSupport's underscore
+      # makes it.
+      def snake_case(id)
+        id.gsub("::", "/").gsub(/(?<=[A-Z])(?=[A-Z][a-z])|(?<=[a-z\d])(?=[A-Z])/, "_").tr("-", "_").downcase
       end
     end
   end

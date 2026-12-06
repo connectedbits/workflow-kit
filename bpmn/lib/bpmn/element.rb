@@ -9,7 +9,7 @@ module BPMN
     def initialize(attributes = {})
       super(attributes.slice(:id, :name))
 
-      @extension_elements = ExtensionElements.new(attributes[:extension_elements]) if attributes[:extension_elements].present?
+      @extension_elements = ExtensionElements.new(attributes[:extension_elements]) if attributes[:extension_elements]&.empty? == false
     end
 
     def inspect

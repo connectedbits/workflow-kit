@@ -24,7 +24,7 @@ module BPMN
     def self.from_json(json)
       json = JSON.parse(json) if json.is_a?(String)
       new(Array(json).map do |attributes|
-        attributes = attributes.symbolize_keys
+        attributes = attributes.to_h.transform_keys(&:to_sym)
         Message.new(**attributes.slice(*Message.members), expires_at: Time.iso8601(attributes[:expires_at]))
       end)
     end
@@ -36,7 +36,7 @@ module BPMN
     end
 
     def include?(name, message_id)
-      message_id.present? && messages.any? { |message| message.name == name && message.message_id == message_id }
+      !message_id.to_s.strip.empty? && messages.any? { |message| message.name == name && message.message_id == message_id }
     end
 
     def add(message)

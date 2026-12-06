@@ -19,7 +19,7 @@ module FEEL
 
     def valid?(variables = {})
       return true if text.nil? || text == "-"
-      tree_for(variables).present?
+      !tree_for(variables).nil?
     rescue SyntaxError
       false
     end

@@ -12,10 +12,10 @@ module DMN
       input_namespace, input_id = parse_href(json.dig(:required_input, :href))
       decision_namespace, decision_id = parse_href(json.dig(:required_decision, :href))
       InformationRequirement.new(
-        id: json[:id],
-        required_input_id: json[:required_input_id] || input_id,
-        required_decision_id: json[:required_decision_id] || decision_id,
-        required_input_namespace: json[:required_input_namespace] || input_namespace,
+        id:                          json[:id],
+        required_input_id:           json[:required_input_id] || input_id,
+        required_decision_id:        json[:required_decision_id] || decision_id,
+        required_input_namespace:    json[:required_input_namespace] || input_namespace,
         required_decision_namespace: json[:required_decision_namespace] || decision_namespace,
       )
     end
@@ -27,7 +27,7 @@ module DMN
       return [nil, nil] if href.nil?
 
       namespace, id = href.include?("#") ? href.split("#", 2) : [nil, href]
-      [namespace.presence, id]
+      [(namespace unless namespace.nil? || namespace.strip.empty?), id]
     end
 
     def self.href_id(href)
@@ -47,7 +47,7 @@ module DMN
         id:                   id,
         required_decision_id: required_decision_id,
         required_input_id:    required_input_id,
-      }.merge({ required_decision_namespace:, required_input_namespace: }.compact)
+      }.merge({ required_decision_namespace: required_decision_namespace, required_input_namespace: required_input_namespace }.compact)
     end
   end
 end

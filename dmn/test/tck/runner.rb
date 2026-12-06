@@ -87,7 +87,7 @@ module DMN
       definitions.imports.each do |import|
         model = definitions.imported_model(import) or next
         rest = import_path(model, namespace, seen) or next
-        return (import.name.blank? ? [] : [import.name]) + rest
+        return (import.named? ? [import.name] : []) + rest
       end
       nil
     end

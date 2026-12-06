@@ -51,8 +51,8 @@ module DMN
     # Only a table's single output may be unnamed: it takes the decision's name.
     def output_name(outputs, index, default_output_name)
       name = outputs[index]&.name
-      return name if name.present?
-      return default_output_name if outputs.size == 1 && default_output_name.present?
+      return name unless name.to_s.strip.empty?
+      return default_output_name if outputs.size == 1 && !default_output_name.to_s.strip.empty?
 
       raise EvaluationError, "Output #{index + 1} of rule #{id.inspect} has no name; only a decision table with a single output may leave it unnamed"
     end

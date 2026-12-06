@@ -5,8 +5,7 @@ require "bpmn/version"
 require "logger" # Required for Rails 7.0 and below compatibility, see https://github.com/rails/rails/commit/0f5e7a66143
 require "active_support"
 require "active_support/time"
-require "active_support/core_ext/hash"
-require "active_support/core_ext/enumerable"
+require "active_support/core_ext/hash/indifferent_access"
 require "active_support/core_ext/object/json"
 
 require "dmn"

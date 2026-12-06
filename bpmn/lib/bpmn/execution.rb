@@ -8,11 +8,14 @@ module BPMN
     include Variables
     include MultiInstance
 
-    attr_accessor :id, :status, :started_at, :ended_at, :variables, :tokens_in, :tokens_out, :start_event_id, :timer_expires_at, :message_names, :signal_names, :error_names, :escalation_names, :condition, :condition_disarmed, :correlation_key, :loop_counter, :loop_items, :timer_cycles_left, :incident,
+    attr_accessor :id, :status, :started_at, :ended_at, :variables, :tokens_in, :tokens_out, :start_event_id, :message_names, :signal_names, :error_names, :escalation_names, :condition, :condition_disarmed, :correlation_key, :loop_counter, :loop_items, :timer_cycles_left, :incident,
                   :compensated, :compensation_thrower_id
+    attr_reader :timer_expires_at # its writer reads ISO 8601 text
     attr_accessor :step, :parent, :children, :context, :attached_to_id
 
-    delegate :print, to: :printer
+    def print(...)
+      printer.print(...)
+    end
 
     def self.start(context:, process:, variables: {}, start_event_id: nil, parent: nil)
       Execution.new(context: context, step: process, variables: variables, start_event_id: start_event_id, parent: parent).tap do |execution|
@@ -77,11 +80,11 @@ module BPMN
     end
 
     def started?
-      started_at.present?
+      !started_at.nil?
     end
 
     def ended?
-      ended_at.present?
+      !ended_at.nil?
     end
 
     def activated?
@@ -116,7 +119,7 @@ module BPMN
       @started_at = Time.current
       unless multi_instance_body?
         variables.merge!(scope_variables) if step.is_a?(CallActivity) && step.propagate_all_parent_variables?
-        map_input_variables if step&.input_mappings.present?
+        map_input_variables if step&.input_mappings&.empty? == false
       end
       context.notify_listener(:execution_started, execution: self)
       step.attachments.reject(&:compensate?).each { |attachment| parent.execute_step(attachment, attached_to: self) unless ended? } if (step.is_a?(BPMN::Activity) || step.is_a?(BPMN::SubProcess)) && !loop_counter
@@ -137,7 +140,7 @@ module BPMN
     # True for the armed start event of an event subprocess, waiting in the
     # scope around the subprocess. Its scope doesn't wait for it to end.
     def event_trigger?
-      step.is_a?(StartEvent) && step.event_sub_process.present? && !parent&.step.equal?(step.event_sub_process)
+      step.is_a?(StartEvent) && !step.event_sub_process.nil? && !parent&.step.equal?(step.event_sub_process)
     end
 
     def continue
@@ -202,7 +205,7 @@ module BPMN
 
       result = step.run(self)
 
-      if step.completes_on_run? || result.present?
+      if step.completes_on_run? || !nothing?(result)
         signal(result)
       else
         wait
@@ -276,7 +279,7 @@ module BPMN
       {
         id:                      id,
         step_id:                 step&.id,
-        step_type:               step&.class&.name&.demodulize,
+        step_type:               step&.class&.name&.split("::")&.last,
         attached_to_id:          attached_to_id,
         status:                  status,
         started_at:              started_at,
@@ -299,30 +302,30 @@ module BPMN
         compensated:             compensated,
         compensation_thrower_id: compensation_thrower_id,
         children:                children.map { |child| child.as_json },
-      }.transform_values(&:presence).compact
+      }.reject { |_key, value| nothing?(value) }
     end
 
     def inspect
       parts = ["#<Execution @id=#{id.inspect}"]
-      parts << "@step_type=#{step&.class&.name&.demodulize}" if step
+      parts << "@step_type=#{step&.class&.name&.split("::")&.last}" if step
       parts << "@step_id=#{step.id.inspect}" if step
       parts << "@status=#{status.inspect}" if status
       parts << "@started_at=#{started_at.inspect}" if started_at
       parts << "@ended_at=#{ended_at.inspect}" if ended_at
       parts << "@attached_to_id=#{attached_to_id.inspect}" if attached_to_id
-      parts << "@variables=#{variables.inspect}" if variables.present?
-      # parts << "@tokens_in=#{tokens_in.inspect}" if tokens_in.present?
-      # parts << "@tokens_out=#{tokens_out.inspect}" if tokens_out.present?
-      parts << "@message_names=#{message_names.inspect}" if message_names.present?
-      parts << "@signal_names=#{signal_names.inspect}" if signal_names.present?
-      parts << "@error_names=#{error_names.inspect}" if error_names.present?
-      parts << "@escalation_names=#{escalation_names.inspect}" if escalation_names.present?
+      parts << "@variables=#{variables.inspect}" unless variables.empty?
+      # parts << "@tokens_in=#{tokens_in.inspect}" unless tokens_in.empty?
+      # parts << "@tokens_out=#{tokens_out.inspect}" unless tokens_out.empty?
+      parts << "@message_names=#{message_names.inspect}" unless message_names.empty?
+      parts << "@signal_names=#{signal_names.inspect}" unless signal_names.empty?
+      parts << "@error_names=#{error_names.inspect}" unless error_names.empty?
+      parts << "@escalation_names=#{escalation_names.inspect}" unless escalation_names.empty?
       parts << "@timer_expires_at=#{timer_expires_at.inspect}" if timer_expires_at
       parts << "@condition=#{condition.inspect}" if condition
       parts << "@condition_disarmed=true" if condition_disarmed
       parts << "@correlation_key=#{correlation_key.inspect}" if correlation_key
       parts << "@incident=#{incident.inspect}" if incident
-      parts << "@children=#{children.inspect}" if children.present?
+      parts << "@children=#{children.inspect}" unless children.empty?
       parts.join(" ") + ">"
     end
 
@@ -337,6 +340,16 @@ module BPMN
 
     def printer
       @printer ||= ExecutionPrinter.new(self)
+    end
+
+    # Whether a value says nothing: nil, false, empty, or only whitespace.
+    # A service's result can be anything, and so can what as_json leaves out.
+    def nothing?(value)
+      case value
+      when nil, false then true
+      when String     then value.strip.empty?
+      else                 value.respond_to?(:empty?) && value.empty?
+      end
     end
   end
 

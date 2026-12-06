@@ -65,7 +65,7 @@ module DMN
     # The value converted to a typeRef's type with the types in scope.
     def coerce(value, type_ref, scope)
       types = FEEL::AST::TypeExpression.types_in(scope)
-      types && type_ref.present? ? types.coerce(value, type_ref) : value
+      types && !type_ref.to_s.strip.empty? ? types.coerce(value, type_ref) : value
     end
 
     # A copy of a scope to add names to, read by name as string or symbol.
@@ -143,7 +143,8 @@ module DMN
       {
         id:              id,
         context_entries: entries.map do |entry|
-          { variable: { name: entry.name, type_ref: entry.type_ref }.compact.presence, expression: Expression.as_json(entry.expression) }.compact
+          variable = { name: entry.name, type_ref: entry.type_ref }.compact
+          { variable: (variable unless variable.empty?), expression: Expression.as_json(entry.expression) }.compact
         end,
       }
     end
@@ -208,7 +209,7 @@ module DMN
 
     def self.from_json(json)
       json = DMN.symbolize(json)
-      new(id: json[:id], items: Array.wrap(json[:items]).map { |item| Expression.from_json(item) })
+      new(id: json[:id], items: DMN.wrap(json[:items]).map { |item| Expression.from_json(item) })
     end
 
     def initialize(items:, id: nil)
@@ -236,7 +237,7 @@ module DMN
       json = DMN.symbolize(json)
       columns = DMN.elements(json, :columns, :column).map { |column| column.is_a?(Hash) ? column[:name] : column }
       rows = DMN.elements(json, :rows, :row).map do |row|
-        Array.wrap(row.is_a?(Hash) ? row[:items] : row).map { |cell| Expression.from_json(cell) }
+        DMN.wrap(row.is_a?(Hash) ? row[:items] : row).map { |cell| Expression.from_json(cell) }
       end
       new(id: json[:id], columns: columns, rows: rows)
     end
@@ -302,7 +303,7 @@ module DMN
 
     # `function_type_ref` is a business knowledge model's type.
     def value(scope, function_type_ref: nil)
-      return nil unless kind.blank? || kind == "FEEL"
+      return nil unless kind.to_s.strip.empty? || kind == "FEEL"
 
       Closure.new(parameters.map(&:name), body, scope, type_refs: parameters.map(&:type_ref), function_type_ref: function_type_ref)
     end

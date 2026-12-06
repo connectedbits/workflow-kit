@@ -25,7 +25,7 @@ module DMN
       json = JSON.parse(json) if json.is_a?(String)
       raise ArgumentError, "definitions must be a Hash or a JSON string, not #{json.class}" unless json.is_a?(Hash)
 
-      json = json.deep_symbolize_keys
+      json = DMN.deep_symbolize_keys(json)
       json = json[:definitions] if json.keys == [:definitions] && json[:definitions].is_a?(Hash)
       elements = lambda do |plural, singular, type|
         DMN.elements(json, plural, singular).map { |element| type.from_json(element) }
@@ -44,7 +44,7 @@ module DMN
     end
 
     def initialize(id:, name:, namespace:, exporter:, exporter_version:, execution_platform:, execution_platform_version:, decisions:,
-                   business_knowledge_models: [], decision_services: [], input_data: [], item_definitions: [], imports: [])
+      business_knowledge_models: [], decision_services: [], input_data: [], item_definitions: [], imports: [])
       @id = id
       @name = name
       @namespace = namespace
@@ -120,7 +120,7 @@ module DMN
       # The parameter's value in a scope built from variables, as evaluate
       # builds it: an imported input under its import's name.
       def value_in(scope)
-        return scope[name] unless imported? && import&.name.present?
+        return scope[name] unless imported? && import&.named?
 
         context = scope[import.name]
         context[local_name] if context.respond_to?(:key?)
@@ -190,7 +190,7 @@ module DMN
       own = inputs[namespace] ||= {}
       input_data.each { |data| own[data.name] = variables[data.name] if variables.key?(data.name) && !own.key?(data.name) }
       linked_imports.each do |import, model|
-        given = import.name.blank? ? variables : variables[import.name]
+        given = import.named? ? variables[import.name] : variables
         model.collect_inputs(given, inputs, seen) if given.is_a?(Hash)
       end
       inputs
@@ -235,7 +235,7 @@ module DMN
       import, model = linked_imports.find { |_import, linked| linked.namespace == required_namespace }
       data = model&.input_data&.find { |element| element.id == id }
       local = data&.name || id
-      named = import&.name.present?
+      named = import&.named?
       type_ref = data&.type_ref
       type_ref = "#{import.name}.#{type_ref}" if named && type_ref && !FEEL::AST::TypeExpression::NAMED.key?(type_ref)
       ServiceParameter.new(named ? "#{import.name}.#{local}" : local, type_ref, local, required_namespace, import)
@@ -253,10 +253,10 @@ module DMN
       @functions ||= ActiveSupport::HashWithIndifferentAccess.new.tap do |functions|
         functions[FEEL::TYPES] = types
         linked_imports.each do |import, model|
-          if import.name.blank?
-            functions.reverse_merge!(model.exports)
-          else
+          if import.named?
             functions[import.name] = model.exports
+          else
+            model.exports.each { |name, function| functions[name] = function unless functions.key?(name) }
           end
         end
         business_knowledge_models.each { |bkm| functions[bkm.name] = bkm.function(functions) }
@@ -275,10 +275,10 @@ module DMN
     def with_imports(scope, inputs)
       linked_imports.each do |import, model|
         values = FEEL::Value.from_ruby(inputs[model.namespace] || {})
-        if import.name.blank?
-          values.each { |name, value| scope[name] = value unless scope.key?(name) }
-        else
+        if import.named?
           scope[import.name] = Expression.scope(functions[import.name] || {}, values)
+        else
+          values.each { |name, value| scope[name] = value unless scope.key?(name) }
         end
       end
       scope
@@ -325,7 +325,7 @@ module DMN
       decision = model&.decisions&.find { |element| element.id == decision_id } or return
 
       value = model.imported_value(decision_id, inputs)
-      target = import.name.blank? ? scope : (scope[import.name] ||= ActiveSupport::HashWithIndifferentAccess.new)
+      target = import.named? ? (scope[import.name] ||= ActiveSupport::HashWithIndifferentAccess.new) : scope
       target[decision.variable_name] = value
     end
   end

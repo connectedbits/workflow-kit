@@ -24,9 +24,9 @@ module BPMN
     end
 
     def print_child(child, index)
-      str = "#{index} #{child.step.class.name.demodulize} #{child.step.id}: #{child.status} #{JSON.pretty_generate(child.variables, { indent: '', object_nl: ' ' }) unless child.variables.empty? }".strip
-      str = "#{str} * in: #{child.tokens_in.join(', ')}" if child.tokens_in.present?
-      str = "#{str} * out: #{child.tokens_out.join(', ')}" if child.tokens_out.present?
+      str = "#{index} #{child.step.class.name.split("::").last} #{child.step.id}: #{child.status} #{JSON.pretty_generate(child.variables, { indent: '', object_nl: ' ' }) unless child.variables.empty? }".strip
+      str = "#{str} * in: #{child.tokens_in.join(', ')}" unless child.tokens_in.empty?
+      str = "#{str} * out: #{child.tokens_out.join(', ')}" unless child.tokens_out.empty?
       puts str
       child.children.each_with_index do |grandchild, grandindex|
         print_child(grandchild, "#{index}.#{grandindex}")
