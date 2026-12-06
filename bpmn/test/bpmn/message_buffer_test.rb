@@ -82,6 +82,12 @@ module BPMN
       _(context.message_buffer.messages.size).must_equal 2
     end
 
+    it "should buffer nothing with no time to live left" do
+      context.throw_message("Order Paid", correlation_key: 7, ttl: 0)
+      context.throw_message("Order Paid", correlation_key: 7, ttl: "PT0S")
+      _(context.message_buffer.messages).must_be_empty
+    end
+
     it "should keep the buffer through serialization" do
       context.throw_message("Order Paid", correlation_key: 7, ttl: 1.hour, variables: { amount: 30 })
       restored = BPMN.new(sources).restore_state(context.serialize_state)

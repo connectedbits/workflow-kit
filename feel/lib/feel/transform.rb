@@ -210,6 +210,9 @@ module FEEL
                 code = 0x10000 + ((code - 0xD800) << 10) + (low[2, 4].to_i(16) - 0xDC00)
                 i += 6
               end
+              # Half a surrogate pair, or past Unicode, is no character: the
+              # replacement character stands for it.
+              code = 0xFFFD if code.between?(0xD800, 0xDFFF) || code > 0x10FFFF
               result << code.chr(Encoding::UTF_8)
             else
               result << raw[i]

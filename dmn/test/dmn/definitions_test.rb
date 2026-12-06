@@ -152,6 +152,14 @@ module DMN
           _(service_model.evaluate("call")).must_equal({ "call" => "Hello, Bo! Hello, Bo!" })
         end
 
+        it "should keep the parameter through as_json" do
+          a, = models("a")
+          json = service_model.as_json
+          _(json[:decision_services].first[:input_data_namespaces]).wont_be_empty
+          copy = Definitions.from_json(json, imports: [a])
+          _(copy.evaluate("call")).must_equal({ "call" => "Hello, Bo! Hello, Bo!" })
+        end
+
         it "should take the parameter from the import's variables when called directly" do
           result = service_model.evaluate("greeter", variables: { a: { person: { name: "Cy" } } })
           _(result).must_equal({ "greeter" => "Hello, Cy! Hello, Cy!" })

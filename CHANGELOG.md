@@ -321,6 +321,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- FEEL: a string escape for half a UTF-16 surrogate pair (`"\uD83D"`), or a
+  code point past Unicode, raised RangeError; it is the replacement
+  character, U+FFFD.
 - BPMN: a timer cycle that fires late fires once, then goes on an interval
   from then, as Camunda's docs describe; it used to stay on its original
   times, firing at each check until it caught up.

@@ -240,6 +240,47 @@ module DMN
       end
     end
 
+    it "should be three-valued in some and every" do
+      some = ->(test) { %(<some iteratorVariable="i"><in>#{literal("l")}</in><satisfies>#{literal(test)}</satisfies></some>) }
+      every = ->(test) { %(<every iteratorVariable="i"><in>#{literal("l")}</in><satisfies>#{literal(test)}</satisfies></every>) }
+      _(value(some.("i > 2"), l: [1, 3])).must_equal true
+      _(value(some.("i > 5"), l: [1, 3])).must_equal false
+      _(value(some.("i > n"), l: [1, 3])).must_be_nil # i > null is null
+      _(value(some.("i"), l: [1, 3])).must_be_nil     # not a boolean
+      _(value(every.("i > 0"), l: [1, 3])).must_equal true
+      _(value(every.("i > 2"), l: [1, 3])).must_equal false
+      _(value(every.("i > n"), l: [1, 3])).must_be_nil
+      _(value(every.("i > 0"), l: nil)).must_be_nil
+    end
+
+    it "should bind a boxed invocation of a built-in by its parameter names" do
+      invocation = %(<invocation>#{literal("substring")}<binding><parameter name="string"/>#{literal('"hello"')}</binding><binding><parameter name="start position"/>#{literal("2")}</binding></invocation>)
+      _(value(invocation)).must_equal "ello"
+      wrong = %(<invocation>#{literal("substring")}<binding><parameter name="text"/>#{literal('"hello"')}</binding></invocation>)
+      _(value(wrong)).must_be_nil
+    end
+
+    it "should round trip each boxed kind through as_json" do
+      xml = <<~XML
+        <decision id="x" name="x">
+          <variable name="x"/>
+          <context>
+            <contextEntry><variable name="r"/><relation><column name="a"/><row>#{literal("n")}</row><row>#{literal("2")}</row></relation></contextEntry>
+            <contextEntry><variable name="c"/><conditional><if>#{literal("n > 1")}</if><then>#{literal('"big"')}</then><else>#{literal('"small"')}</else></conditional></contextEntry>
+            <contextEntry><variable name="f"/><filter><in>#{literal("r")}</in><match>#{literal("item.a > 1")}</match></filter></contextEntry>
+            <contextEntry><variable name="s"/><some iteratorVariable="i"><in>#{literal("r")}</in><satisfies>#{literal("i.a = 2")}</satisfies></some></contextEntry>
+            <contextEntry><variable name="e"/><every iteratorVariable="i"><in>#{literal("r")}</in><satisfies>#{literal("i.a > 0")}</satisfies></every></contextEntry>
+            <contextEntry><variable name="u"/><invocation>#{literal("upper case")}<binding><parameter name="string"/>#{literal("c")}</binding></invocation></contextEntry>
+          </context>
+        </decision>
+      XML
+      original = definitions(xml)
+      copy = Definitions.from_json(original.as_json)
+      _(copy.as_json).must_equal(original.as_json)
+      expected = { "r" => [{ "a" => 5 }, { "a" => 2 }], "c" => "big", "f" => [{ "a" => 5 }, { "a" => 2 }], "s" => true, "e" => true, "u" => "BIG" }
+      _(copy.evaluate("x", variables: { n: 5 })).must_equal({ "x" => expected })
+    end
+
     it "should round trip through as_json" do
       xml = <<~XML
         <decision id="x" name="x">

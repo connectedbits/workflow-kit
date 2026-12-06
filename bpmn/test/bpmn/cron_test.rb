@@ -34,6 +34,22 @@ module BPMN
       _(new_york.("0 30 1 * * *", first)).must_equal Time.utc(2030, 11, 4, 6, 30)
     end
 
+    it "should move nW and LW to a weekday in the same month" do
+      _(next_after("0 0 0 1W * ?", Time.utc(2030, 5, 15))).must_equal Time.utc(2030, 6, 3) # June 1 is a Saturday
+      _(next_after("0 0 0 LW * ?", Time.utc(2030, 3, 1))).must_equal Time.utc(2030, 3, 29) # March 31 is a Sunday
+      _(next_after("0 0 0 31W * ?", Time.utc(2030, 4, 1))).must_equal Time.utc(2030, 5, 31) # April has no 31st
+    end
+
+    it "should start a step at a number" do
+      _(next_after("0 50/5 * * * *")).must_equal Time.utc(2030, 1, 1, 9, 50)
+    end
+
+    it "should refuse what it can't read" do
+      ["0 0 0 32W * ?", "0 */0 * * * *", "0 5-1 * * * *", "0 0 0 * FOO ?", "0 0 0 * *"].each do |expression|
+        _ { Cron.new(expression) }.must_raise Cron::Invalid
+      end
+    end
+
     it "should take only a later time" do
       _(next_after("0 0 9 * * *", Time.utc(2030, 1, 1, 9))).must_equal Time.utc(2030, 1, 2, 9)
     end

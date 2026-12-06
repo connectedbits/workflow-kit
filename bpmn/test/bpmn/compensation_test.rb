@@ -52,6 +52,11 @@ module BPMN
             </bpmn:endEvent>
             #{flow("ToDone", "Gate", "Done")}
             <bpmn:endEvent id="Done"><bpmn:incoming>ToDone</bpmn:incoming></bpmn:endEvent>
+            <bpmn:subProcess id="Aborting" triggeredByEvent="true">
+              <bpmn:startEvent id="AbortStart"><bpmn:outgoing>ToAborted</bpmn:outgoing><bpmn:messageEventDefinition messageRef="Message_Abort" /></bpmn:startEvent>
+              #{flow("ToAborted", "AbortStart", "Aborted")}
+              <bpmn:endEvent id="Aborted"><bpmn:incoming>ToAborted</bpmn:incoming></bpmn:endEvent>
+            </bpmn:subProcess>
           </bpmn:process>
           <bpmn:process id="Trip" isExecutable="true">
             <bpmn:startEvent id="TripStart"><bpmn:outgoing>ToSub</bpmn:outgoing></bpmn:startEvent>
@@ -102,6 +107,7 @@ module BPMN
             </bpmn:subProcess>
           </bpmn:process>
           <bpmn:message id="Message_Cancel" name="Cancel" />
+          <bpmn:message id="Message_Abort" name="Abort" />
         </bpmn:definitions>
       XML
     end
@@ -164,6 +170,16 @@ module BPMN
       execution = context.start(process_id: "Seats", variables: { seats: %w[1A 1B 1C] })
       execution.child_by_step_id("Hold").children.each(&:signal)
       _(execution.children_by_step_id("Release").count(&:completed?)).must_equal 1
+      _(execution).must_be :completed?
+    end
+
+    # Camunda: an interrupting event subprocess "terminates a compensation handler".
+    it "should end handlers and their thrower when an interrupting event subprocess starts" do
+      execution = book("failed")
+      execution.throw_message("Abort")
+      _(execution.child_by_step_id("CancelHotel")).must_be :terminated?
+      _(execution.child_by_step_id("Undo")).must_be :terminated?
+      _(execution.child_by_step_id("Failed")).must_be_nil
       _(execution).must_be :completed?
     end
 

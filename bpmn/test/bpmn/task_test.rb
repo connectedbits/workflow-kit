@@ -45,7 +45,27 @@ module BPMN
   end
 
   describe UserTask do
-    # Behaves like Task
+    let(:process) { BPMN.new(fixture_source("extension_elements_test.bpmn")).process_by_id("ZeebeExtensionsTest") }
+    let(:user_task) { process.element_by_id("UserTask") }
+
+    it "should give its form, assignment and schedule from its Zeebe extensions" do
+      _(user_task.form_key).must_equal "some_form"
+      _(user_task.assignee).must_equal "bill@somewhere.com"
+      _(user_task.candidate_groups).must_equal "maintenance"
+      _(user_task.candidate_users).must_equal "bill@somewhere.com jill@somewhere.com"
+      _(user_task.due_date).must_equal %(=now() + duration("PT8H"))
+      _(user_task.follow_up_date).must_equal %(=now() + duration("PT2D"))
+    end
+
+    it "should give nil for each without extensions" do
+      bare = UserTask.new(id: "Bare")
+      _([bare.form_key, bare.assignee, bare.candidate_groups, bare.candidate_users, bare.due_date, bare.follow_up_date].compact).must_be_empty
+    end
+
+    it "should give a service task's retries" do
+      _(process.element_by_id("ServiceTask").task_retries).must_equal "3"
+      _(ServiceTask.new(id: "Bare").task_retries).must_be_nil
+    end
   end
 
   describe ServiceTask do
@@ -58,6 +78,7 @@ module BPMN
 
       it "should parse the service task" do
         _(service_task.task_type).must_equal "ServiceTask"
+        _(service_task.headers).wont_be_empty
       end
     end
 

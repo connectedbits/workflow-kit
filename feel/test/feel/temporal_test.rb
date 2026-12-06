@@ -165,5 +165,13 @@ module FEEL
         _(FEEL.test(3.days, '@"P3D"')).must_equal true
       end
     end
+
+    describe "duration arithmetic" do
+      it "should subtract durations of the same kind, and make mixed kinds null" do
+        _(evaluate('duration("P2D") - duration("PT12H") = duration("PT36H")')).must_equal true
+        _(evaluate('duration("P1Y") - duration("P2M") = duration("P10M")')).must_equal true
+        _(evaluate('duration("P1Y") - duration("P1D")')).must_be_nil
+      end
+    end
   end
 end

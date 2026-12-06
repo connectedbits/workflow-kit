@@ -203,5 +203,49 @@ module FEEL
         _(evaluate('week of year(date("2005-01-01"))')).must_equal 53
       end
     end
+
+    describe "found untested by coverage" do
+      it "should read an XML Schema block name in a pattern" do
+        _(evaluate('matches("abc", "^\\p{IsBasicLatin}+$")')).must_equal true
+        _(evaluate('matches("абв", "^\p{IsCyrillic}+$")')).must_equal true
+        _(evaluate('matches("абв", "^\p{IsBasicLatin}+$")')).must_equal false
+        _(evaluate('matches("abc", "^\\p{Is")')).must_be_nil
+      end
+
+      it "should read escapes in a replacement, and refuse any other" do
+        _(evaluate('replace("abc", "b", "\\$")')).must_equal "a$c"
+        _(evaluate('replace("abc", "b", "\\\\\\\\")')).must_equal "a\\c"
+        _(evaluate('replace("abc", "b", "\\\\x")')).must_be_nil
+        _(evaluate('replace("abc", "b", "$")')).must_be_nil
+      end
+
+      it "should take a time of a time" do
+        _(evaluate('time(time("10:00:00")) = time("10:00:00")')).must_equal true
+      end
+
+      it "should give a Ruby date as text" do
+        _(evaluate("string(d)", d: Date.new(2030, 1, 2))).must_equal "2030-01-02"
+      end
+
+      it "should take the absolute value of a duration of either kind" do
+        _(evaluate('abs(duration("-P1D")) = duration("P1D")')).must_equal true
+        _(evaluate('abs(duration("-P1Y")) = duration("P1Y")')).must_equal true
+        _(evaluate('abs(duration("P1D")) = duration("P1D")')).must_equal true
+      end
+
+      it "should give the day of the week of a date and time" do
+        _(evaluate('day of week(date and time("2030-01-01T10:00:00"))')).must_equal "Tuesday"
+      end
+
+      it "should tell equal temporal values apart from others in distinct values" do
+        list = 'date("2020-01-01"), date("2020-01-01"), duration("P1D"), duration("P1D"), time("10:00:00"), time("10:00:00"), ' \
+               'date and time("2020-01-01T10:00:00"), date and time("2020-01-01T10:00:00"), duration("PT24H")'
+        _(evaluate("count(distinct values([#{list}]))")).must_equal 4
+      end
+
+      it "should keep the order of items a precedes function calls equal" do
+        _(evaluate("sort([{k: 1, v: 1}, {k: 0, v: 2}, {k: 1, v: 3}], function(a, b) a.k < b.k).v")).must_equal [2, 1, 3]
+      end
+    end
   end
 end

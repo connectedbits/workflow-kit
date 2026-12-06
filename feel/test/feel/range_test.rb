@@ -65,5 +65,14 @@ module FEEL
     it "should return numeric endpoints as Ruby numbers" do
       _(evaluate("[1..2.5]").end).must_be_instance_of Float
     end
+
+    it "should give each of its properties" do
+      _(evaluate("[1..5].start")).must_equal 1
+      _(evaluate("[1..5].end")).must_equal 5
+      _(evaluate("[1..5).start included")).must_equal true
+      _(evaluate("(1..5].start included")).must_equal false
+      _(evaluate("[1..5).end included")).must_equal false
+      _(evaluate("[1..5].other")).must_be_nil
+    end
   end
 end

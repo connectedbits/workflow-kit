@@ -43,10 +43,6 @@ module BPMN
       @messages << message
     end
 
-    def next_expires_at
-      messages.map(&:expires_at).min
-    end
-
     def as_json(*)
       messages.map(&:as_json)
     end

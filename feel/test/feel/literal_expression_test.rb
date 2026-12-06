@@ -1751,5 +1751,23 @@ module FEEL
         _(LiteralExpression.new(text: "-(null)").evaluate).must_be_nil
       end
     end
+
+    describe :named_functions do
+      it "should name each function called, once" do
+        _(LiteralExpression.new(text: "sum([1]) + max(count([1]), sum([2]))").named_functions).must_equal %w[sum max count]
+        _(LiteralExpression.new(text: "").named_functions).must_equal []
+      end
+    end
+
+    describe :from_json do
+      it "should read string keys as well as symbols" do
+        _(LiteralExpression.from_json("id" => "x", "text" => "1 + 1").evaluate).must_equal 2
+        _(UnaryTests.from_json("id" => "x", "text" => "> 1").test(2)).must_equal true
+      end
+    end
+
+    it "should raise Invalid for text it can't parse" do
+      _ { LiteralExpression.new(text: "1 +").evaluate }.must_raise LiteralExpression::Invalid
+    end
   end
 end
