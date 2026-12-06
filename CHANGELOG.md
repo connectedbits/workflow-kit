@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- BPMN: cron expressions in timer cycles, in Spring's six-field form as
+  Zeebe takes them (`0 0 9 * * MON-FRI`), on any timer, timer start events
+  included. They used to raise.
 - BPMN: timer start events, for an external scheduler:
   `Context#next_timer_start_at` says when one next fires and
   `Context#start_with_timers` starts the processes whose timers fired

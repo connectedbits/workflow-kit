@@ -79,6 +79,31 @@ module BPMN
 
     it "should refuse a cycle it can't read" do
       _(-> { BPMN.new(sources("0 0 * * *")).start }).must_raise ExecutionError
+      _(-> { BPMN.new(sources("0 0 25 * * *")).start }).must_raise ExecutionError
+    end
+
+    # Zeebe takes Spring's cron expressions, with seconds, in a timer cycle.
+    describe "a cron expression" do
+      it "should fire at each time it names, without end" do
+        execution = start(sources("0 0 9 * * MON-FRI")) # 2026-01-01 12:00 is a Thursday
+        _(execution.child_by_step_id("Nag").timer_expires_at).must_equal Time.utc(2026, 1, 2, 9)
+        check(execution, Time.utc(2026, 1, 2, 9, 0, 1))
+        _(execution.children_by_step_id("Nag").find(&:waiting?).timer_expires_at).must_equal Time.utc(2026, 1, 5, 9)
+        check(execution, Time.utc(2026, 1, 5, 9, 0, 1))
+        _(fired(execution, "Nag")).must_equal 2
+      end
+
+      it "should keep its place through serialization" do
+        execution = start(sources("0 */30 * * * *"))
+        check(execution, started + 31.minutes)
+        restored = BPMN.new(sources("0 */30 * * * *")).restore(execution.serialize)
+        _(restored.children_by_step_id("Nag").find(&:waiting?).timer_expires_at).must_equal started + 60.minutes
+      end
+
+      it "should start a process on a timer start event" do
+        xml = sources("R/PT1H").sub(%(<bpmn:startEvent id="Start">), %(<bpmn:startEvent id="Start"><bpmn:timerEventDefinition><bpmn:timeCycle>0 0 6 L * ?</bpmn:timeCycle></bpmn:timerEventDefinition>))
+        _(BPMN.new(xml).next_timer_start_at(after: started)).must_equal Time.utc(2026, 1, 31, 6)
+      end
     end
   end
 end

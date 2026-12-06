@@ -177,16 +177,22 @@ module BPMN
     end
 
     # An ISO 8601 repeating interval: R<count>/<duration>, or
-    # R<count>/<start>/<duration>. No count repeats without end.
+    # R<count>/<start>/<duration>. No count repeats without end. A cycle can
+    # also be a cron expression (see BPMN::Cron), which repeats without end.
     CYCLE = %r{\AR(\d*)/(?:([^/]+)/)?(P[^/]+)\z}
 
     def execute(execution)
       return unless execution.step.catching?
 
       if time_cycle
-        count, start, interval = cycle(execution)
-        execution.timer_expires_at = start || Time.current + interval
-        execution.timer_cycles_left = count && count - 1
+        cycle = cycle(execution)
+        if cycle.is_a?(Cron)
+          execution.timer_expires_at = cycle.next_after(Time.current)
+        else
+          count, start, interval = cycle
+          execution.timer_expires_at = start || Time.current + interval
+          execution.timer_cycles_left = count && count - 1
+        end
       else
         execution.timer_expires_at = time_due(execution)
       end
@@ -200,8 +206,13 @@ module BPMN
     # Sets a timer armed again after `previous` fired: due an interval after
     # it, with one firing fewer left.
     def repeat(previous, rearmed)
-      rearmed.timer_expires_at = previous.timer_expires_at + cycle(previous)[2]
-      rearmed.timer_cycles_left = previous.timer_cycles_left && previous.timer_cycles_left - 1
+      cycle = cycle(previous)
+      if cycle.is_a?(Cron)
+        rearmed.timer_expires_at = cycle.next_after(previous.timer_expires_at)
+      else
+        rearmed.timer_expires_at = previous.timer_expires_at + cycle[2]
+        rearmed.timer_cycles_left = previous.timer_cycles_left && previous.timer_cycles_left - 1
+      end
     end
 
     # For a timer start event, which nothing waits on: the first time it
@@ -212,7 +223,10 @@ module BPMN
     def next_start_after(time, deployed_at: nil)
       evaluate = ->(expression) { BPMN.evaluate(expression, variables: {}) }
       if time_cycle
-        count, start, interval = parse_cycle(evaluate.(time_cycle))
+        cycle = parse_cycle(evaluate.(time_cycle))
+        return cycle.next_after(time) if cycle.is_a?(Cron)
+
+        count, start, interval = cycle
         first = start || anchor(deployed_at) + interval
         next_firing(first, interval, count, time)
       elsif time_date
@@ -250,16 +264,20 @@ module BPMN
       deployed_at or raise ArgumentError, "deployed_at is needed for a timer start event with a duration, or a cycle without a start."
     end
 
-    # The cycle's count (nil without end), start time (or nil) and interval.
+    # The cycle: a Cron, or its count (nil without end), start time (or
+    # nil) and interval.
     def cycle(execution)
       parse_cycle(execution.evaluate_expression(time_cycle), execution: execution)
     end
 
-    # Cron expressions aren't supported.
     def parse_cycle(value, execution: nil)
       text = value.to_s.strip
-      match = CYCLE.match(text) or raise ExecutionError.new("Timer cycle #{text.inspect} is not an ISO 8601 repeating interval such as R3/PT10M.", execution: execution)
+      return Cron.new(text) if Cron.cron?(text)
+
+      match = CYCLE.match(text) or raise ExecutionError.new("Timer cycle #{text.inspect} is neither an ISO 8601 repeating interval such as R3/PT10M nor a cron expression such as 0 0 9 * * MON-FRI.", execution: execution)
       [match[1].presence&.to_i, match[2] && Time.parse(match[2]), ActiveSupport::Duration.parse(match[3])]
+    rescue Cron::Invalid => e
+      raise ExecutionError.new("Timer cycle #{e.message}.", execution: execution)
     end
 
     # The first of the firings `first`, `first + interval`, ... (`count` of

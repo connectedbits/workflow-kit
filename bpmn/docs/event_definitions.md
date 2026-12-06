@@ -80,7 +80,12 @@ An ISO 8601 repeating interval: `R3/PT10M` fires three times, ten minutes
 apart; `R/PT1H` fires every hour without end; `R2/2030-01-02T09:00:00Z/P1D`
 starts at a given time. A non-interrupting boundary event or event
 subprocess fires on each repetition while its scope is active; any other
-timer fires once, at the first. Cron expressions aren't supported.
+timer fires once, at the first.
+
+A cycle can also be a cron expression, as Zeebe takes them: Spring's six
+fields, seconds first (`0 0 9 * * MON-FRI` is 9:00 each weekday). It repeats
+without end, in UTC. Spring's `L`, `W` and `#` forms and the `@daily`-style
+macros work; when both day fields are given, a day must match both.
 
 A date, duration or cycle can also be a FEEL expression starting with `=`,
 such as `=duration(wait)`.
