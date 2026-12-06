@@ -70,6 +70,10 @@ module FEEL
       AST::AdditiveOperation.new(head, Array(tail))
     }
 
+    rule(between_value: simple(:value), between_low: simple(:low), between_high: simple(:high)) {
+      AST::Between.new(value, low, high)
+    }
+
     # Comparison
     rule(cmp_left: simple(:left), cmp_op: simple(:op), cmp_right: simple(:right)) {
       AST::Comparison.new(left, op.to_s, right)

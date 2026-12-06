@@ -452,9 +452,11 @@ module FEEL
       end
 
       def eval(context = {})
-        left_val = @left.eval(context)
-        right_val = @right.eval(context)
-        case @operator
+        Comparison.compare(@operator, @left.eval(context), @right.eval(context))
+      end
+
+      def self.compare(operator, left_val, right_val)
+        case operator
         when "<"
           return nil if left_val.nil? || right_val.nil?
           left_val < right_val
@@ -495,6 +497,28 @@ module FEEL
       end
     end
 
+    # `value between low and high` is `value >= low and value <= high`
+    # (DMN 1.5 grammar rule 49.b), with the value evaluated once.
+    class Between < Node
+      attr_reader :value, :low, :high
+
+      def initialize(value, low, high)
+        @value = value
+        @low = low
+        @high = high
+      end
+
+      def children
+        [value, low, high]
+      end
+
+      def eval(context = {})
+        value = @value.eval(context)
+        Conjunction.combine(Comparison.compare(">=", value, @low.eval(context)),
+          -> { Comparison.compare("<=", value, @high.eval(context)) })
+      end
+    end
+
     class Conjunction < Node
       attr_reader :head, :tail
 
@@ -508,9 +532,14 @@ module FEEL
       end
 
       def eval(context = {})
-        a = @head.eval(context)
+        Conjunction.combine(@head.eval(context), -> { @tail.eval(context) })
+      end
+
+      # Three-valued and: `tail` is a lambda, evaluated only when `a` isn't
+      # false.
+      def self.combine(a, tail)
         return false if a == false
-        b = @tail.eval(context)
+        b = tail.call
         return false if b == false
         # Anything that isn't a boolean (null, 5, "x") counts as null.
         a == true && b == true ? true : nil

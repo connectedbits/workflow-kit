@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: path expressions on any expression, e.g. `{a: 1}.a`, `(x).a.b`,
   `f(x).a.b` and `@"2020-03-04".month`. A path on a list of contexts maps
   over it, so `[{x: 1}, {x: 2}].x` is `[1, 2]`.
+- FEEL: `between`, e.g. `x between 1 and 10`, the same as
+  `x >= 1 and x <= 10`.
 - FEEL: named parameters, e.g. `substring(string: "foobar", start position: 3)`,
   in any order. Built-in functions use the parameter names of DMN 1.5
   section 10.3.4. Functions supplied from Ruby use their Ruby parameter names,
@@ -60,7 +62,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: the parser is now Parslet instead of Treetop, with parsing separate
   from evaluation.
 - FEEL: multi-word names end at a keyword (`and`, `or`, `in`, `instance`,
-  `return`, `satisfies`, `if`, `then`, `else`, `for`, `some`, `every`), so a
+  `return`, `satisfies`, `if`, `then`, `else`, `for`, `some`, `every`,
+  `between`), so a
   variable like `order and shipping` must now be written in backticks.
   Built-in and configured function names that contain a keyword, such as
   `get or else`, still work when called.

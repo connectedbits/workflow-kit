@@ -27,7 +27,7 @@ module FEEL
 
     # Keywords that end a multi-word name (and can't start one), so that
     # `a and b`, `x in y` and `for i in xs return i` don't read as one name.
-    KEYWORDS = %w[and or in instance return satisfies if then else for some every].freeze
+    KEYWORDS = %w[and or in instance return satisfies if then else for some every between].freeze
 
     rule(:keyword) {
       # The boundary check sits inside each alternative so `in` failing on
@@ -282,8 +282,15 @@ module FEEL
     }
 
     # Boolean operators
+    # DMN 1.5 grammar rule 49.b.
+    rule(:between_expression) {
+      comparison_operand.as(:between_value) >> spaces >> kw("between") >> spaces >>
+      comparison_operand.as(:between_low) >> spaces >> kw("and") >> spaces >>
+      comparison_operand.as(:between_high)
+    }
+
     rule(:expression_no_bool) {
-      in_expression | comparison | arithmetic_expression | simple_value |
+      in_expression | between_expression | comparison | arithmetic_expression | simple_value |
       str("(") >> spaces >> expression >> spaces >> str(")")
     }
 
@@ -368,6 +375,7 @@ module FEEL
       if_expression |
       disjunction | conjunction |
       in_expression |
+      between_expression |
       comparison |
       arithmetic_expression |
       boxed_expression |
