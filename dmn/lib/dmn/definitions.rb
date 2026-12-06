@@ -6,12 +6,9 @@ module DMN
     attr_reader :decisions
 
     def self.from_xml(xml)
-      XmlHasher.configure do |config|
-        config.snakecase = true
-        config.ignore_namespaces = true
-        config.string_keys = false
-      end
-      json = XmlHasher.parse(xml)
+      # Our own parser: XmlHasher.configure changes the settings of every
+      # XmlHasher user, and has no effect after XmlHasher's first parse.
+      json = XmlHasher::Parser.new(snakecase: true, ignore_namespaces: true, string_keys: false).parse(xml)
       Definitions.from_json(json[:definitions])
     end
 

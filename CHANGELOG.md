@@ -127,6 +127,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - DMN: `DMN.decide(..., definitions_json:)` and `DMN.definitions_from_json`
   read the hash `Definitions#as_json` writes, including its string-keyed
   form after `JSON.generate` and `JSON.parse`.
+- DMN and BPMN: reading XML no longer changes XmlHasher's global settings,
+  and no longer depends on them. XmlHasher keeps the settings of its first
+  parse, so an application that used XmlHasher with other settings first
+  made DMN and BPMN misread their XML.
 
 ## [0.5.0] - 2026-05-13
 
