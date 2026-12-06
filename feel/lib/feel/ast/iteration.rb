@@ -91,7 +91,7 @@ module FEEL
         return nil unless values.is_a?(Array)
 
         values.each do |value|
-          inner_ctx = context.merge(var_name => value, var_name.to_sym => value)
+          inner_ctx = context.merge(var_name => value)
           if index < @iterators.length - 1
             return nil if iterate(inner_ctx, index + 1, results).nil?
           else
@@ -131,14 +131,14 @@ module FEEL
 
         if index < iterators.length - 1
           values.flat_map do |value|
-            inner_ctx = context.merge(var_name => value, var_name.to_sym => value)
+            inner_ctx = context.merge(var_name => value)
             result = collect_results(inner_ctx, iterators, index + 1)
             return nil if result.nil?
             result
           end
         else
           values.map do |value|
-            inner_ctx = context.merge(var_name => value, var_name.to_sym => value)
+            inner_ctx = context.merge(var_name => value)
             @expression.eval(inner_ctx)
           end
         end

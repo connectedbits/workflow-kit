@@ -12,7 +12,7 @@ module FEEL
     attr_reader :ruby_values
 
     def initialize
-      @functions = HashWithIndifferentAccess.new
+      @functions = {}
       @strict = false
       @ruby_values = :feel
     end

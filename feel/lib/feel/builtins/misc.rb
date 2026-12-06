@@ -10,7 +10,7 @@ module FEEL
     define("get or else", :any, :any) { |value, default| value.nil? ? default : value }
 
     # 10.3.4.11 Miscellaneous functions
-    define("now") { DateAndTime.from_ruby(Time.current.to_datetime) }
-    define("today") { Date.today }
+    define("now") { DateAndTime.from_ruby(FEEL.now.to_datetime) }
+    define("today") { FEEL.now.to_date }
   end
 end

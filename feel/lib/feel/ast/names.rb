@@ -38,10 +38,10 @@ module FEEL
 
       def context_get(context, key, root: :nil)
         root = context if root == :nil
-        if context.key?(key.to_sym)
-          context[key.to_sym]
-        elsif context.key?(key)
+        if context.key?(key)
           context[key]
+        elsif context.key?(key.to_sym)
+          context[key.to_sym]
         else
           raise_evaluation_error(@text, root) if FEEL.config.strict
           nil
@@ -70,7 +70,7 @@ module FEEL
         # The expression is an index if it is a number for the first item
         # (or, for an empty list, with no item).
         first = items.empty? ? number_or_nil { @expression.eval(context) } : @expression.eval(item_scope(context, items.first))
-        return index(value, items, first) if first.is_a?(Numeric) && !first.is_a?(ActiveSupport::Duration)
+        return index(value, items, first) if first.is_a?(Numeric) && !Value::ACTIVE_SUPPORT_DURATION.(first)
 
         items.select { |item| @expression.eval(item_scope(context, item)) == true }
       end
@@ -81,8 +81,8 @@ module FEEL
       # entries when it is a context, so `[{x: 1}][x = 1]` works and a
       # context with an `item` entry keeps it.
       def item_scope(context, item)
-        scope = context.merge("item" => item, item: item)
-        item.is_a?(Hash) ? scope.merge(item) : scope
+        scope = context.merge("item" => item)
+        item.is_a?(Hash) ? scope.merge(item.transform_keys(&:to_s)) : scope
       end
 
       # 1 is the first item, -1 the last; anything else out of range is null.

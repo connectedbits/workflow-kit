@@ -4,6 +4,9 @@ module FEEL
   # Values crossing between Ruby and FEEL: what Ruby gives an expression,
   # and what an expression gives back.
   module Value
+    # Matches an ActiveSupport::Duration, when the app has ActiveSupport.
+    ACTIVE_SUPPORT_DURATION = ->(value) { defined?(ActiveSupport::Duration) ? value.is_a?(ActiveSupport::Duration) : false }
+
     module_function
 
     # A value for Ruby, also inside lists and contexts: a BigDecimal is an
@@ -36,8 +39,8 @@ module FEEL
       when ::Range then FEEL::Range.from_ruby(value).map_endpoints { |endpoint| from_ruby(endpoint) }
       when Hash then value.transform_values { |item| from_ruby(item) }
       when Array then value.map { |item| from_ruby(item) }
-      when ActiveSupport::TimeWithZone, ::Time, ::DateTime then DateAndTime.from_ruby(value)
-      when ActiveSupport::Duration then Duration.from_ruby(value)
+      when ::Time, ::DateTime then DateAndTime.from_ruby(value) # a TimeWithZone is a Time
+      when ACTIVE_SUPPORT_DURATION then Duration.from_ruby(value)
       else value
       end
     end

@@ -60,8 +60,9 @@ module FEEL
       end
 
       def eval(context = {})
-        fn = context[@fn_name.to_sym]
-        fn ||= @path.eval(context) if @path && !context.key?(@fn_name.to_sym)
+        key = [@fn_name, @fn_name.to_sym].find { |name| context.key?(name) }
+        fn = context[key] if key
+        fn ||= @path.eval(context) if @path && !key
 
         unless fn
           raise_evaluation_error(@fn_name, context) if FEEL.config.strict

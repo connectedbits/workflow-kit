@@ -57,6 +57,16 @@ module FEEL
         _(evaluate("[{item: 1}, {item: 5}][item > 2]")).must_equal [{ "item" => 5 }]
       end
 
+      it "should prefer the item's entry to a variable named by a Symbol" do
+        _(evaluate("l[a > 1]", l: [{ a: 1 }, { a: 2 }], a: 0)).must_equal [{ a: 2 }]
+      end
+
+      it "should let a name it binds hide a variable named by a Symbol" do
+        _(evaluate("for x in [1, 2] return x", x: 9)).must_equal [1, 2]
+        _(evaluate("(function(x) x + 1)(1)", x: 9)).must_equal 2
+        _(evaluate("some x in [1] satisfies x = 1", x: 9)).must_equal true
+      end
+
       it "should see the variables around it" do
         _(evaluate("l[item > n]", l: [1, 2, 3], n: 2)).must_equal [3]
       end

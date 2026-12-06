@@ -98,15 +98,17 @@ module FEEL
       return table if cached_key == key
 
       custom = custom.transform_values { |function| Value.function_from_ruby(function) }
-      table = ActiveSupport::HashWithIndifferentAccess.new(builtin_functions.merge(custom)).freeze
+      table = builtin_functions.merge(custom.transform_keys(&:to_s)).freeze
       @functions = [key, table]
       table
     end
 
     # The names an expression sees: the functions, then the variables. Ruby
     # procs, ranges and temporal values become FEEL ones.
+    # Names are strings in FEEL; a variable named by a Symbol is named by
+    # its String.
     def scope(variables)
-      functions.merge(variables.to_h.transform_values { |value| Value.from_ruby(value) })
+      functions.merge(variables.to_h { |name, value| [name.is_a?(Symbol) ? name.to_s : name, Value.from_ruby(value)] })
     end
 
     def parse(scope_names)
@@ -173,7 +175,7 @@ module FEEL
     # The built-in functions (see FEEL::Builtins), built once: they keep no
     # state.
     def self.builtin_functions
-      @builtin_functions ||= HashWithIndifferentAccess.new(Builtins.functions).freeze
+      @builtin_functions ||= Builtins.functions.transform_keys(&:to_s).freeze
     end
 
     def as_json

@@ -259,10 +259,21 @@ module FEEL
       # At its own offset: ActiveSupport before 8 makes DateTime#to_time local.
       value = value.to_time.getlocal((value.offset * 86_400).to_i) if value.is_a?(::DateTime)
       second = Number.result(value.sec + Number.decimal(value.subsec))
-      zone = value.is_a?(ActiveSupport::TimeWithZone) ? value.time_zone.tzinfo.name : nil
+      zone = zone_id(value)
       time = TimeOfDay.new(value.hour, value.min, second, zone ? nil : value.utc_offset, zone)
       new(Date.new(value.year, value.month, value.day), time)
     end
+
+    # The zone ID of a Time in a zone: a TimeWithZone's, or a TZInfo zone's
+    # (see #to_time). Nil for one at an offset.
+    def self.zone_id(time)
+      if defined?(ActiveSupport::TimeWithZone) && time.is_a?(ActiveSupport::TimeWithZone)
+        time.time_zone.tzinfo.name
+      elsif time.zone.respond_to?(:identifier)
+        time.zone.identifier
+      end
+    end
+    private_class_method :zone_id
 
     # From local seconds since the epoch, with the offset and zone given.
     def self.from_local_seconds(seconds, offset = nil, zone = nil)

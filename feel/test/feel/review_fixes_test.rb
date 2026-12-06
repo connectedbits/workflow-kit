@@ -72,7 +72,7 @@ end
 
 module FEEL
   describe "configured functions" do
-    after { FEEL.config.functions = HashWithIndifferentAccess.new }
+    after { FEEL.config.functions = {} }
 
     it "should see a change to them, even one made in place" do
       FEEL.config.functions = { "twice" => ->(x) { x * 2 } }

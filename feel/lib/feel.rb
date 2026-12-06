@@ -2,12 +2,12 @@
 
 require_relative "feel/version"
 
-require "logger" # Required for Rails 7.0 and below compatibility, see https://github.com/rails/rails/commit/0f5e7a66143
-require "active_support"
-require "active_support/time"
-require "active_support/core_ext/hash/indifferent_access"
-
+require "bigdecimal"
+require "date"
+require "json"
 require "parslet"
+require "time"
+require "tzinfo"
 
 module FEEL
   class SyntaxError < StandardError; end
@@ -17,6 +17,12 @@ module FEEL
   # such as DMN item definitions (see AST::TypeExpression). A FEEL name
   # cannot contain the colon, so it is never a variable.
   TYPES = "feel:types"
+
+  # The time now: ActiveSupport's Time.current, in the app's Time.zone, when
+  # the app has it.
+  def self.now
+    ::Time.respond_to?(:current) ? ::Time.current : ::Time.now
+  end
 end
 
 require "feel/configuration"

@@ -29,7 +29,7 @@ module FEEL
       when nil then :null
       when true, false then :boolean
       when Duration then value.years_months? ? :years_and_months_duration : :days_and_time_duration
-      when ActiveSupport::Duration then nil # converted on the way in (see Value.from_ruby)
+      when Value::ACTIVE_SUPPORT_DURATION then nil # converted on the way in (see Value.from_ruby)
       when Numeric then :number
       when String then :string
       when DateAndTime then :date_and_time

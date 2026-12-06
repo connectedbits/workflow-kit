@@ -25,7 +25,6 @@ module FEEL
       scope = @scope.dup
       @names.zip(args) do |name, value|
         scope[name] = value
-        scope[name.to_sym] = value
       end
       @body.eval(scope)
     end

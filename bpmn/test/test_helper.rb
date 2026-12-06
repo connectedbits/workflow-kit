@@ -17,6 +17,9 @@ require "minitest/spec"
 require "minitest/focus"
 require "pry"
 require_relative "../lib/bpmn"
+# The tests use ActiveSupport (travel_to, 1.day, TimeWithZone); the gem doesn't.
+require "active_support"
+require "active_support/time"
 require "active_support/testing/time_helpers"
 
 Time.zone_default = Time.find_zone!("UTC")

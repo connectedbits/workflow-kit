@@ -1741,6 +1741,14 @@ module FEEL
           _(LiteralExpression.new(text: "today()").evaluate).must_be_kind_of Date
         end
 
+        it "should eval today in the app's zone, as now does" do
+          Time.use_zone("Pacific/Auckland") do
+            travel_to Time.utc(2024, 3, 15, 20, 0, 0) do
+              _(LiteralExpression.new(text: "today()").evaluate).must_equal Date.new(2024, 3, 16)
+            end
+          end
+        end
+
         it "should eval day of week" do
           _(LiteralExpression.new(text: 'day of week(date("1963-01-01"))').evaluate).must_equal "Tuesday"
           _(LiteralExpression.new(text: "day of week(null)").evaluate).must_be_nil

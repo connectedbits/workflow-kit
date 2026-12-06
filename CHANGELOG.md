@@ -209,6 +209,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   variable is now ISO 8601 text (`"PT1H"`), where ActiveSupport's was its
   seconds. `DateAndTime#to_ruby` and `Duration#to_ruby` are now
   `#to_active_support`.
+- FEEL: no longer depends on ActiveSupport; it needs `tzinfo` (2.x) for zone
+  IDs. It still takes ActiveSupport's values in when they're loaded, and
+  `now()` and `today()` follow `Time.current` (the app's `Time.zone`) when
+  ActiveSupport is there. `FEEL.config.functions` is a plain Hash; its names
+  may be Strings or Symbols.
 - The gems use plain Ruby for what ActiveSupport's core extensions did
   (`present?`, `blank?`, `Array.wrap`, `index_by`, `underscore`, ...), and
   load only the ActiveSupport they still need: durations, times and zones,
