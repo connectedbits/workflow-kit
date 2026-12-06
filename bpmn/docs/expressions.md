@@ -13,7 +13,7 @@ Required Expressions:
 
 Optional Expressions (conditions can be used in place of a static value):
 - Call activity: process id
-- Timer catch event: date or duration (cycles are not yet implemented)
+- Timer catch event: date, duration or cycle
 - Message catch event/receive task: message name (not yet implemented) 
 - Service task: job type, job retries (not yet implemented) 
 

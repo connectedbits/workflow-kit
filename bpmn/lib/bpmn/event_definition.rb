@@ -176,17 +176,38 @@ module BPMN
       @time_cycle = attributes[:time_cycle]
     end
 
+    # An ISO 8601 repeating interval: R<count>/<duration>, or
+    # R<count>/<start>/<duration>. No count repeats without end.
+    CYCLE = %r{\AR(\d*)/(?:([^/]+)/)?(P[^/]+)\z}
+
     def execute(execution)
-      if execution.step.is_catching?
+      return unless execution.step.is_catching?
+
+      if time_cycle
+        count, start, interval = cycle(execution)
+        execution.timer_expires_at = start || Time.current + interval
+        execution.timer_cycles_left = count && count - 1
+      else
         execution.timer_expires_at = time_due(execution)
       end
+    end
+
+    # True when a cycle timer that just fired has firings left.
+    def repeats?(execution)
+      time_cycle.present? && (execution.timer_cycles_left.nil? || execution.timer_cycles_left.positive?)
+    end
+
+    # Sets a timer armed again after `previous` fired: due an interval after
+    # it, with one firing fewer left.
+    def repeat(previous, rearmed)
+      rearmed.timer_expires_at = previous.timer_expires_at + cycle(previous)[2]
+      rearmed.timer_cycles_left = previous.timer_cycles_left && previous.timer_cycles_left - 1
     end
 
     private
 
     # When the timer is due. A date is ISO 8601 and a duration is an ISO
     # 8601 duration, or either is a FEEL expression starting with "=".
-    # Cycles aren't supported yet: such a timer is due at once.
     def time_due(execution)
       if time_date
         date = execution.evaluate_expression(time_date)
@@ -197,6 +218,14 @@ module BPMN
       else
         Time.current
       end
+    end
+
+    # The cycle's count (nil without end), start time (or nil) and interval.
+    # Cron expressions aren't supported.
+    def cycle(execution)
+      text = execution.evaluate_expression(time_cycle).to_s.strip
+      match = CYCLE.match(text) or raise ExecutionError.new("Timer cycle #{text.inspect} is not an ISO 8601 repeating interval such as R3/PT10M.", execution: execution)
+      [match[1].presence&.to_i, match[2] && Time.parse(match[2]), ActiveSupport::Duration.parse(match[3])]
     end
   end
 end

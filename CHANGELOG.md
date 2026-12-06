@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- BPMN: timer cycles, ISO 8601 repeating intervals as in Zeebe
+  (`R3/PT10M`, `R/PT1H` without end, `R2/2030-01-01T09:00:00Z/P1D`). A
+  non-interrupting boundary event or event subprocess with one fires
+  that many times, an interval apart, while its scope is active; other
+  timers fire at the first. Cron cycles raise ExecutionError.
 - BPMN: event subprocesses (`triggeredByEvent="true"`), started by a
   message, timer, signal, error, escalation or conditional start event
   while their scope is active, interrupting or not. See

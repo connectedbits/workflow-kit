@@ -53,4 +53,22 @@ Example (timer will expire in 4 days):
 </bpmn:timerEventDefinition>
 ```
 
+### Time Date
+
+When the timer fires, as an ISO 8601 date and time: `2030-01-02T09:00:00Z`.
+
+### Time Cycle
+
+An ISO 8601 repeating interval: `R3/PT10M` fires three times, ten minutes
+apart; `R/PT1H` fires every hour without end; `R2/2030-01-02T09:00:00Z/P1D`
+starts at a given time. A non-interrupting boundary event or event
+subprocess fires on each repetition while its scope is active; any other
+timer fires once, at the first. Cron expressions aren't supported.
+
+A date, duration or cycle can also be a FEEL expression starting with `=`,
+such as `=duration(wait)`.
+
+Expired timers fire when the host calls `execution.check_expired_timers`;
+`execution.next_timer_expires_at` says when to call it next.
+
 [source](../lib/bpmn/event_definition.rb) | [tests](../test/bpmn/event_definition_test.rb)

@@ -150,7 +150,8 @@ module BPMN
 
     # Its trigger starts the event subprocess. An interrupting one first ends
     # everything else in the scope; a non-interrupting one runs alongside,
-    # and arms again unless it's a timer, which fires once.
+    # and arms again, unless it's a timer that isn't a cycle with firings
+    # left.
     def signal(execution)
       scope = execution.parent
       scope.children.each { |child| child.terminate unless child.equal?(execution) || child.ended? } if is_interrupting
@@ -160,7 +161,7 @@ module BPMN
         scope.children.push sub_process
         sub_process.start
       end
-      rearm(execution) unless is_interrupting || is_timer?
+      rearm(execution) unless is_interrupting || (is_timer? && !timer_event_definition.repeats?(execution))
     end
 
     private
@@ -170,6 +171,7 @@ module BPMN
 
       rearmed = execution.parent.arm(self)
       rearmed.condition_disarmed = true if is_conditional?
+      timer_event_definition.repeat(execution, rearmed) if is_timer?
     end
   end
 
@@ -242,21 +244,25 @@ module BPMN
       execution.status = "started"
       execution.attached_to.terminate if cancel_activity
       leave(execution)
-      rearm(execution) if is_conditional? && !cancel_activity
+      rearm(execution) if !cancel_activity && (is_conditional? || timer_event_definition&.repeats?(execution))
     end
 
     private
 
     # A non-interrupting conditional boundary event fires again each time its
     # condition turns from false to true while its host is active. The fresh
-    # execution starts disarmed: it arms once the condition is false.
+    # execution starts disarmed: it arms once the condition is false. A cycle
+    # timer fires again an interval later.
     def rearm(execution)
       host = execution.attached_to
       return if host.nil? || host.ended?
 
       execution.parent.execute_step(self, attached_to: host)
       rearmed = execution.parent.children.reverse.find { |child| child.step.id == id && child.waiting? }
-      rearmed.condition_disarmed = true if rearmed
+      return unless rearmed
+
+      rearmed.condition_disarmed = true if is_conditional?
+      timer_event_definition.repeat(execution, rearmed) if is_timer?
     end
   end
 
