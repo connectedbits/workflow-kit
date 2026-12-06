@@ -83,11 +83,16 @@ module FEEL
       index == args.size ? converted : nil
     end
 
+    # Parameter types of a single value, which no list fits.
+    SINGLE_TYPES = %i[number integer string string_or_null boolean context function range number_or_duration date].freeze
+
     # The value for a parameter of the type, or :invalid. A value that isn't
-    # a list is a list of one where a list is expected (DMN 1.5 section
-    # 10.3.2.9.4, "to singleton list"). Null fits only `any`, and the
-    # `*_or_null` types.
+    # a list is a list of one where a list is expected, and a list of one is
+    # its item where a single value is (DMN 1.5 section 10.3.2.9.4, "to
+    # singleton list" and "from singleton list"). Null fits only `any`, and
+    # the `*_or_null` types.
     def convert(type, value)
+      value = value.first if value.is_a?(Array) && value.size == 1 && SINGLE_TYPES.include?(type)
       return :invalid unless type.to_s.end_with?("_or_null") || type == :any || !value.nil?
 
       fits = case type

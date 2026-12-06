@@ -62,6 +62,20 @@ module DMN
     end
 
     describe :evaluate do
+      it "should follow hrefs that name the model's namespace" do
+        definitions = Definitions.from_xml(<<~XML)
+          <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="d" name="d" namespace="http://example.com/m">
+            <decision id="a" name="a"><variable name="a"/><literalExpression><text>1</text></literalExpression></decision>
+            <decision id="b" name="b">
+              <variable name="b"/>
+              <informationRequirement><requiredDecision href="http://example.com/m#a"/></informationRequirement>
+              <literalExpression><text>a + 1</text></literalExpression>
+            </decision>
+          </definitions>
+        XML
+        _(definitions.evaluate("b")).must_equal({ "b" => 2 })
+      end
+
       it "should evaluate decisions with dependencies" do
         definitions = Definitions.from_xml(fixture_source("test.dmn"))
         variables = {

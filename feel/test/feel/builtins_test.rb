@@ -27,6 +27,12 @@ module FEEL
         _(evaluate("concatenate([1], 2)")).must_equal [1, 2]
       end
 
+      it "should take a list of one as its item where a single value is expected" do
+        _(evaluate('contains(["foobar"], "of")')).must_equal false
+        _(evaluate('upper case(["bob"])')).must_equal "BOB"
+        _(evaluate('upper case(["a", "b"])')).must_be_nil
+      end
+
       it "should truncate positions, lengths and scales" do
         _(evaluate('substring("foobar", 3, 3.8)')).must_equal "oba"
         _(evaluate("decimal(1/3, 2.5)")).must_equal 0.33

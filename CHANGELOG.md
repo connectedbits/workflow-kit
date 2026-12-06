@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- FEEL: a built-in function takes a singleton list as its item where it
+  expects a single value: `upper case(["bob"])` is `"BOB"`.
+- DMN: an href may name the model's namespace before the `#`, as in
+  `http://example.com/model#decision`.
 - FEEL: a name in scope that contains a name symbol, like `decision A
   2.1`, `Person's age` or a parameter named `Person.Gender`, is read whole,
   as names containing a keyword already were. A function inside a context
@@ -18,9 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the decision, context entry, expression, parameter or function result it
   is bound to, by DMN 1.5's implicit conversions: a single value to a
   singleton list and back, and a date to a date and time. A value that
-  still doesn't conform is null, and a business knowledge model given an
-  argument that doesn't is not called. `instance of` knows the item
-  definitions, and a business knowledge model can be evaluated by name.
+  still doesn't conform is null, and a business knowledge model or
+  decision service given an argument that doesn't is not called.
+  `instance of` knows the item definitions, and a business knowledge
+  model can be evaluated by name.
 - FEEL: a function's arguments are converted to its parameters' types the
   same way. `instance of` looks up a type it doesn't know in the scope
   under `FEEL::TYPES`, and `FEEL::AST::TypeExpression` parses a type and

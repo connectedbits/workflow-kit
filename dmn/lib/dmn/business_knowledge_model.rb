@@ -67,7 +67,7 @@ module DMN
     def self.from_json(json)
       json ||= {}
       ids = lambda do |plural, singular|
-        Array.wrap(json[plural] || json[singular]).map { |ref| ref.is_a?(Hash) ? ref[:href].to_s.delete_prefix("#") : ref }
+        Array.wrap(json[plural] || json[singular]).map { |ref| ref.is_a?(Hash) ? InformationRequirement.href_id(ref[:href].to_s) : ref }
       end
       new(id: json[:id], name: json[:name], type_ref: json[:type_ref] || json.dig(:variable, :type_ref),
           output_decision_ids: ids.call(:output_decision_ids, :output_decision),
@@ -99,8 +99,9 @@ module DMN
     end
 
     # The service as a function of its parameters, for decisions in the
-    # model that invoke it, and for calling it directly. An argument that
-    # can't be converted to its parameter's type is null.
+    # model that invoke it, and for calling it directly. If an argument
+    # can't be converted to its parameter's type, the service isn't called:
+    # its value is null.
     class Function
       attr_reader :names
 
@@ -116,8 +117,10 @@ module DMN
         return nil unless args.size == @names.size
 
         types = @functions[FEEL::TYPES]
-        args = @type_refs.zip(args).map { |type_ref, value| types.coerce(value, type_ref) }
-        result = @definitions.call_service(@service, Expression.scope(@functions, @names.zip(args).to_h))
+        coerced = @type_refs.zip(args).map { |type_ref, value| types.coerce(value, type_ref) }
+        return nil if coerced.zip(args).any? { |converted, value| converted.nil? && !value.nil? }
+
+        result = @definitions.call_service(@service, Expression.scope(@functions, @names.zip(coerced).to_h))
         types.coerce(result, types.function_output(@service.type_ref))
       end
 

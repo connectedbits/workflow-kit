@@ -220,6 +220,16 @@ module DMN
         _(typed("Any", "half(0)", bkm)).must_be_nil
       end
 
+      it "should not call a decision service with an argument it can't convert" do
+        service = <<~XML
+          <inputData id="i" name="n"><variable name="n" typeRef="number"/></inputData>
+          <decision id="d" name="d"><variable name="d"/>#{literal("if n = null then \"called\" else n")}</decision>
+          <decisionService id="s" name="s"><outputDecision href="#d"/><inputData href="#i"/></decisionService>
+        XML
+        _(typed("Any", "s([5])", service)).must_equal 5
+        _(typed("Any", 's("5")', service)).must_be_nil
+      end
+
       it "should call a business knowledge model by name" do
         bkm = <<~XML
           <businessKnowledgeModel id="b" name="double">
