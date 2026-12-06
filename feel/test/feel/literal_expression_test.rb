@@ -1324,26 +1324,26 @@ module FEEL
       end
     end
 
-    describe :qualified_names do
+    describe :free_variables do
       it "should return an array variables used in an expression" do
-        _(LiteralExpression.new(text: "a + b").named_variables).must_equal %w[a b]
-        _(LiteralExpression.new(text: "person.income * person.age").named_variables).must_equal %w[person.income person.age]
+        _(LiteralExpression.new(text: "a + b").free_variables).must_equal %w[a b]
+        _(LiteralExpression.new(text: "person.income * person.age").free_variables).must_equal %w[person.income person.age]
       end
 
       it "should return an empty array when text is nil" do
-        _(LiteralExpression.new(text: nil).named_variables).must_equal []
-        _(LiteralExpression.new(text: nil).named_functions).must_equal []
+        _(LiteralExpression.new(text: nil).free_variables).must_equal []
+        _(LiteralExpression.new(text: nil).called_functions).must_equal []
       end
 
       it "should not include names the expression defines itself" do
-        _(LiteralExpression.new(text: "for i in xs return i * factor").named_variables).must_equal %w[xs factor]
-        _(LiteralExpression.new(text: "for i in xs, j in 1..i return j + partial").named_variables).must_equal %w[xs]
-        _(LiteralExpression.new(text: "some x in xs satisfies x > y").named_variables).must_equal %w[xs y]
-        _(LiteralExpression.new(text: "{a: 1, b: a + c}").named_variables).must_equal %w[c]
-        _(LiteralExpression.new(text: "xs[item > y]").named_variables).must_equal %w[xs y]
-        _(LiteralExpression.new(text: "xs[a > 1]").named_variables).must_equal %w[xs a]
-        _(LiteralExpression.new(text: "xs[sum(item) > 1]").named_functions).must_equal %w[sum]
-        _(UnaryTests.new(text: "count(?) > x").named_variables).must_equal %w[x]
+        _(LiteralExpression.new(text: "for i in xs return i * factor").free_variables).must_equal %w[xs factor]
+        _(LiteralExpression.new(text: "for i in xs, j in 1..i return j + partial").free_variables).must_equal %w[xs]
+        _(LiteralExpression.new(text: "some x in xs satisfies x > y").free_variables).must_equal %w[xs y]
+        _(LiteralExpression.new(text: "{a: 1, b: a + c}").free_variables).must_equal %w[c]
+        _(LiteralExpression.new(text: "xs[item > y]").free_variables).must_equal %w[xs y]
+        _(LiteralExpression.new(text: "xs[a > 1]").free_variables).must_equal %w[xs a]
+        _(LiteralExpression.new(text: "xs[sum(item) > 1]").called_functions).must_equal %w[sum]
+        _(UnaryTests.new(text: "count(?) > x").free_variables).must_equal %w[x]
       end
     end
 
@@ -1756,10 +1756,10 @@ module FEEL
       end
     end
 
-    describe :named_functions do
+    describe :called_functions do
       it "should name each function called, once" do
-        _(LiteralExpression.new(text: "sum([1]) + max(count([1]), sum([2]))").named_functions).must_equal %w[sum max count]
-        _(LiteralExpression.new(text: "").named_functions).must_equal []
+        _(LiteralExpression.new(text: "sum([1]) + max(count([1]), sum([2]))").called_functions).must_equal %w[sum max count]
+        _(LiteralExpression.new(text: "").called_functions).must_equal []
       end
     end
 

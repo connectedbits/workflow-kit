@@ -199,8 +199,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- FEEL: `named_variables` leaves out `?`, the special variable a unary test
-  binds to the value it tests: the caller never supplies it.
+- FEEL: `LiteralExpression#named_variables` is `#free_variables`, and
+  `#named_functions` is `#called_functions`. `free_variables` leaves out `?`,
+  the special variable a unary test binds to the value it tests: the caller
+  never supplies it.
 - BPMN: `Context#throw_message` reaches at most one instance of each
   process, as in Zeebe; it reached every instance waiting with the key.
 - BPMN: predicates drop their `is_` prefix: `automated?`, `manual?`,
@@ -327,7 +329,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- FEEL: `named_variables` and `named_functions` skipped everything inside a
+- FEEL: `free_variables` and `called_functions` skipped everything inside a
   filter (`xs[item > y]` gave only `xs`). A bare name in a filter is listed,
   as it may be a variable; `item` isn't.
 - FEEL: a string escape for half a UTF-16 surrogate pair (`"\uD83D"`), or a
@@ -430,7 +432,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: names that start with `not`, like `notes`, in unary tests.
 - FEEL: property access on a value that is already a date, e.g. `date(x).year`.
 - FEEL: extra whitespace inside multi-word names, e.g. `order  total`.
-- FEEL: `named_variables` leaves out names an expression defines itself, like
+- FEEL: `free_variables` leaves out names an expression defines itself, like
   `for` variables and context keys.
 - FEEL: arithmetic on mismatched types, e.g. `1 + "a"` or `true * 2`, and
   division by zero return null instead of raising. A duration can be added

@@ -112,7 +112,8 @@ module FEEL
       FEEL::Parser.parse(text, scope_names: scope_names)
     end
 
-    def named_functions
+    # The functions the expression calls, each once.
+    def called_functions
       return [] if text.blank?
       function_names = Set.new
       walk_tree = lambda do |node|
@@ -125,7 +126,10 @@ module FEEL
       function_names.to_a
     end
 
-    def named_variables
+    # The free variables: those the expression uses but doesn't define, so
+    # they must come from its scope. Names it binds itself (loop variables,
+    # context keys, a filter's `item`, a unary test's `?`) aren't listed.
+    def free_variables
       return [] if text.blank?
       qualified_names = Set.new
       # `bound` holds names the expression defines itself (loop variables,
