@@ -755,9 +755,9 @@ module FEEL
 
         it "should pick up functions configured after an earlier parse" do
           # Unknown, it reads as `is it` in `stock()`.
-          _(LiteralExpression.new(text: "is it in stock()").evaluate).must_be_nil
+          _(LiteralExpression.new(text: "is it in stock()").evaluate("is it": 1)).must_equal false
           FEEL.config.functions = { "is it in stock" => proc { true } }
-          _(LiteralExpression.new(text: "is it in stock()").evaluate).must_equal true
+          _(LiteralExpression.new(text: "is it in stock()").evaluate("is it": 1)).must_equal true
         end
 
         it "should keep ending other names at keywords" do

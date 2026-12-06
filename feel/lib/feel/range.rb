@@ -101,19 +101,9 @@ module FEEL
 
     private
 
-    # Like a comparison, `=` and `!=` are defined for null, and the others
-    # aren't.
+    # As a comparison: three-valued, and null for values that can't be compared.
     def compare(operator, left, right)
-      case operator
-      when "=" then left == right
-      when "!=" then left != right
-      else
-        return nil if left.nil? || right.nil?
-
-        left.public_send(operator, right)
-      end
-    rescue ArgumentError, NoMethodError
-      nil
+      AST::Comparison.compare(operator, left, right)
     end
   end
 end

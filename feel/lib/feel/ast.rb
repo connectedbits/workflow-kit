@@ -409,11 +409,55 @@ module FEEL
         when ">"
           return nil if left_val.nil? || right_val.nil?
           left_val > right_val
-        when "!=" then left_val != right_val
-        when "=" then left_val == right_val
+        when "!=" then { true => false, false => true }[equal(left_val, right_val)]
+        when "=" then equal(left_val, right_val)
         end
       end
       private_class_method :order
+
+      # FEEL equality (DMN 1.5 Tables 52 and 53): null equals only null, and
+      # values of different kinds, like 1 and "1" or a years and months and a
+      # days and time duration, are null. Lists and contexts are equal when
+      # their items are, three-valued.
+      def self.equal(left, right)
+        return left.nil? && right.nil? if left.nil? || right.nil?
+
+        kind = kind_of(left)
+        return nil unless kind == kind_of(right)
+
+        case kind
+        when :list
+          return false unless left.size == right.size
+
+          all_equal(left.zip(right))
+        when :context
+          left = left.to_h.transform_keys(&:to_s)
+          right = right.to_h.transform_keys(&:to_s)
+          return false unless left.keys.sort == right.keys.sort
+
+          all_equal(left.map { |key, value| [value, right[key]] })
+        else left == right
+        end
+      end
+
+      def self.all_equal(pairs)
+        results = pairs.map { |a, b| equal(a, b) }
+        return false if results.include?(false)
+
+        results.all?(true) ? true : nil
+      end
+      private_class_method :all_equal
+
+      def self.kind_of(value)
+        case value
+        when true, false then :boolean
+        when Array then :list
+        when Hash then :context
+        when FEEL::Range then :range
+        else Arithmetic.duration_kind(value) || Arithmetic.type_of(value) || (value.respond_to?(:call) ? :function : value.class)
+        end
+      end
+      private_class_method :kind_of
     end
 
     class Disjunction < Node
@@ -669,7 +713,6 @@ module FEEL
       # "no match".
       def eval(context = {})
         left_val = @left.eval(context)
-        return nil if left_val.nil?
         results = @tests.map { |test| test.eval(context).call(left_val) }
         return true if results.include?(true)
         return nil if results.any?(&:nil?)
@@ -942,10 +985,10 @@ module FEEL
     # (`x in [1, 2]`, `x in [[1..2], [5..6]]`).
     def self.matches?(input, endpoint)
       return endpoint.include?(input) == true if endpoint.is_a?(FEEL::Range)
-      return true if input == endpoint
+      return true if Comparison.equal(input, endpoint) == true
 
       endpoint.is_a?(Array) && endpoint.any? do |member|
-        member.is_a?(FEEL::Range) ? member.include?(input) == true : member == input
+        member.is_a?(FEEL::Range) ? member.include?(input) == true : Comparison.equal(member, input) == true
       end
     end
 

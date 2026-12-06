@@ -69,20 +69,8 @@ compliance-level-3/0040-singlenestedcontext/0040-singlenestedcontext-test-01#003
 compliance-level-3/0041-multiple-nestedcontext/0041-multiple-nestedcontext-test-01#001  # FAILURE: Boxed Context: expected 0.27786935494327668e4, got nil
 compliance-level-3/0041-multiple-nestedcontext/0041-multiple-nestedcontext-test-01#002  # FAILURE: Boxed Context: expected 0.5491175498364003e3, got nil
 compliance-level-3/0041-multiple-nestedcontext/0041-multiple-nestedcontext-test-01#003  # FAILURE: Boxed Context: expected 0.27581160998965915e4, got nil
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#boolean_008  # FAILURE: boolean_008: expected nil, got false
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#boolean_009  # FAILURE: boolean_009: expected nil, got false
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#number_007  # FAILURE: number_007: expected nil, got false
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#string_005  # FAILURE: string_005: expected nil, got false
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#list_016  # FAILURE: list_016: expected nil, got false
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#context_007  # FAILURE: context_007: expected nil, got false
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#date_004  # FAILURE: date_004: expected nil, got false
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#time_005  # FAILURE: time_005: expected true, got false
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#time_012  # FAILURE: time_012: expected nil, got false
 compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#datetime_003_a  # FAILURE: datetime_003_a: expected true, got false
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#datetime_011  # FAILURE: datetime_011: expected nil, got false
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#dt_duration_007  # FAILURE: dt_duration_007: expected nil, got false
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#ym_duration_006  # FAILURE: ym_duration_006: expected nil, got false
-compliance-level-3/0068-feel-equality/0068-feel-equality-test-01#ym_duration_008  # FAILURE: ym_duration_008: expected nil, got false
 compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#number_013  # FAILURE: number_013: expected true, got nil
 compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#string_013  # FAILURE: string_013: expected true, got nil
 compliance-level-3/0070-feel-instance-of/0070-feel-instance-of-test-01#list_013  # FAILURE: list_013: expected true, got nil

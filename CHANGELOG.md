@@ -98,6 +98,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- FEEL: `=` and `!=` between values of different kinds are null, as DMN 1.5
+  requires: `100 = "100"`, `true = 1`, `duration("P0D") = 0` and
+  `duration("P1Y") = duration("P365D")` were false. Lists and contexts are
+  equal when their items are, so `[1] = ["1"]` is null too. A unary test
+  that compares with a value of another kind doesn't match, as before.
+- FEEL: `null in [null]` is true and `null in [1]` false, as with `=`; an
+  `in` with a null on the left was always null.
 - FEEL: a time comes out as a `FEEL::TimeOfDay` (it was a Ruby `Time` on
   today's date), and a Ruby `Time` passed in is a date and time, as a
   `DateTime` is. Values inside lists and contexts are converted too. A
