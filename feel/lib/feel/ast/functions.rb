@@ -98,15 +98,16 @@ module FEEL
         arguments
       end
 
-      # The positional arguments, for the first of `signatures` that fits the
-      # names given, or nil (null) when none does; strict mode raises then.
-      def bind(signatures, context, function_name)
+      # Calls `function` with these arguments, by the first of `signatures`
+      # that fits the names given (see Parameters.call); null when none does,
+      # and strict mode raises then.
+      def call(function, signatures, context, function_name)
         values = @arguments.to_h { |argument| [argument.name, argument.value.eval(context)] }
-        args = Parameters.bind(signatures || [], values)
-        if args.nil? && FEEL.config.strict
+        signatures ||= []
+        if FEEL.config.strict && !Parameters.match(signatures, values)
           raise EvaluationError, "#{function_name} has no parameters named #{values.keys.join(", ")}"
         end
-        args
+        Parameters.call(function, signatures, values)
       end
     end
   end

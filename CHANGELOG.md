@@ -335,6 +335,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- FEEL: a built-in called with named arguments uses the overload of the
+  signature the names picked: `context put(key: ["y", "a"], ...)` is the
+  `key` form, so null, not the `keys` one (DMN TCK 1146).
 - FEEL: requires parslet 1.8 or later, not 2.0, which conflicted with gems
   that need parslet 1.x (such as rison 2.1). The suite passes on 1.8.2.
 - DMN: declares its dependency on ox, which it calls directly; it came in

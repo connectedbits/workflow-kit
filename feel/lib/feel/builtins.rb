@@ -48,7 +48,22 @@ module FEEL
       end
 
       def call(*args)
-        @overloads.each do |overload|
+        call_overloads(@overloads, args)
+      end
+
+      # A call whose named arguments bound to `signature` (parameter names):
+      # only the overloads whose block has those names apply, when any does.
+      def call_as(signature, *args)
+        named = @overloads.select do |overload|
+          overload.body.parameters.map { |_kind, name| name.to_s.tr("_", " ") } == signature
+        end
+        call_overloads(named.presence || @overloads, args)
+      end
+
+      private
+
+      def call_overloads(overloads, args)
+        overloads.each do |overload|
           converted = Builtins.bind(overload.types, args)
           next unless converted
 

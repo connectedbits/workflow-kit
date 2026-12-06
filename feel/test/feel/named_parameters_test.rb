@@ -26,6 +26,15 @@ module FEEL
         _(evaluate('upper case(string: "abc")')).must_equal "ABC"
       end
 
+      # The names pick the signature, and so the overload (DMN TCK 1146).
+      it "should call the overload of the signature the names bound to" do
+        _(evaluate('context put(context: {x: 1}, key: "y", value: 2)')).must_equal({ "x" => 1, "y" => 2 })
+        _(evaluate('context put(context: {x: 1, y: {a: 0}}, keys: ["y", "a"], value: 2)')).must_equal({ "x" => 1, "y" => { "a" => 2 } })
+        _(evaluate('context put(context: {x: 1, y: {a: 0}}, key: ["y", "a"], value: 2)')).must_be_nil
+        # A single value for a list parameter is a list of one (10.3.2.9.4).
+        _(evaluate('context put(context: {x: 1}, keys: "y", value: 2)')).must_equal({ "x" => 1, "y" => 2 })
+      end
+
       it "should be null for a name the function doesn't have" do
         _(evaluate("count(items: [1, 2, 3])")).must_be_nil
         _(evaluate("modulo(dividend: 10)")).must_be_nil

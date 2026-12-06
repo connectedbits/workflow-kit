@@ -129,6 +129,12 @@ module FEEL
     # required one; nil when none fits. Optional arguments left out at the
     # end are left out, so the function sees its own defaults.
     def bind(signatures, named)
+      match(signatures, named)&.last
+    end
+
+    # The signature that fits (its parameter names, without `?`) and the
+    # positional arguments for it, as #bind; nil when none fits.
+    def match(signatures, named)
       named = named.transform_keys { |key| normalize(key) }
       signatures.each do |signature|
         names = signature.map { |parameter| normalize(parameter.delete_suffix("?")) }
@@ -136,9 +142,19 @@ module FEEL
         next unless (named.keys - names).empty? && (required - named.keys).empty?
 
         last = names.rindex { |parameter| named.key?(parameter) } || -1
-        return names[0..last].map { |parameter| named[parameter] }
+        return [names, names[0..last].map { |parameter| named[parameter] }]
       end
       nil
+    end
+
+    # Calls a function with named arguments. A built-in takes them by the
+    # signature they bound to: `context put(key: ["y", "a"])` is the `key`
+    # form, which wants a string, not the `keys` one (DMN TCK 1146).
+    def call(function, signatures, named)
+      signature, args = match(signatures, named)
+      return nil if args.nil?
+
+      function.respond_to?(:call_as) ? function.call_as(signature, *args) : function.call(*args)
     end
 
     def normalize(name)

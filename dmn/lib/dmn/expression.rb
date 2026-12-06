@@ -187,8 +187,7 @@ module DMN
 
         callee.call(*names.map { |parameter| arguments[parameter] })
       else
-        args = FEEL::Parameters.bind(FEEL::Parameters.signatures(name, callee), arguments)
-        args && callee.call(*args)
+        FEEL::Parameters.call(callee, FEEL::Parameters.signatures(name, callee), arguments)
       end
     end
 

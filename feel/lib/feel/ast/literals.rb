@@ -73,14 +73,14 @@ module FEEL
       end
 
       def eval(context = {})
-        values = if @named
-          @named.bind(Parameters::BUILTINS[@keyword], context, @keyword)
+        builtin = Builtins.functions.fetch(@keyword)
+        result = if @named
+          @named.call(builtin, Parameters::BUILTINS[@keyword], context, @keyword)
         else
-          @args.map { |arg| arg.eval(context) }
+          builtin.call(*@args.map { |arg| arg.eval(context) })
         end
-        return nil if values.nil?
 
-        access_path(Builtins.functions.fetch(@keyword).call(*values), @properties)
+        access_path(result, @properties)
       end
     end
 
