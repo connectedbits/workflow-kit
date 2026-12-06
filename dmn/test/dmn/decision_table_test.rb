@@ -10,11 +10,95 @@ module DMN
         decision_table = definitions.decisions.first.decision_table
         variables = {
           input: {
-            category: "B",
+            category: "C",
           },
         }
         result = decision_table.evaluate(variables)
-        _(result).must_equal({ "message" => "Message 2" })
+        _(result).must_equal({ "message" => "Message 1" })
+      end
+
+      # DMN 1.5 section 8.2.11: only a single rule can match.
+      it "should be null when more than one rule matches" do
+        definitions = Definitions.from_xml(fixture_source("test_unique.dmn"))
+        decision_table = definitions.decisions.first.decision_table
+        _(decision_table.evaluate(input: { category: "B" })).must_be_nil
+      end
+    end
+
+    describe "hit policies" do
+      # A table on `n` with rules `>= 1` -> "a", `>= 2` -> "c", `>= 3` -> "b",
+      # whose output values rank "a", "b", "c".
+      def table(hit_policy, aggregation: nil, outputs: '<output name="out"><outputValues><text>"a", "b", "c"</text></outputValues></output>',
+        entries: ['"a"', '"c"', '"b"'])
+        rules = entries.each_with_index.map do |entry, index|
+          outputs_xml = Array(entry).map { |text| "<outputEntry><text>#{text}</text></outputEntry>" }.join
+          "<rule><inputEntry><text>&gt;= #{index + 1}</text></inputEntry>#{outputs_xml}</rule>"
+        end.join
+        xml = <<~XML
+          <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="d" name="d" namespace="n">
+            <decision id="t" name="t">
+              <decisionTable hitPolicy="#{hit_policy}" #{"aggregation=\"#{aggregation}\"" if aggregation}>
+                <input><inputExpression><text>n</text></inputExpression></input>
+                #{outputs}
+                #{rules}
+              </decisionTable>
+            </decision>
+          </definitions>
+        XML
+        Definitions.from_xml(xml).decisions.first.decision_table
+      end
+
+      it "should take the first match by rule order with FIRST" do
+        _(table("FIRST").evaluate(n: 3)).must_equal({ "out" => "a" })
+      end
+
+      it "should take the match with the highest priority output with PRIORITY" do
+        _(table("PRIORITY").evaluate(n: 2)).must_equal({ "out" => "a" })
+        _(table("PRIORITY", entries: ['"c"', '"b"', '"c"']).evaluate(n: 3)).must_equal({ "out" => "b" })
+      end
+
+      it "should take a match only when all agree with ANY" do
+        _(table("ANY", entries: ['"a"', '"a"', '"b"']).evaluate(n: 2)).must_equal({ "out" => "a" })
+        _(table("ANY").evaluate(n: 2)).must_be_nil
+      end
+
+      it "should list the matches in rule order or by priority" do
+        _(table("RULE ORDER").evaluate(n: 3)).must_equal([{ "out" => "a" }, { "out" => "c" }, { "out" => "b" }])
+        _(table("OUTPUT ORDER").evaluate(n: 3)).must_equal([{ "out" => "a" }, { "out" => "b" }, { "out" => "c" }])
+        _(table("COLLECT").evaluate(n: 2)).must_equal([{ "out" => "a" }, { "out" => "c" }])
+      end
+
+      it "should aggregate the matches with COLLECT" do
+        numbers = { outputs: '<output name="out"/>', entries: %w[10 20 30] }
+        _(table("COLLECT", aggregation: "SUM", **numbers).evaluate(n: 3)).must_equal({ "out" => 60 })
+        _(table("COLLECT", aggregation: "COUNT", **numbers).evaluate(n: 2)).must_equal({ "out" => 2 })
+        _(table("COLLECT", aggregation: "MIN", **numbers).evaluate(n: 3)).must_equal({ "out" => 10 })
+        _(table("COLLECT", aggregation: "MAX", **numbers).evaluate(n: 3)).must_equal({ "out" => 30 })
+        _(table("COLLECT", aggregation: "SUM", **numbers).evaluate(n: 0)).must_be_nil
+      end
+
+      it "should rank compound outputs left to right" do
+        outputs = '<output name="x"><outputValues><text>"a", "b"</text></outputValues></output>' \
+                  '<output name="y"><outputValues><text>1, 2</text></outputValues></output>'
+        result = table("OUTPUT ORDER", outputs: outputs, entries: [['"b"', "1"], ['"a"', "2"], ['"a"', "1"]]).evaluate(n: 3)
+        _(result).must_equal([{ "x" => "a", "y" => 1 }, { "x" => "a", "y" => 2 }, { "x" => "b", "y" => 1 }])
+      end
+
+      it "should give the default output entries when no rule matches" do
+        outputs = '<output name="out"><defaultOutputEntry><text>"none"</text></defaultOutputEntry></output>'
+        _(table("UNIQUE", outputs: outputs).evaluate(n: 0)).must_equal({ "out" => "none" })
+      end
+
+      it "should keep the hit policy and aggregation in JSON" do
+        json = table("COLLECT", aggregation: "SUM").as_json
+        _(json[:hit_policy]).must_equal :collect
+        _(json[:aggregation]).must_equal :sum
+        _(DecisionTable.from_json(json).evaluate(n: 0)).must_be_nil
+        _(DecisionTable.from_json(table("PRIORITY").as_json).evaluate(n: 2)).must_equal({ "out" => "a" })
+      end
+
+      it "should reject an unknown hit policy" do
+        _ { table("SOMETIMES") }.must_raise ArgumentError
       end
     end
 

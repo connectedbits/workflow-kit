@@ -1,35 +1,8 @@
 # The DMN TCK test cases that are expected to fail (see README.md), with
 # the reason. Regenerate with: rake tck:accept
-compliance-level-2/0005-simpletable-A/0005-simpletable-A-test-01#001  # FAILURE: Approval Status: expected "Approved", got ["Approved"]
-compliance-level-2/0005-simpletable-A/0005-simpletable-A-test-01#002  # FAILURE: Approval Status: expected "Declined", got ["Declined"]
-compliance-level-2/0005-simpletable-A/0005-simpletable-A-test-01#003  # FAILURE: Approval Status: expected "Declined", got ["Declined"]
-compliance-level-2/0006-simpletable-P1/0006-simpletable-P1-test-01#001  # FAILURE: Approval Status: expected "Approved", got ["Approved"]
-compliance-level-2/0006-simpletable-P1/0006-simpletable-P1-test-01#002  # FAILURE: Approval Status: expected "Declined", got ["Declined"]
-compliance-level-2/0006-simpletable-P1/0006-simpletable-P1-test-01#003  # FAILURE: Approval Status: expected "Declined", got ["Declined"]
-compliance-level-2/0007-simpletable-P2/0007-simpletable-P2-test-01#001  # FAILURE: Approval Status: expected "Approved", got ["Approved", "Declined"]
-compliance-level-2/0007-simpletable-P2/0007-simpletable-P2-test-01#002  # FAILURE: Approval Status: expected "Declined", got ["Declined"]
-compliance-level-2/0007-simpletable-P2/0007-simpletable-P2-test-01#003  # FAILURE: Approval Status: expected "Declined", got ["Declined"]
 compliance-level-2/0009-invocation-arithmetic/0009-invocation-arithmetic-test-01#001  # FAILURE: MonthlyPayment: expected 0.287869354943277e4, got nil
 compliance-level-2/0009-invocation-arithmetic/0009-invocation-arithmetic-test-01#002  # FAILURE: MonthlyPayment: expected 0.662707359373292e3, got nil
 compliance-level-2/0009-invocation-arithmetic/0009-invocation-arithmetic-test-01#003  # FAILURE: MonthlyPayment: expected 0.296103377700389e4, got nil
-compliance-level-2/0110-outputOrder-hitpolicy/0110-outputOrder-hitpolicy-test-01#001  # FAILURE: Approval Status: expected [{"Approved/Declined" => "Approved", "Rate" => "Standard"}, {"Approved/Declined" => "Declined", "Rate" => "Standard"}], got [{"Approve
-compliance-level-2/0113-outputOrder-hitpolicy-singleinoutcol/0113-outputOrder-hitpolicy-singleinoutcol-test-01#001  # FAILURE: Approval Status: expected ["Approved", "Declined"], got ["Declined", "Approved"]
-compliance-level-2/0113-outputOrder-hitpolicy-singleinoutcol/0113-outputOrder-hitpolicy-singleinoutcol-test-01#003  # FAILURE: Approval Status: expected ["Approved", "Declined"], got ["Declined", "Approved"]
-compliance-level-2/0114-min-collect-hitpolicy/0114-min-collect-hitpolicy-test-01#001  # FAILURE: CarInsurance: expected 0.6432e2, got [98.83, 150.21, 205.43, 64.32]
-compliance-level-2/0114-min-collect-hitpolicy/0114-min-collect-hitpolicy-test-01#002  # FAILURE: CarInsurance: expected 0.9883e2, got [98.83, 150.21]
-compliance-level-2/0114-min-collect-hitpolicy/0114-min-collect-hitpolicy-test-01#003  # FAILURE: CarInsurance: expected 0.9883e2, got [98.83, 150.21, 205.43]
-compliance-level-2/0115-sum-collect-hitpolicy/0115-sum-collect-hitpolicy-test-01#001  # FAILURE: Salary: expected 1100, got [100, 200, 300, 500]
-compliance-level-2/0115-sum-collect-hitpolicy/0115-sum-collect-hitpolicy-test-01#002  # FAILURE: Salary: expected 300, got [100, 200]
-compliance-level-2/0115-sum-collect-hitpolicy/0115-sum-collect-hitpolicy-test-01#003  # FAILURE: Salary: expected 100, got [100]
-compliance-level-2/0116-count-collect-hitpolicy/0116-count-collect-hitpolicy-test-01#001  # FAILURE: Salary: expected 4, got [100, 200, 300, 500]
-compliance-level-2/0116-count-collect-hitpolicy/0116-count-collect-hitpolicy-test-01#002  # FAILURE: Salary: expected 1, got [100]
-compliance-level-2/0116-count-collect-hitpolicy/0116-count-collect-hitpolicy-test-01#003  # FAILURE: Salary: expected 2, got [100, 200]
-compliance-level-2/0117-multi-any-hitpolicy/0117-multi-any-hitpolicy-test-01#001  # FAILURE: Approval: expected {"Status" => "Approved", "Rate" => "Best"}, got [{"Status" => "Approved", "Rate" => "Best"}, {"Status" => "Approved", "Rate" => "Best"}]
-compliance-level-2/0117-multi-any-hitpolicy/0117-multi-any-hitpolicy-test-01#002  # FAILURE: Approval: expected {"Status" => "Declined", "Rate" => "Standard"}, got [{"Status" => "Declined", "Rate" => "Standard"}]
-compliance-level-2/0117-multi-any-hitpolicy/0117-multi-any-hitpolicy-test-01#003  # FAILURE: Approval: expected {"Status" => "Approved", "Rate" => "Standard"}, got [{"Status" => "Approved", "Rate" => "Standard"}]
-compliance-level-2/0118-multi-priority-hitpolicy/0118-multi-priority-hitpolicy-test-01#001  # FAILURE: Approval Status: expected {"Approved/Declined" => "Approved", "Rate" => "Standard"}, got [{"Approved/Declined" => "Declined", "Rate" => "Standard"}, {"Approved/
-compliance-level-2/0118-multi-priority-hitpolicy/0118-multi-priority-hitpolicy-test-01#002  # FAILURE: Approval Status: expected {"Approved/Declined" => "Approved", "Rate" => "Basic"}, got [{"Approved/Declined" => "Approved", "Rate" => "Basic"}]
-compliance-level-2/0118-multi-priority-hitpolicy/0118-multi-priority-hitpolicy-test-01#003  # FAILURE: Approval Status: expected {"Approved/Declined" => "Declined", "Rate" => "Standard"}, got [{"Approved/Declined" => "Declined", "Rate" => "Standard"}]
 compliance-level-3/0002-string-functions/0002-string-functions-test-01#001  # FAILURE: Basic: expected {"startsWithX" => false, "startsWithB" => false, "endsWithX" => false, "endsWithB" => true, "containsX" => false, "containsB" => true, "substrin
 compliance-level-3/0002-string-functions/0002-string-functions-test-01#003  # FAILURE: Replace: expected {"Aao" => "bonono", "AanplusStarstar" => "b**a", "encloseVowels" => "b[a]n[a]n[a]"}, got nil
 compliance-level-3/0003-iteration/0003-iteration-test-01#001  # FAILURE: MonthlyPayment: expected [0.966396742204988e3, 0.376509070632494e3], got [nil, nil]
@@ -41,14 +14,6 @@ compliance-level-3/0007-date-time/0007-date-time-test-01#001  # FAILURE: Date: e
 compliance-level-3/0008-listGen/0008-listGen-test-01#010  # FAILURE: listGen10: expected ["a", "b", "c", "w", "x", "y", "z"], got [nil, "w", "x", "y", "z"]
 compliance-level-3/0014-loan-comparison/0014-loan-comparison-test-01#001  # FAILURE: Bankrates: expected [{"lenderName" => "Oceans Capital", "rate" => 0.35e-1, "points" => 0, "fee" => 0}, {"lenderName" => "eClick Lending", "rate" => 0.32e-1, "po
 compliance-level-3/0016-some-every/0016-some-every-test-01#001  # FAILURE: priceTable1: expected [{"itemName" => "widget", "price" => 25}, {"itemName" => "sprocket", "price" => 15}, {"itemName" => "trinket", "price" => 0.15e1}], got ni
-compliance-level-3/0017-tableTests/0017-tableTests-test-01#002  # FAILURE: priceInRange: expected "Not in range", got ["Not in range"]
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#001  # FAILURE: Total Vacation Days: expected 27, got nil
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#002  # FAILURE: Total Vacation Days: expected 22, got nil
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#003  # FAILURE: Total Vacation Days: expected 24, got nil
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#004  # FAILURE: Total Vacation Days: expected 30, got nil
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#005  # FAILURE: Total Vacation Days: expected 24, got nil
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#006  # FAILURE: Total Vacation Days: expected 30, got nil
-compliance-level-3/0020-vacation-days/0020-vacation-days-test-01#007  # FAILURE: Total Vacation Days: expected 30, got nil
 compliance-level-3/0021-singleton-list/0021-singleton-list-test-01#001  # FAILURE: decision2: expected "John", got ["John"] | decision4: expected "Bob", got ["Bob"] | decision5: expected "BOB", got nil
 compliance-level-3/0030-user-defined-functions/0030-user-defined-functions-test-01#001  # FAILURE: simple function invocation: expected "feel#feel#", got nil | named function invocation: expected "#feel#feel", got nil
 compliance-level-3/0031-user-defined-functions/0031-user-defined-functions-test-01#001  # FAILURE: fn invocation positional parameters: expected {"sumResult" => 15, "divisionResultPositional" => 2, "multiplicationResultPositional" => 50}, got nil

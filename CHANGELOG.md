@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- DMN: every decision table hit policy. PRIORITY and OUTPUT ORDER rank
+  matches by the outputs' output values; ANY returns the match if all
+  matches agree; RULE ORDER lists every match; COLLECT can aggregate a
+  single output with SUM, COUNT, MIN or MAX. An output's default output
+  entry is its value when no rule matches. `aggregation`, `output_values`
+  and `default_output_entry` are read from XML and kept in `as_json`.
 - FEEL: dates, times and durations follow DMN 1.5. Times and dates and
   times keep an offset, a zone ID (`@Europe/Paris`, following its daylight
   saving rules) or neither, and the two kinds of duration, years and
@@ -98,6 +104,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- DMN: a UNIQUE decision table that matches more than one rule is null, as
+  DMN 1.5 allows only one match; it returned the first match.
 - FEEL: `=` and `!=` between values of different kinds are null, as DMN 1.5
   requires: `100 = "100"`, `true = 1`, `duration("P0D") = 0` and
   `duration("P1Y") = duration("P365D")` were false. Lists and contexts are

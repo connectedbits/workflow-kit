@@ -25,7 +25,7 @@ result = DMN.decide('fine_decision', definitions_xml: fixture_source("fine.dmn")
 ## Supported Features
 
 - [x] Parse DMN XML documents
-- [x] Evaluate DMN Decision Tables
+- [x] Evaluate DMN Decision Tables, with every hit policy (Unique, Any, Priority, First, Output order, Rule order, Collect with sum, count, min or max) and default output entries
 - [x] Evaluate dependent DMN Decision Tables
 - [x] Evaluate Expression Decisions
 
