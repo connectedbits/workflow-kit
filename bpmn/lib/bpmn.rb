@@ -27,6 +27,7 @@ require "bpmn/definitions"
 
 require "bpmn/context"
 require "bpmn/execution"
+require "bpmn/execution_printer"
 
 module BPMN
   # An XML boolean attribute, "true" or "false" (also "1" or "0", as XML

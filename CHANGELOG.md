@@ -278,6 +278,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: `**` is left-associative, like FEEL's other infix operators (DMN 1.5),
   so `2 ** 3 ** 2` is `64`, not `512`.
 
+### Removed
+
+- BPMN: `Execution#invoke_listeners`, which nothing called and which
+  raised NoMethodError when called (it read `context.listeners`, which
+  doesn't exist). Listeners are notified through `Context#notify_listener`.
+
 ### Fixed
 
 - DMN: `DMN.test` reads a name in scope whole, as `FEEL.test` does
