@@ -33,6 +33,10 @@ module BPMN
       end
     end
 
+    def catcher?
+      true
+    end
+
     def event_definition_ids
       event_definitions.map(&:id)
     end

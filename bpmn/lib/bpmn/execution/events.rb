@@ -27,7 +27,7 @@ module BPMN
       # waiting for it anywhere in the process, including in subprocesses,
       # whichever execution it is thrown from.
       def throw_signal(signal_name, variables: {})
-        catchers = root.waiting_catchers { |step| step.signal_event_definitions.any? { |sed| sed.signal_name == signal_name } }
+        catchers = root.waiting_catchers { |step| step.is_a?(Event) && step.signal_event_definitions.any? { |sed| sed.signal_name == signal_name } }
         catchers.each { |child| child.signal(variables) if child.waiting? }
         context.notify_listener(:signal_thrown, execution: self, signal_name: signal_name)
       end
@@ -75,7 +75,7 @@ module BPMN
       # accepts given the step and the execution, depth first.
       def waiting_catchers(&accepts)
         children.flat_map do |child|
-          catches = child.waiting? && child.step.is_a?(BPMN::Event) && accepts.call(child.step, child)
+          catches = child.waiting? && child.step.catcher? && accepts.call(child.step, child)
           (catches ? [child] : []) + child.waiting_catchers(&accepts)
         end
       end

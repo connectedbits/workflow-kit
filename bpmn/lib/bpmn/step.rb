@@ -2,6 +2,11 @@
 
 module BPMN
   class Step < Element
+    # Whether it waits to catch something thrown: events, and receive tasks.
+    def catcher?
+      false
+    end
+
     attr_accessor :incoming, :outgoing, :default, :default_ref, :multi_instance
 
     def initialize(attributes = {})

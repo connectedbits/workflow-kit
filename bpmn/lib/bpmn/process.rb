@@ -30,6 +30,9 @@ module BPMN
       @tasks = Array.wrap(attributes[:task]).map { |t| Task.new(t) }
       @user_tasks = Array.wrap(attributes[:user_task]).map { |ut| UserTask.new(ut) }
       @service_tasks = Array.wrap(attributes[:service_task]).map { |st| ServiceTask.new(st) }
+      @send_tasks = Array.wrap(attributes[:send_task]).map { |st| SendTask.new(st) }
+      @receive_tasks = Array.wrap(attributes[:receive_task]).map { |rt| ReceiveTask.new(rt) }
+      @manual_tasks = Array.wrap(attributes[:manual_task]).map { |mt| ManualTask.new(mt) }
       @script_tasks = Array.wrap(attributes[:script_task]).map { |st| ScriptTask.new(st) }
       @business_rule_tasks = Array.wrap(attributes[:business_rule_task]).map { |brt| BusinessRuleTask.new(brt) }
       @call_activities = Array.wrap(attributes[:call_activity]).map { |ca| CallActivity.new(ca) }
@@ -52,6 +55,9 @@ module BPMN
         elements.merge!(tasks.index_by(&:id))
         elements.merge!(user_tasks.index_by(&:id))
         elements.merge!(service_tasks.index_by(&:id))
+        elements.merge!(send_tasks.index_by(&:id))
+        elements.merge!(receive_tasks.index_by(&:id))
+        elements.merge!(manual_tasks.index_by(&:id))
         elements.merge!(script_tasks.index_by(&:id))
         elements.merge!(business_rule_tasks.index_by(&:id))
         elements.merge!(call_activities.index_by(&:id))
@@ -92,6 +98,8 @@ module BPMN
             end
 
           end
+
+          element.message = definitions.message_by_id(element.message_ref) if element.is_a?(ReceiveTask)
 
           if element.is_a?(Gateway)
             element.default = element_by_id(element.default_ref)

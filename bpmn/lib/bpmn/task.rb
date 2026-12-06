@@ -88,6 +88,43 @@ module BPMN
     end
   end
 
+  # A send task is a job worker, like a service task, as in Zeebe.
+  class SendTask < ServiceTask
+  end
+
+  # A manual task is done outside the engine: it completes at once, as in
+  # Zeebe.
+  class ManualTask < Task
+    def execute(execution)
+      leave(execution)
+    end
+  end
+
+  # A receive task waits for its message, like a message catch event:
+  # `throw_message` with the message's name and the correlation key
+  # evaluated when the task was entered completes it, with the message's
+  # variables.
+  class ReceiveTask < Task
+    attr_accessor :message_ref, :message
+
+    def initialize(attributes = {})
+      super(attributes.except(:message_ref))
+
+      @message_ref = attributes[:message_ref]
+    end
+
+    def catcher?
+      true
+    end
+
+    def execute(execution)
+      execution.message_names.push message&.name
+      key = message&.correlation_key
+      execution.correlation_key = execution.evaluate_expression(key)&.to_s if key
+      execution.wait
+    end
+  end
+
   class ScriptTask < ServiceTask
 
     # A script's result is its value, whatever it is, so it never waits.

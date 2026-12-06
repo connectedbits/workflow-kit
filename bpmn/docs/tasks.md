@@ -22,6 +22,27 @@ This task represents work done by the execution process engine written in FEEL.
 
 This task represents work done by the execution rule engine, generally, a complex decision.
 
+## Receive Task
+
+A receive task waits for its message, as a message catch event does: the
+message's correlation key is evaluated when the task is entered, and
+`throw_message` with that name and key (on the execution or the context)
+completes it, with the message's variables. Boundary events attach to it.
+
+```xml
+<bpmn:receiveTask id="Paid" messageRef="Message_Paid" />
+```
+
+## Send Task
+
+As in Zeebe, a send task is a job worker, run like a service task by its
+`zeebe:taskDefinition` type.
+
+## Manual Task
+
+A manual task is done outside the engine, so it completes as soon as it's
+reached, as in Zeebe.
+
 ## Multi-Instance Activities
 
 Any task, subprocess or call activity can run once per item of a list, as in

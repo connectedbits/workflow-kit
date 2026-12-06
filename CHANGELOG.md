@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- BPMN: receive tasks (wait for a message, with its correlation key), send
+  tasks (job workers, like service tasks) and manual tasks (complete at
+  once), as in Zeebe. All three were dropped when the XML was read, leaving
+  flows into them going nowhere.
 - BPMN: cron expressions in timer cycles, in Spring's six-field form as
   Zeebe takes them (`0 0 9 * * MON-FRI`), on any timer, timer start events
   included. They used to raise.
