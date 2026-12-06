@@ -32,12 +32,12 @@ module BPMN
         context.notify_listener(:signal_thrown, execution: self, signal_name: signal_name)
       end
 
-      # An error goes to the boundary event on this execution or on the nearest
+      # An error, by its errorCode as Zeebe throws it (or its name), goes to the boundary event on this execution or on the nearest
       # activity around it that catches it (see #catcher_for). An interrupting
       # one ends that activity, and with it the thrower. An error nothing
       # catches raises an incident here, as in Zeebe.
       def throw_error(error_name, variables: {})
-        catcher = catcher_for(error_name) { |step| step.error_event_definitions.map(&:error_name) }
+        catcher = catcher_for(error_name) { |step| step.error_event_definitions.flat_map(&:caught) }
         if catcher
           catcher.signal(variables)
         else
@@ -67,7 +67,7 @@ module BPMN
       # An escalation travels outward like an error; one nobody catches is
       # ignored.
       def throw_escalation(escalation_name, variables: {})
-        catcher_for(escalation_name) { |step| step.escalation_event_definitions.map(&:escalation_name) }&.signal(variables)
+        catcher_for(escalation_name) { |step| step.escalation_event_definitions.flat_map(&:caught) }&.signal(variables)
         context.notify_listener(:escalation_thrown, execution: self, escalation_name: escalation_name)
       end
 
@@ -75,7 +75,7 @@ module BPMN
       # accepts given the step and the execution, depth first.
       def waiting_catchers(&accepts)
         children.flat_map do |child|
-          catches = child.waiting? && child.step.catcher? && yield(child.step, child)
+          catches = child.waiting? && !child.incident? && child.step.catcher? && yield(child.step, child)
           (catches ? [child] : []) + child.waiting_catchers(&accepts)
         end
       end

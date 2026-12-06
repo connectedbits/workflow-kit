@@ -66,8 +66,17 @@ module BPMN
       execution.wait
     end
 
+    # The job type, as written: an expression (`=...`) is evaluated when the
+    # task runs (see #job_type).
     def task_type
       extension_elements&.task_definition&.type
+    end
+
+    # The job type for an execution: the task type, or its value when it's
+    # an expression.
+    def job_type(execution)
+      type = task_type.to_s.strip
+      type.start_with?("=") ? execution.evaluate_expression(type).to_s : type
     end
 
     def task_retries
@@ -84,8 +93,8 @@ module BPMN
     # type names a service, never a Ruby class, so a model can't choose
     # what code runs.
     def run(execution)
-      service = execution.context.service(task_type) or return
-      service.call(execution.visible_variables, headers || {})
+      service = execution.context.service(job_type(execution)) or return
+      service.call(BPMN.copy(execution.visible_variables), BPMN.copy(headers || {}))
     end
   end
 
@@ -123,6 +132,7 @@ module BPMN
       key = message&.correlation_key
       execution.correlation_key = execution.evaluate_expression(key)&.to_s if key
       execution.wait
+      execution.raise_incident("#{BPMN.element_name(self)}: its correlation key #{key.inspect} is null.", element_id: id) if key && execution.correlation_key.nil?
     end
   end
 
@@ -148,11 +158,6 @@ module BPMN
 
   class BusinessRuleTask < ServiceTask
 
-    # A decision that matches nothing still decides.
-    def completes_on_run?
-      true
-    end
-
     def decision_id
       extension_elements&.called_decision&.decision_id
     end
@@ -161,8 +166,23 @@ module BPMN
       extension_elements&.called_decision&.result_variable
     end
 
+    # A decision that matches nothing still decides. With a
+    # zeebe:taskDefinition rather than a called decision, it's a job, done
+    # by a service as a service task is, as in Zeebe.
+    def completes_on_run?
+      decision_id ? true : false
+    end
+
     def run(execution)
-      DMN.decide(decision_id, definitions: execution.context.dmn_definitions_by_decision_id(decision_id), variables: execution.visible_variables)
+      return super unless decision_id
+
+      id = decision_id.start_with?("=") ? execution.evaluate_expression(decision_id).to_s : decision_id
+      definitions = execution.context.dmn_definitions_by_decision_id(id)
+      unless definitions
+        execution.raise_incident("#{BPMN.element_name(self)}: no DMN source given has decision #{id.inspect}.", element_id: self.id, decision_id: id)
+        return
+      end
+      DMN.decide(id, definitions: definitions, variables: execution.visible_variables)
     end
   end
 end

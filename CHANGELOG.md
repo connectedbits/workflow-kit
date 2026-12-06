@@ -413,6 +413,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- BPMN, from a second round of adopter QA:
+  - A service that returns `{}`, `false`, `""` or `[]` completes its task,
+    as documented; it left the task waiting. Only `nil` waits.
+  - A service gets its own copy of the variables and headers. Changing a
+    nested value in a service changed the process's own.
+  - A job type written as an expression (`=channel + "-send"`) is
+    evaluated; it was looked up as its text. A business rule task with a
+    `zeebe:taskDefinition` is a job, as in Zeebe; it raised NoMethodError.
+  - A script whose value is null sets its result variable to null.
+  - Raises an incident, as Zeebe does, where it raised an error, hung or
+    went on: a business rule task's decision no source has; a call to a
+    process no source has; a correlation key that's null (which caught any
+    message); a timer whose value isn't a time, duration or cycle.
+  - Static timer text that can't be read (`4 days`) is refused when an
+    executable model loads; it raised when the timer was reached.
+  - A timer's days are on the context's time zone's wall clock
+    (`BPMN.config.time_zone`, UTC unless set), and a FEEL date and time
+    without a zone is in that zone. They followed the machine's zone, and
+    UTC.
+  - An error is thrown and caught by its `errorCode`, and an escalation by
+    its `escalationCode`, as in Zeebe (or by name). Job workers throw by
+    code, which nothing caught. An error end event throws its error's code.
+  - The duplicate-id check leaves out ids in other vendors' extension
+    elements, which rejected an Adonis export.
+  - `BPMN.lint` warns of Camunda 7 extensions only when a model uses one
+    (and names them): a Web Modeler export declares the namespace for its
+    `diagramRelationId`.
+  - Docs: the README restore example passes `services:`; `ttl: 1.hour`
+    needs ActiveSupport; gateways no longer "get stuck"; expressions.md
+    lost JSONLogic; errors go by code.
 - BPMN: a gateway with no flow to take (no condition true, no default)
   raises an incident and waits, as in Zeebe; signal it to try again. An
   exclusive gateway raised a NoMethodError, an inclusive one hung.

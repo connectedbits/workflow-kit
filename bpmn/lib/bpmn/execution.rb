@@ -201,7 +201,8 @@ module BPMN
 
       with_condition_checks do
         self.incident = nil
-        @variables.merge!(DMN.deep_named(result_to_variables(result))) unless result.nil?
+        # A step's own nil result (a script's) is still its result variable's value.
+        @variables.merge!(DMN.deep_named(result_to_variables(result))) unless result.nil? && !(step.respond_to?(:result_variable) && step.result_variable)
         step.signal(self)
       end
     end
@@ -214,8 +215,9 @@ module BPMN
       return unless step.automated?
 
       result = step.run(self)
+      return wait if incident? # the step couldn't run: it waits for a signal
 
-      if step.completes_on_run? || !nothing?(result)
+      if step.completes_on_run? || !result.nil?
         signal(result)
       else
         wait

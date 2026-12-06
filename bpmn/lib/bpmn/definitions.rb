@@ -30,14 +30,15 @@ module BPMN
 
     # Ids are XML IDs (xsd:ID in the BPMN schema), unique in the document, and
     # the engine finds elements and restores executions by them. The
-    # diagram's own ids are left out: a clash there harms nothing.
+    # diagram's own ids are left out, and those in extension elements, which
+    # are other vendors' (an Adonis export's target ids): a clash there harms nothing.
     def self.check_unique_ids(definitions)
       duplicates = ids_in(definitions).tally.select { |_id, count| count > 1 }.keys
       raise InvalidDefinitions, "Duplicate id#{"s" if duplicates.size > 1} in BPMN: #{duplicates.join(", ")}." if duplicates.any?
     end
     def self.ids_in(node)
       case node
-      when Hash  then [*(node[:id] if node[:id].is_a?(String)), *node.except(:bpmn_diagram).values.flat_map { |value| ids_in(value) }]
+      when Hash  then [*(node[:id] if node[:id].is_a?(String)), *node.except(:bpmn_diagram, :extension_elements).values.flat_map { |value| ids_in(value) }]
       when Array then node.flat_map { |value| ids_in(value) }
       else            []
       end
@@ -69,8 +70,10 @@ module BPMN
       end
     end
 
+    # What can be checked of an executable process's expressions before it runs.
     def self.check_conditions(process)
       process.sequence_flows.each(&:check_condition)
+      process.elements.values.grep(Event).each { |event| event.timer_event_definitions.each { |timer| timer.check(event) } }
       (process.sub_processes + process.ad_hoc_sub_processes).each { |sub_process| check_conditions(sub_process) }
     end
     private_class_method :check_unique_ids, :ids_in, :check_supported, :check_conditions

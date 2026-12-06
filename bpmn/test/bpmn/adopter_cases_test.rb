@@ -1,0 +1,153 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+module BPMN
+  # What adopters ran into running real processes: services, jobs, timers,
+  # and what Zeebe makes an incident.
+  describe "adopter cases" do
+    # A process of steps in a row, start to end, and any other elements.
+    def chain(*steps, others: "", executable: true)
+      ids = ["Start", *steps.map { |step| step[/id="([^"]+)"/, 1] }, "End"]
+      flows = ids.each_cons(2).map { |from, to| %(<bpmn:sequenceFlow id="#{from}_#{to}" sourceRef="#{from}" targetRef="#{to}" />) }
+      <<~XML
+        <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="d">
+          #{others}
+          <bpmn:process id="P" isExecutable="#{executable}">
+            <bpmn:startEvent id="Start" />
+            #{steps.join("\n")}
+            <bpmn:endEvent id="End" />
+            #{flows.join("\n")}
+          </bpmn:process>
+        </bpmn:definitions>
+      XML
+    end
+
+    def service(id, type)
+      %(<bpmn:serviceTask id="#{id}"><bpmn:extensionElements><zeebe:taskDefinition type="#{type}" /></bpmn:extensionElements></bpmn:serviceTask>)
+    end
+
+    describe "a service" do
+      it "should complete its task whatever it returns but nil" do
+        [{}, false, "", [], 0].each do |result|
+          execution = BPMN.new(chain(service("Send", "send")), services: { "send" => ->(_, _) { result } }).start
+          execution.run_automated_tasks
+          _(execution.completed?).must_equal true, result.inspect
+        end
+        execution = BPMN.new(chain(service("Send", "send")), services: { "send" => ->(_, _) {} }).start
+        execution.run_automated_tasks
+        _(execution.child_by_step_id("Send")).must_be :waiting?
+      end
+
+      it "should get its own copy of the variables" do
+        meddle = lambda do |variables, headers|
+          variables["customer"]["email"] = "changed"
+          variables["note"] << "!"
+          headers["x"] = 1
+          { "done" => true }
+        end
+        execution = BPMN.new(chain(service("Send", "send")), services: { "send" => meddle })
+          .start(variables: { customer: { email: "a@b.c" }, note: +"hi" })
+        execution.run_automated_tasks
+        _(execution.variables["customer"]).must_equal({ "email" => "a@b.c" })
+        _(execution.variables["note"]).must_equal "hi"
+        _(execution.variables["done"]).must_equal true
+      end
+
+      it "should be found by a job type that's an expression" do
+        execution = BPMN.new(chain(service("Send", "=channel + &quot;-send&quot;")), services: { "mail-send" => ->(_, _) { "sent" } })
+          .start(variables: { channel: "mail" })
+        execution.run_automated_tasks
+        _(execution.variables["send"]).must_equal "sent"
+      end
+    end
+
+    describe "a business rule task" do
+      it "should be a job when it has a task definition, as in Zeebe" do
+        rule = %(<bpmn:businessRuleTask id="Rate"><bpmn:extensionElements><zeebe:taskDefinition type="rate" /></bpmn:extensionElements></bpmn:businessRuleTask>)
+        execution = BPMN.new(chain(rule), services: { "rate" => ->(_, _) { { "rate" => 3 } } }).start
+        execution.run_automated_tasks
+        _(execution).must_be :completed?
+        _(execution.variables["rate"]).must_equal 3
+      end
+
+      it "should raise an incident for a decision no source has" do
+        rule = %(<bpmn:businessRuleTask id="Rate"><bpmn:extensionElements><zeebe:calledDecision decisionId="Gone" resultVariable="r" /></bpmn:extensionElements></bpmn:businessRuleTask>)
+        execution = BPMN.new(chain(rule)).start
+        execution.run_automated_tasks
+        task = execution.child_by_step_id("Rate")
+        _(task).must_be :waiting?
+        _(task.incident["message"]).must_equal 'BusinessRuleTask Rate: no DMN source given has decision "Gone".'
+      end
+    end
+
+    it "should keep a script's null result in its result variable" do
+      script = %(<bpmn:scriptTask id="Divide"><bpmn:extensionElements><zeebe:script expression="=a / b" resultVariable="ratio" /></bpmn:extensionElements></bpmn:scriptTask>)
+      execution = BPMN.new(chain(script)).start(variables: { a: 1, b: 0 })
+      execution.run_automated_tasks
+      _(execution).must_be :completed?
+      _(execution.variables).must_include "ratio"
+      _(execution.variables["ratio"]).must_be_nil
+    end
+
+    it "should raise an incident for a call to a process that isn't there" do
+      call = %(<bpmn:callActivity id="Call"><bpmn:extensionElements><zeebe:calledElement processId="Gone" /></bpmn:extensionElements></bpmn:callActivity>)
+      execution = BPMN.new(chain(call)).start
+      _(execution.child_by_step_id("Call").incident["message"]).must_equal 'CallActivity Call: no process "Gone" to call is among the sources.'
+    end
+
+    describe "a correlation key that's null" do
+      let(:xml) do
+        message = %(<bpmn:message id="M" name="reply"><bpmn:extensionElements><zeebe:subscription correlationKey="=thread" /></bpmn:extensionElements></bpmn:message>)
+        chain(%(<bpmn:intermediateCatchEvent id="Reply"><bpmn:messageEventDefinition messageRef="M" /></bpmn:intermediateCatchEvent>), others: message)
+      end
+
+      it "should raise an incident, and catch no message, as in Zeebe" do
+        context = BPMN.new(xml)
+        execution = context.start
+        reply = execution.child_by_step_id("Reply")
+        _(reply.incident["message"]).must_equal 'IntermediateCatchEvent Reply: its correlation key "=thread" is null.'
+        context.throw_message("reply")
+        _(reply).must_be :waiting?
+      end
+    end
+
+    describe "a timer" do
+      def timer(text, kind: "timeDuration")
+        chain(%(<bpmn:intermediateCatchEvent id="Wait"><bpmn:timerEventDefinition><bpmn:#{kind}>#{text}</bpmn:#{kind}></bpmn:timerEventDefinition></bpmn:intermediateCatchEvent>))
+      end
+
+      it "should raise an incident for a value that isn't a duration" do
+        execution = BPMN.new(timer("=sla")).start(variables: { sla: "4 hours" })
+        wait = execution.child_by_step_id("Wait")
+        _(wait.incident["message"]).must_include "IntermediateCatchEvent Wait: its timer \"=sla\" gives no time"
+        _(wait.timer_expires_at).must_be_nil
+      end
+
+      it "should refuse text it can't read when the model loads" do
+        error = _ { BPMN.new(timer("4 days")) }.must_raise InvalidDefinitions
+        _(error.message).must_include 'IntermediateCatchEvent Wait: its timer duration "4 days" can\'t be read'
+      end
+
+      it "should add days on the context's wall clock, whatever the machine's zone" do
+        due = %w[UTC Asia/Tokyo America/Los_Angeles].map do |machine|
+          zone = ENV.fetch("TZ", nil)
+          ENV["TZ"] = machine
+          travel_to(Time.utc(2026, 3, 7, 14)) do # 09:00 in New York, the day before summer time
+            BPMN.new(timer("P1D"), time_zone: "America/New_York").start.child_by_step_id("Wait").timer_expires_at
+          ensure
+            ENV["TZ"] = zone
+          end
+        end
+        _(due.uniq).must_equal [Time.utc(2026, 3, 8, 13)] # 09:00 in New York, in summer time
+      end
+
+      it "should read a FEEL date and time with no zone in the context's zone" do
+        travel_to(Time.utc(2026, 3, 1)) do
+          execution = BPMN.new(timer('=date and time("2026-03-10T09:00:00")', kind: "timeDate"), time_zone: "America/New_York").start
+          _(execution.child_by_step_id("Wait").timer_expires_at).must_equal Time.utc(2026, 3, 10, 13)
+        end
+      end
+    end
+  end
+end

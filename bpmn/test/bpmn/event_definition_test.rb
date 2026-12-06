@@ -368,6 +368,16 @@ module BPMN
           _(end_failed_event).must_be :completed?
         end
       end
+
+      # Zeebe's job workers throw a BPMN error by its errorCode.
+      describe "by its errorCode" do
+        before { service_task.throw_error("unavailable") }
+
+        it "should catch it as Zeebe does" do
+          _(execution).must_be :completed?
+          _(end_failed_event).must_be :completed?
+        end
+      end
     end
   end
 

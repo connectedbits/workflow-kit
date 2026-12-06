@@ -21,10 +21,15 @@ module BPMN
         end
     end
 
-    def camunda_7(source)
-      return unless source.match?(%r{xmlns:camunda="http://camunda\.org/schema/1\.0/bpmn"}) || source.include?("<camunda:")
+    # Camunda 8's Web Modeler declares the camunda: namespace for its
+    # diagramRelationId, so only what a model uses counts.
+    CAMUNDA_8_ATTRIBUTES = %w[camunda:diagramRelationId].freeze
 
-      "Camunda 7 extensions (camunda:...) aren't read; the engine reads Zeebe's (zeebe:...), as Camunda 8 does."
+    def camunda_7(source)
+      used = source.scan(/<(camunda:[\w-]+)|\s(camunda:[\w-]+)\s*=/).flatten.compact.uniq - CAMUNDA_8_ATTRIBUTES
+      return if used.empty?
+
+      "Camunda 7 extensions aren't read (#{used.sort.join(", ")}); the engine reads Zeebe's (zeebe:...), as Camunda 8 does."
     end
 
     def steps(process)

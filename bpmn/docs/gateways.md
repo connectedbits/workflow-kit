@@ -11,7 +11,7 @@ This engine supports the following gateway types:
 
 ## Exclusive Gateway
 
-An exclusive gateway evaluates all outgoing paths and the token flows into one of the two or more mutally exclusive paths. One of the conditions must evaluate to true. If none of the conditions evaluate to true the process will get stuck. For this reason it's always a good idea to have a default path.
+An exclusive gateway evaluates all outgoing paths and the token flows into one of the two or more mutally exclusive paths. One of the conditions must evaluate to true. If none is true and there's no default path, the gateway raises an incident and waits, as in Zeebe: `execution.incidents` lists it, and signalling the gateway, with variables that change the answer, tries again. An inclusive gateway does the same.
 
 ## Parallel Gateway
 

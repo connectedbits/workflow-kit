@@ -1,6 +1,6 @@
 # Tasks
 
-A task has no internal parts, it represents a single unit of work. A task can be run automatically (Script, or BusinessRule) or require completion (Task, ServiceTask, and UserTask) outside of the engine.
+A task has no internal parts, it represents a single unit of work. A task can be run by the engine (`run_automated_tasks`: a script, a business rule, or a service task with a service registered for its type) or completed from outside with `signal` (a task, user task, or a service task with no service registered).
 
 ## Task
 

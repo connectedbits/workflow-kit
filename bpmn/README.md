@@ -39,9 +39,14 @@ register by that type: in `BPMN.config.services` for every context, or
 services:)` for one. A service is a callable, or a class whose instances
 are, called as `call(variables, headers)` with the variables the task sees
 and its `zeebe:taskHeaders`. What it returns completes the task: a Hash is
-merged into the variables, anything else is stored under the task's id in
-snake case. `nil` leaves the task waiting, for your code to `signal` it
+merged into the variables, anything else (`false`, `{}`, `""` too) is stored
+under the task's id in snake case. Only `nil` leaves the task waiting, for your code to `signal` it
 later, as when the work is done in a background job.
+
+A service gets its own copy of the variables and headers: changing them
+changes nothing in the process. A job type written as an expression
+(`=channel + "-send"`) is evaluated when the task runs, and a business rule
+task with a `zeebe:taskDefinition` is a job too.
 
 A type with no service registered waits the same way: as in Zeebe, it's a
 job for a worker outside the engine. The type is never a Ruby class name,
@@ -72,7 +77,8 @@ execution_state = execution.serialize
 
 # Restores the process from the execution state: the text, or it parsed (as a
 # JSON column gives it back). The state given is left as it was.
-execution = BPMN.restore(sources, execution_state:)
+# The services aren't in the state: give them again (or set BPMN.config.services).
+execution = BPMN.restore(sources, execution_state:, services:)
 
 # Now we can continue the process by `signaling` the waiting task.
 step = execution.child_by_step_id("IntroduceYourself")
@@ -108,7 +114,7 @@ HelloWorld started * Flow_0gi9kt6, Flow_0pb7kh6
 6 ServiceTask ChooseFortune: waiting * in: Flow_0pb7kh6
 ```
 
-When execution reaches the Split inclusive gateway, it forks into two paths. The first path is _waiting_ at the ChooseGreeting business rule task. The second reaches the WantsCookie exclusive gateway and _evaluates_ the sequence flow conditions before continuing to the ChooseFortune service task. Automated tasks can be `run` individually by the engine or `run_automated_tasks` to run all _waiting_ tasks.
+When execution reaches the Split parallel gateway, it forks into two paths. The first path is _waiting_ at the ChooseGreeting business rule task. The second reaches the WantsCookie exclusive gateway and _evaluates_ the sequence flow conditions before continuing to the ChooseFortune service task. Automated tasks can be `run` individually by the engine or `run_automated_tasks` to run all _waiting_ tasks.
 
 ```ruby
 execution.run_automated_tasks

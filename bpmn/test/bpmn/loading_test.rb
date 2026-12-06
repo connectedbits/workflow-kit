@@ -65,6 +65,11 @@ module BPMN
       _(context.processes.map(&:id)).must_equal ["ExclusiveGatewayTest"]
     end
 
+    it "should leave the ids of other vendors' extension elements alone" do
+      xml = model('<bpmn:task id="T"><bpmn:extensionElements><v:target xmlns:v="urn:vendor" id="P" /></bpmn:extensionElements></bpmn:task>')
+      _(BPMN.new(xml).processes.first.id).must_equal "P"
+    end
+
     it "should refuse what isn't XML, or isn't BPMN" do
       _ { BPMN.new("not a model") }.must_raise DMN::SyntaxError
       _ { BPMN.new("<html><body/></html>") }.must_raise InvalidDefinitions
@@ -172,15 +177,20 @@ module BPMN
           <bpmn:businessRuleTask id="Rule"><bpmn:extensionElements><zeebe:calledDecision decisionId="missing" resultVariable="r" /></bpmn:extensionElements></bpmn:businessRuleTask>
           <bpmn:callActivity id="Call"><bpmn:extensionElements><zeebe:calledElement processId="Elsewhere" /></bpmn:extensionElements></bpmn:callActivity>
         XML
-        xml = model(body, executable: false).sub("<bpmn:definitions ", '<bpmn:definitions xmlns:camunda="http://camunda.org/schema/1.0/bpmn" ')
+        xml = model(body.sub('<bpmn:serviceTask id="NoType" />', '<bpmn:serviceTask id="NoType" camunda:asyncBefore="true" />'), executable: false).sub("<bpmn:definitions ", '<bpmn:definitions xmlns:camunda="http://camunda.org/schema/1.0/bpmn" ')
         _(BPMN.lint(xml)).must_equal [
-          "Camunda 7 extensions (camunda:...) aren't read; the engine reads Zeebe's (zeebe:...), as Camunda 8 does.",
+          "Camunda 7 extensions aren't read (camunda:asyncBefore); the engine reads Zeebe's (zeebe:...), as Camunda 8 does.",
           "Process P isn't executable (isExecutable is false): Zeebe won't deploy it.",
           "ServiceTask NoType has no zeebe:taskDefinition type: no service can run it, so it waits for a signal.",
           "ScriptTask Inline has no zeebe:script expression: it gives nil. An inline <script> isn't run.",
           'BusinessRuleTask Rule calls decision "missing", which no DMN source given has.',
           'CallActivity Call calls process "Elsewhere", which no source given has.',
         ]
+      end
+
+      it "should not take a Web Modeler export's camunda namespace for Camunda 7" do
+        xml = fixture_source("hello_world.bpmn").sub("<bpmn:definitions ", '<bpmn:definitions xmlns:camunda="http://camunda.org/schema/1.0/bpmn" camunda:diagramRelationId="abc" ')
+        _(BPMN.lint([xml, fixture_source("choose_greeting.dmn")])).must_be_empty
       end
 
       it "should have nothing to say of a model that runs" do

@@ -28,10 +28,33 @@ module BPMN
   class Signal < Element
   end
 
+  # A BPMN error: Zeebe throws and catches it by its errorCode.
   class Error < Element
+    attr_accessor :error_code
+
+    def initialize(attributes = {})
+      super
+      @error_code = attributes[:error_code]
+    end
+
+    # What throws it: its code, or its name when it has none.
+    def thrown_as
+      error_code.to_s.strip.empty? ? name : error_code
+    end
   end
 
+  # A BPMN escalation: Zeebe throws and catches it by its escalationCode.
   class Escalation < Element
+    attr_accessor :escalation_code
+
+    def initialize(attributes = {})
+      super
+      @escalation_code = attributes[:escalation_code]
+    end
+
+    def thrown_as
+      escalation_code.to_s.strip.empty? ? name : escalation_code
+    end
   end
 
   class ItemDefinition < Element

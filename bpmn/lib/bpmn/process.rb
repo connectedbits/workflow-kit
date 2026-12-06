@@ -227,7 +227,9 @@ module BPMN
       execution.wait
 
       process = execution.context.process_by_id(process_id) if process_id
-      return unless process
+      unless process
+        return execution.raise_incident("#{BPMN.element_name(self)}: no process #{process_id.inspect} to call is among the sources.", element_id: id, process_id: process_id)
+      end
 
       start_event = process.default_start_event
       raise ExecutionError.new("Called process #{process.id} has no start event without an event definition.") if start_event.nil?

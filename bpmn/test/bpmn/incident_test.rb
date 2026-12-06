@@ -59,7 +59,7 @@ module BPMN
         _(fail).wont_be :ended?
         _(execution).wont_be :ended?
         _(execution.incidents).must_equal [fail]
-        _(fail.incident["error_name"]).must_equal "Failed"
+        _(fail.incident["error_name"]).must_equal "failed" # its errorCode, as Zeebe throws it
       end
 
       it "should tell the listener" do

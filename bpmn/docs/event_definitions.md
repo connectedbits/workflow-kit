@@ -38,11 +38,14 @@ variables, with their input mappings applied. The listener gets
 
 ## Error Event Definition
 
-An error thrown by an error end event, or by `execution.throw_error(name)` at
+An error thrown by an error end event, or by `execution.throw_error(code)` at
 a task, goes to the nearest catcher around the thrower: an error event
 subprocess in the scope, then a boundary event on the activity around it,
-and so on out, through call activities. A catcher with that error's name
-wins over one with no error, which catches any. An interrupting catcher ends
+and so on out, through call activities. As in Zeebe, an error goes by its
+`errorCode` (an end event throws its error's code, or its name when it has
+none), and a catcher takes its error's code or name. A catcher with that
+error wins over one with no error, which catches any. Escalations go by
+`escalationCode` the same way. An interrupting catcher ends
 the activity it's on.
 
 As in Zeebe, an error nothing catches raises an incident at the thrower: an
@@ -95,8 +98,8 @@ it, once each process has settled. It still reaches at most one instance of
 each process, counting the ones it reached when published.
 
 ```ruby
-context.throw_message("Order Paid", correlation_key: order.id, ttl: 1.hour) # or "PT1H", or seconds
-context.throw_message("Order Paid", correlation_key: order.id, ttl: 1.hour, message_id: "payment-123")
+context.throw_message("Order Paid", correlation_key: order.id, ttl: "PT1H") # or seconds, or 1.hour with ActiveSupport
+context.throw_message("Order Paid", correlation_key: order.id, ttl: "PT1H", message_id: "payment-123")
 ```
 
 A message with the `message_id` of one still buffered under its name is

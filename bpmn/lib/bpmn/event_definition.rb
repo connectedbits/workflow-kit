@@ -74,7 +74,7 @@ module BPMN
 
     def execute(execution)
       if execution.step.throwing?
-        execution.throw_escalation(escalation_name)
+        execution.throw_escalation(escalation&.thrown_as)
       else
         execution.escalation_names.push escalation_name
       end
@@ -86,6 +86,12 @@ module BPMN
 
     def escalation_name
       escalation&.name
+    end
+
+    # What a catcher catches: the escalation's code or name (either
+    # throws it), or for one with no escalation, any (nil).
+    def caught
+      escalation ? [escalation.escalation_code, escalation.name].compact : [nil]
     end
   end
 
@@ -103,7 +109,7 @@ module BPMN
 
     def execute(execution)
       if execution.step.throwing?
-        execution.throw_error(error_name)
+        execution.throw_error(error&.thrown_as)
       else
         execution.error_names.push error_name
       end
@@ -115,6 +121,12 @@ module BPMN
 
     def error_name
       error&.name
+    end
+
+    # What a catcher catches: the error's code, as Zeebe matches it, or its
+    # name; for one with no error, any (nil).
+    def caught
+      error ? [error.error_code, error.name].compact : [nil]
     end
   end
 
@@ -133,6 +145,10 @@ module BPMN
       else
         execution.message_names.push message_name
         execution.correlation_key = correlation_key(execution)
+        # As in Zeebe, a key that's null is an incident, not a catcher of any message.
+        if message&.correlation_key && execution.correlation_key.nil?
+          execution.raise_incident("#{BPMN.element_name(execution.step)}: its correlation key #{message.correlation_key.inspect} is null.", element_id: execution.step.id)
+        end
       end
     end
 
@@ -200,20 +216,44 @@ module BPMN
     # also be a cron expression (see BPMN::Cron), which repeats without end.
     CYCLE = %r{\AR(\d*)/(?:([^/\[]+(?:\[[^\]]+\])?)/)?(P[^/]+)\z}
 
+    # A timer whose value isn't a time, duration or cycle (a FEEL value of
+    # another kind, or nil) raises an incident, as in Zeebe, and isn't set.
     def execute(execution)
       return unless execution.step.catching?
 
+      now = now_in(execution.context.time_zone)
       if time_cycle
         cycle = cycle(execution)
         if cycle.is_a?(Cron)
-          execution.timer_expires_at = cycle.next_after(Clock.now)
+          execution.timer_expires_at = cycle.next_after(now)
         else
           count, start, interval = cycle
-          execution.timer_expires_at = start || Clock.add(Clock.now, interval)
+          execution.timer_expires_at = start || Clock.add(now, interval)
           execution.timer_cycles_left = count && count - 1
         end
       else
-        execution.timer_expires_at = time_due(execution)
+        execution.timer_expires_at = time_due(execution, now)
+      end
+    rescue ArgumentError, ExecutionError => e
+      execution.raise_incident("#{BPMN.element_name(execution.step)}: its timer #{definition.to_s.strip.inspect} gives no time: #{e.message}", element_id: execution.step.id)
+    end
+
+    # Raises InvalidDefinitions for timer text that isn't an expression and
+    # can't be read, as Zeebe refuses it at deployment.
+    def check(element)
+      [
+        [time_cycle,    "cycle",    ->(text) { parse_cycle(text, time_zone: "UTC") }],
+        [time_date,     "date",     ->(text) { BPMN.parse_time(text, time_zone: "UTC") }],
+        [time_duration, "duration", ->(text) { Clock.span(text) }],
+      ].each do |text, what, read|
+        text = text.to_s.strip
+        next if text.empty? || text.start_with?("=")
+
+        begin
+          read.(text)
+        rescue ArgumentError, ExecutionError => e
+          raise InvalidDefinitions, "#{BPMN.element_name(element)}: its timer #{what} #{text.inspect} can't be read. #{e.message}"
+        end
       end
     end
 
@@ -225,7 +265,7 @@ module BPMN
     # Sets a timer armed again after `previous` fired, with one firing fewer
     # left (see following).
     def repeat(previous, rearmed)
-      rearmed.timer_expires_at = following(cycle(previous), previous.timer_expires_at, Clock.now)
+      rearmed.timer_expires_at = following(cycle(previous), previous.timer_expires_at, now_in(previous.context.time_zone))
       rearmed.timer_cycles_left = previous.timer_cycles_left && previous.timer_cycles_left - 1
     end
 
@@ -242,6 +282,7 @@ module BPMN
     # start (at once if that has passed), or an interval after deployment.
     # Expressions see no variables.
     def first_start(deployed_at, time_zone:)
+      deployed_at = Clock.in_zone(deployed_at, BPMN.time_zone(time_zone))
       value = ->(expression) { BPMN.evaluate(expression, variables: {}) }
       if time_cycle
         cycle = parse_cycle(value.(time_cycle), time_zone: time_zone)
@@ -262,7 +303,7 @@ module BPMN
       return if cycles_left&.zero? || time_cycle.nil?
 
       cycle = parse_cycle(BPMN.evaluate(time_cycle, variables: {}), time_zone: time_zone)
-      [following(cycle, due, now), cycles_left && cycles_left - 1]
+      [following(cycle, due, Clock.in_zone(now, BPMN.time_zone(time_zone))), cycles_left && cycles_left - 1]
     end
 
     private
@@ -282,19 +323,30 @@ module BPMN
 
     # When the timer is due. A date is ISO 8601 and a duration is an ISO
     # 8601 duration, or either is a FEEL expression starting with "=".
-    def time_due(execution)
+    def time_due(execution, now)
       if time_date
         to_time(execution.evaluate_expression(time_date), execution.context.time_zone)
       elsif time_duration
-        Clock.add(Clock.now, execution.evaluate_expression(time_duration))
+        Clock.add(now, execution.evaluate_expression(time_duration))
       else
-        Clock.now
+        now
       end
     end
 
-    # A FEEL date and time keeps its zone, and so does a TimeWithZone.
+    # Now, on the wall clock of the context's time zone, so a duration's
+    # days and months are that zone's, whatever the machine's zone.
+    def now_in(time_zone)
+      Clock.in_zone(Clock.now, BPMN.time_zone(time_zone))
+    end
+
+    # A FEEL date and time keeps its zone, and so does a TimeWithZone; one
+    # with neither zone nor offset is in the context's time zone, as text is.
     def to_time(value, time_zone)
       return BPMN.parse_time(value, time_zone: time_zone) if value.is_a?(String)
+      raise ArgumentError, "#{value.inspect} is not a date and time." unless value.respond_to?(:to_time)
+      if value.is_a?(FEEL::DateAndTime) && value.local?
+        return Clock.local(BPMN.time_zone(time_zone), value.year, value.month, value.day, value.hour, value.minute, value.second.to_r)
+      end
 
       zone = Clock.zone_of(value)
       zone ? Clock.in_zone(value, zone) : value.to_time

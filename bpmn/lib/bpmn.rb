@@ -49,6 +49,17 @@ module BPMN
     namespace.to_s.match?(%r{/spec/DMN/}i)
   end
 
+  # A value's own copy: its hashes, lists and strings new, so code given it
+  # (a service) can't change the value it came from.
+  def self.copy(value)
+    case value
+    when Hash   then value.to_h { |key, item| [key, copy(item)] }
+    when Array  then value.map { |item| copy(item) }
+    when String then value.frozen? ? value : value.dup
+    else             value
+    end
+  end
+
   # An element as errors name it: "ServiceTask ChooseFortune".
   def self.element_name(element)
     "#{element.class.name.split("::").last} #{element.id}"

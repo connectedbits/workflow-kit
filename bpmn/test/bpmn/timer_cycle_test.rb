@@ -100,9 +100,10 @@ module BPMN
       _(local.child_by_step_id("Nag").timer_expires_at).must_equal Time.utc(2030, 1, 1, 18)
     end
 
-    it "should refuse a cycle it can't read" do
-      _(-> { BPMN.new(sources("0 0 * * *")).start }).must_raise ExecutionError
-      _(-> { BPMN.new(sources("0 0 25 * * *")).start }).must_raise ExecutionError
+    it "should refuse a cycle it can't read, when it loads" do
+      _(-> { BPMN.new(sources("0 0 * * *")) }).must_raise InvalidDefinitions
+      error = _(-> { BPMN.new(sources("0 0 25 * * *")) }).must_raise InvalidDefinitions
+      _(error.message).must_include 'its timer cycle "0 0 25 * * *" can\'t be read'
     end
 
     # Zeebe takes Spring's cron expressions, with seconds, in a timer cycle.
