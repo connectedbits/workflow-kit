@@ -8,9 +8,9 @@ module BPMN
     include Variables
     include MultiInstance
 
-    attr_accessor :id, :status, :started_at, :ended_at, :variables, :tokens_in, :tokens_out, :start_event_id, :message_names, :signal_names, :error_names, :escalation_names, :condition, :condition_disarmed, :correlation_key, :loop_counter, :loop_items, :timer_cycles_left, :incident,
+    attr_accessor :id, :status, :variables, :tokens_in, :tokens_out, :start_event_id, :message_names, :signal_names, :error_names, :escalation_names, :condition, :condition_disarmed, :correlation_key, :loop_counter, :loop_items, :timer_cycles_left, :incident,
                   :compensated, :compensation_thrower_id
-    attr_reader :timer_expires_at # its writer reads ISO 8601 text
+    attr_reader :started_at, :ended_at, :timer_expires_at # their writers read ISO 8601 text
     attr_accessor :step, :parent, :children, :context, :attached_to_id
 
     def print(...)
@@ -46,7 +46,8 @@ module BPMN
         context.element_by_id(step_id)
       end
       child_attributes = attributes["children"]
-      Execution.new(attributes.except("step_id", "step_type", "children").merge(step: step, context: context)).tap do |execution|
+      typed = attributes.slice("variables", "loop_items").transform_values { |value| TypedJSON.load(value) }
+      Execution.new(attributes.except("step_id", "step_type", "children").merge(typed, step: step, context: context)).tap do |execution|
         execution.children = child_attributes.map do |ca|
           Execution.from_json(ca, context: context, parent_step: step).tap { |child| child.parent = execution }
         end if child_attributes
@@ -73,9 +74,17 @@ module BPMN
       @children ||= []
     end
 
-    # Restored, it's ISO 8601 text.
+    # Restored, these are ISO 8601 text.
     def timer_expires_at=(value)
       @timer_expires_at = value.is_a?(String) ? Time.iso8601(value) : value
+    end
+
+    def started_at=(value)
+      @started_at = value.is_a?(String) ? Time.iso8601(value) : value
+    end
+
+    def ended_at=(value)
+      @ended_at = value.is_a?(String) ? Time.iso8601(value) : value
     end
 
     def started?
@@ -287,7 +296,7 @@ module BPMN
         status:                  status,
         started_at:              started_at,
         ended_at:                ended_at,
-        variables:               variables,
+        variables:               TypedJSON.dump(variables),
         tokens_in:               tokens_in,
         tokens_out:              tokens_out,
         message_names:           message_names,
@@ -301,7 +310,7 @@ module BPMN
         condition_disarmed:      condition_disarmed,
         correlation_key:         correlation_key,
         loop_counter:            loop_counter,
-        loop_items:              loop_items,
+        loop_items:              loop_items && TypedJSON.dump(loop_items),
         compensated:             compensated,
         compensation_thrower_id: compensation_thrower_id,
         children:                children.map { |child| child.as_json },

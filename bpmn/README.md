@@ -39,22 +39,31 @@ HelloWorld started * Flow_080794y
 2 BoundaryEvent EggTimer: waiting
 ```
 
-The HelloWorld process began at the Start event and is _waiting_ at the IntroduceYourself user task. This is an important concept in the BPMN engine. It's designed to be used in a Rails application where a process might be waiting for a user to complete a form, or a background job to complete. It's common to save the state the process until a task is complete. Calling `serialize` on a process will return the execution state so it can be continued later.
+The HelloWorld process began at the Start event and is _waiting_ at the IntroduceYourself user task. This is an important concept in the BPMN engine. A process might be waiting for a user to complete a form, or a background job to complete. It's common to save the state the process until a task is complete. Calling `serialize` on a process will return the execution state so it can be continued later.
 
 ```ruby
-# Returns a hash of the process state.
+# Returns the process state as JSON text.
 execution_state = execution.serialize
 
 # Now we can save the execution state in a database until a user submits a form (UserTask)
 # or a background job completes (ServiceTask)
 
-# Restores the process from the execution state.
+# Restores the process from the execution state: the text, or it parsed (as a
+# JSON column gives it back). The state given is left as it was.
 execution = BPMN.restore(sources, execution_state:)
 
 # Now we can continue the process by `signaling` the waiting task.
 step = execution.child_by_step_id("IntroduceYourself")
 step.signal(name: "Eric", language: "it", formal: false, cookie: true)
 ```
+
+Variables come back from a saved state as the types they went in as: a
+`Date`, `Time` (in its zone), `DateTime`, `BigDecimal`, `Rational`, FEEL's
+own date and times and durations, and with ActiveSupport a `TimeWithZone`
+or `ActiveSupport::Duration`. The state tags each, as
+`{"$type": "date", "value": "2030-01-02"}`. Names are Strings. Anything
+else is written as its JSON: a Symbol is a String, and an object of your
+own is its `as_json` or `to_s`.
 
 After the IntroduceYourself task is _signaled_, the execution continues.
 

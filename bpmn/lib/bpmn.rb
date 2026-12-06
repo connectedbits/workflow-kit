@@ -10,6 +10,7 @@ require "tzinfo"
 require "dmn"
 
 require "bpmn/clock"
+require "bpmn/typed_json"
 require "bpmn/configuration"
 require "bpmn/attributes"
 require "bpmn/element"

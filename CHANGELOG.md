@@ -377,6 +377,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- BPMN: variables keep their types through a saved state. A `Date`,
+  `Time`, `BigDecimal`, FEEL value and the rest came back as text (an
+  `ActiveSupport::Duration` as its seconds), so FEEL then compared text
+  with dates and got null, and conditions quietly went the other way. The
+  state now tags such a value (`{"$type": "date", "value": "2030-01-02"}`),
+  in variables, multi-instance items and buffered messages. A state saved
+  before reads as it did. An execution's `started_at` and `ended_at` are
+  Times again after a restore.
 - BPMN: restoring from a parsed state (`BPMN.restore(sources, execution_state:
   hash)`) no longer empties the hash: it removed each step's `step_id`,
   `step_type` and `children`, so an app that kept the state in a record's JSON

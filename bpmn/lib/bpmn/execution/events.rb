@@ -112,8 +112,8 @@ module BPMN
       # multi-instance to run it per item).
       def compensation_targets(activity_ref = nil)
         candidates = children.select { |child| child.completed? && !child.compensated && child.compensation_thrower_id.nil? }
-        # Restored, ended_at is text; ties keep the order the children began.
-        order = candidates.each_with_index.sort_by { |child, index| [child.ended_at.is_a?(String) ? Time.parse(child.ended_at) : child.ended_at, index] }
+        # Ties keep the order the children began.
+        order = candidates.each_with_index.sort_by { |child, index| [child.ended_at, index] }
         order.map(&:first).reverse.flat_map do |child|
           next [] if activity_ref && child.step.id != activity_ref
 

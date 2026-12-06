@@ -81,7 +81,7 @@ module BPMN
 
         catcher = process_execution.message_catcher(message.name, message.correlation_key) or next
         message.process_ids << process_execution.step.id
-        catcher.signal(message.variables)
+        catcher.signal(TypedJSON.load(message.variables))
         notify_listener(:message_thrown, message_name: message.name, correlation_key: message.correlation_key, executions: [process_execution])
         return true
       end
@@ -239,7 +239,7 @@ module BPMN
       return unless ttl.positive?
 
       message_buffer.add(MessageBuffer::Message.new(
-        name: message_name, correlation_key: key, variables: Clock.as_json(variables), expires_at: Clock.add(Clock.now, ttl),
+        name: message_name, correlation_key: key, variables: TypedJSON.dump(variables), expires_at: Clock.add(Clock.now, ttl),
         message_id: message_id, process_ids: process_ids,
       ))
     end
