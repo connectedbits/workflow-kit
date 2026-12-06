@@ -32,23 +32,10 @@ module DMN
       @decisions = decisions
     end
 
+    # The results of required decisions are added to a copy of the variables,
+    # so the caller's hash is left as it was.
     def evaluate(decision_id, variables: {}, already_evaluated_decisions: {})
-      decision = decisions.find { |d| d.id == decision_id }
-      raise EvaluationError, "Decision #{decision_id} not found" unless decision
-
-      # Evaluate required decisions recursively
-      decision.required_decision_ids&.each do |required_decision_id|
-        next if already_evaluated_decisions[required_decision_id]
-        next if decisions.find { |d| d.id == required_decision_id }.nil?
-
-        result = evaluate(required_decision_id, variables: variables, already_evaluated_decisions: already_evaluated_decisions)
-
-        variables.merge!(result) if result.is_a?(Hash)
-
-        already_evaluated_decisions[required_decision_id] = true
-      end
-
-      decision.evaluate(variables)
+      evaluate_with_requirements(decision_id, variables.dup, already_evaluated_decisions)
     end
 
     def as_json
@@ -62,6 +49,28 @@ module DMN
         execution_platform_version: execution_platform_version,
         decisions:                  decisions.map(&:as_json),
       }
+    end
+
+    private
+
+    # Evaluates the required decisions first, adding their results to
+    # `variables`, which is shared across the recursion.
+    def evaluate_with_requirements(decision_id, variables, already_evaluated_decisions)
+      decision = decisions.find { |d| d.id == decision_id }
+      raise EvaluationError, "Decision #{decision_id} not found" unless decision
+
+      decision.required_decision_ids&.each do |required_decision_id|
+        next if already_evaluated_decisions[required_decision_id]
+        next if decisions.find { |d| d.id == required_decision_id }.nil?
+
+        result = evaluate_with_requirements(required_decision_id, variables, already_evaluated_decisions)
+
+        variables.merge!(result) if result.is_a?(Hash)
+
+        already_evaluated_decisions[required_decision_id] = true
+      end
+
+      decision.evaluate(variables)
     end
   end
 end

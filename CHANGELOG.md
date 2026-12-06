@@ -80,6 +80,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: a name followed by a path on a list of contexts maps over the list,
   as the spec says, so `items.x` is now the list of each item's `x` instead of
   null.
+- DMN: `DMN.decide` and `Definitions#evaluate` no longer add the results of
+  required decisions to the `variables` hash passed in. So a BPMN business
+  rule task, which passes the process's variables, no longer adds them there
+  behind its back; its result, its own decision's, is unchanged.
 
 ### Fixed
 

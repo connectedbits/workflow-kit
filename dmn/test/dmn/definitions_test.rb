@@ -53,6 +53,16 @@ module DMN
         result = definitions.evaluate("primary_decision", variables: variables)
         _(result[:output][:score]).must_equal(0)
       end
+
+      it "should leave the caller's variables unchanged" do
+        definitions = Definitions.from_xml(fixture_source("test.dmn"))
+        variables = { input: { category: "E", reference_date: Date.new(2018, 01, 04), test_date: Date.new(2018, 01, 03) } }
+        before = variables.deep_dup
+
+        definitions.evaluate("primary_decision", variables: variables)
+
+        _(variables).must_equal(before)
+      end
     end
   end
 end
