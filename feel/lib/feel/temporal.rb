@@ -259,6 +259,12 @@ module FEEL
 
     attr_reader :date, :time
 
+    # A date as a date and time at UTC midnight, as DMN 1.5 has a date
+    # count where one is wanted (section 10.3.2.3.5, Table 57).
+    def self.utc_midnight(date)
+      new(date, TimeOfDay.new(0, 0, 0, 0))
+    end
+
     def self.parse(text)
       match = /\A#{Temporal::DATE}(?:T#{Temporal::TIME})?\z/o.match(text) or return nil
       date = Temporal.date(match[1], match[2], match[3]) or return nil

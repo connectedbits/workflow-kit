@@ -231,9 +231,8 @@ module FEEL
         end
       end
 
-      # A date as a date and time at UTC midnight (DMN 1.5 Table 57).
       def date_time(value)
-        value.is_a?(DateAndTime) ? value : DateAndTime.new(value, TimeOfDay.new(0, 0, 0, 0))
+        value.is_a?(DateAndTime) ? value : DateAndTime.utc_midnight(value)
       end
 
       def multiply(left, right)
@@ -862,11 +861,10 @@ module FEEL
       def index(value, items, position)
         return nil unless position == position.to_i
 
-        position = position.to_i
         return (position == 1 ? value : nil) unless value.is_a?(Array)
-        return nil if position.zero? || position.abs > items.size
 
-        position.positive? ? items[position - 1] : items[position]
+        index = Builtins.index(position, items.size)
+        items[index] if index
       end
 
       # The expression without an item, for an empty list, when it can be
@@ -1185,7 +1183,7 @@ module FEEL
         candidates = [value]
         candidates << value.first if value.is_a?(Array) && value.size == 1
         candidates << [value] unless value.is_a?(Array)
-        candidates << DateAndTime.new(value, TimeOfDay.new(0, 0, 0, 0)) if Kind.of(value) == :date
+        candidates << DateAndTime.utc_midnight(value) if Kind.of(value) == :date
         candidates.compact.find { |candidate| conforms?(candidate, types) }
       end
     end

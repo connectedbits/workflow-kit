@@ -585,7 +585,7 @@ module FEEL
       when DateAndTime then from.time
       when TimeOfDay then from
       # A date counts as UTC midnight (DMN 1.5 section 10.3.2.3.5).
-      when Date then TimeOfDay.new(0, 0, 0, 0)
+      when Date then DateAndTime.utc_midnight(from).time
       end
     end
     define("time", :integer, :integer, :number, [:opt, :any]) do |hour, minute, second, offset = nil|
