@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- DMN: imports of other DMN models (DMN 1.5 section 6.3.3). Give the
+  imported models' definitions with `imports:` to `Definitions.from_xml`,
+  `from_json`, `DMN.decide` and `DMN.definitions_from_xml`, or to
+  `Definitions#import`; they're found by namespace. An imported model's
+  business knowledge models, decision services, input data, decisions and
+  item definitions are named after the import (`myimport.Say Hello`), or
+  by their own names for an import without a name. Its input data are
+  given under the import's name, and once is enough for an input that
+  several models import.
 - FEEL: a built-in function takes a singleton list as its item where it
   expects a single value: `upper case(["bob"])` is `"BOB"`.
 - DMN: an href may name the model's namespace before the `#`, as in

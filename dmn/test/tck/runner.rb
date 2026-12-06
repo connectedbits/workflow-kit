@@ -48,19 +48,54 @@ module DMN
     end
 
     # The definitions and the parsed XML of a model, or the error loading it.
+    # The other models in its folder are given to it and to each other, for
+    # their imports.
     def load_model(path)
       xml = File.read(path)
       doc = Nokogiri::XML(xml)
       doc.remove_namespaces!
-      [DMN.definitions_from_xml(xml), doc]
+      definitions = DMN.definitions_from_xml(xml)
+      others = (Dir[File.join(File.dirname(path), "*.dmn")] - [path]).filter_map do |other|
+        DMN.definitions_from_xml(File.read(other))
+      rescue StandardError
+        nil
+      end
+      models = [definitions, *others]
+      models.each { |model| model.import(*models) }
+      [definitions, doc]
     rescue StandardError => e
       e
+    end
+
+    # The variables for the test case's input nodes. An input of an imported
+    # model, named by its namespace, goes under the names of the imports
+    # that lead to it.
+    def inputs_for(definitions, test_case)
+      test_case.xpath("inputNode").each_with_object({}) do |node, inputs|
+        path = node["namespace"] ? import_path(definitions, node["namespace"]) || [] : []
+        target = path.reduce(inputs) { |hash, name| hash[name] ||= {} }
+        target[node["name"]] = parse_value(node)
+      end
+    end
+
+    # The names of the imports from a model to the one with the namespace;
+    # an import without a name adds none.
+    def import_path(definitions, namespace, seen = Set.new)
+      return [] if definitions.namespace == namespace
+      return nil unless seen.add?(definitions.namespace)
+
+      definitions.imports.each do |import|
+        model = definitions.imported_model(import) or next
+        rest = import_path(model, namespace, seen) or next
+        return (import.name.blank? ? [] : [import.name]) + rest
+      end
+      nil
     end
 
     def run_test_case(model, test_case)
       return ["ERROR", "loading the model: #{e_message(model)}"] if model.is_a?(Exception)
       definitions, doc = model
-      inputs = test_case.xpath("inputNode").to_h { |node| [node["name"], parse_value(node)] }
+      inputs = inputs_for(definitions, test_case)
       status = "SUCCESS"
       details = []
       test_case.xpath("resultNode").each do |node|

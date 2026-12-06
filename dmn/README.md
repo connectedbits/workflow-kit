@@ -22,6 +22,15 @@ result = DMN.decide('fine_decision', definitions_xml: fixture_source("fine.dmn")
 # => { "amount" => 1000, "points" => 7 })
 ```
 
+A model that imports others needs their definitions, which it finds by
+namespace. An imported model's input data go under the import's name:
+
+```ruby
+people = DMN.definitions_from_xml(File.read("people.dmn"))
+greetings = DMN.definitions_from_xml(File.read("greetings.dmn"), imports: [people])
+greetings.evaluate("greeting", variables: { people: { person: { name: "Ann" } } })
+```
+
 ## Supported Features
 
 - [x] Parse DMN XML documents
@@ -32,7 +41,7 @@ result = DMN.decide('fine_decision', definitions_xml: fixture_source("fine.dmn")
 - [x] Business knowledge models, called from FEEL or a boxed invocation
 - [x] Decision services, evaluated by name or called from FEEL
 - [x] Item definitions and typeRefs, with DMN's implicit conversions (to and from singleton lists, date to date and time), and null for a value that doesn't conform
-- [ ] Imports
+- [x] Imports of other DMN models
 
 ## Installation
 

@@ -64,16 +64,20 @@ module DMN
   # A model's types, by name: FEEL's built-in types and the model's item
   # definitions. It resolves the item definitions named in FEEL types (see
   # FEEL::AST::TypeExpression), and goes in the scope under FEEL::TYPES.
+  # An imported model's types are named after the import, `myimport.tPerson`,
+  # or by their own names for an import without a name.
   class Types
-    def initialize(item_definitions)
+    # `imports` holds the types of each imported model by import name.
+    def initialize(item_definitions, imports: {})
       @definitions = item_definitions.to_h { |definition| [definition.name, definition] }
+      @imports = imports
       @types = {}
       @expressions = {}
     end
 
     # The type of an item definition, or nil.
     def type(name)
-      definition = @definitions[name] or return nil
+      definition = @definitions[name] or return imported_type(name)
       @types[name] ||= definition.type_expression(self)
     end
 
@@ -84,7 +88,7 @@ module DMN
       return nil if type_ref.blank?
 
       @expressions.fetch(type_ref) do
-        @expressions[type_ref] = if @definitions.key?(type_ref)
+        @expressions[type_ref] = if @definitions.key?(type_ref) || imported_type(type_ref)
           FEEL::AST::TypeExpression.named(type_ref)
         else
           FEEL::AST::TypeExpression.parse(type_ref.sub(/\A[A-Za-z_][\w.-]*:(?!:)/, ""))
@@ -107,6 +111,19 @@ module DMN
 
     def inspect
       "#<DMN::Types #{@definitions.keys.join(', ')}>"
+    end
+
+    private
+
+    # An imported model's type, checked with that model's types, since its
+    # own item definitions may refer to others there.
+    def imported_type(name)
+      @imports.each do |import_name, types|
+        local = import_name.blank? ? name : (name.delete_prefix("#{import_name}.") if name.start_with?("#{import_name}."))
+        type = local && types.type(local)
+        return @types[name] ||= FEEL::AST::TypeExpression.new(name) { |value, _types| type.conforms?(value, types) } if type
+      end
+      nil
     end
   end
 end

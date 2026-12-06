@@ -61,6 +61,58 @@ module DMN
       end
     end
 
+    describe "imports" do
+      # Model A: an input, a decision, a type and a function. Model B
+      # imports it, named `import_name`.
+      def models(import_name)
+        a = Definitions.from_xml(<<~XML)
+          <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="a" name="a" namespace="http://example.com/a">
+            <itemDefinition name="tPerson"><itemComponent name="name"><typeRef>string</typeRef></itemComponent></itemDefinition>
+            <inputData id="person" name="person"><variable name="person" typeRef="tPerson"/></inputData>
+            <decision id="greeting" name="greeting">
+              <variable name="greeting"/>
+              <informationRequirement><requiredInput href="#person"/></informationRequirement>
+              <literalExpression><text>"Hello, " + person.name</text></literalExpression>
+            </decision>
+            <businessKnowledgeModel id="shout" name="shout">
+              <variable name="shout"/>
+              <encapsulatedLogic><formalParameter name="s"/><literalExpression><text>upper case(s)</text></literalExpression></encapsulatedLogic>
+            </businessKnowledgeModel>
+          </definitions>
+        XML
+        prefix = import_name.empty? ? "" : "#{import_name}."
+        b = Definitions.from_xml(<<~XML, imports: [a])
+          <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="b" name="b" namespace="http://example.com/b">
+            <import name="#{import_name}" namespace="http://example.com/a" importType="https://www.omg.org/spec/DMN/20191111/MODEL/"/>
+            <decision id="loud" name="loud">
+              <variable name="loud" typeRef="string"/>
+              <informationRequirement><requiredDecision href="http://example.com/a#greeting"/></informationRequirement>
+              <literalExpression><text>#{prefix}shout(#{prefix}greeting) + " " + string(#{prefix}person instance of #{prefix}tPerson)</text></literalExpression>
+            </decision>
+          </definitions>
+        XML
+        [a, b]
+      end
+
+      it "should name an imported model's elements after the import" do
+        _, b = models("a")
+        _(b.evaluate("loud", variables: { a: { person: { name: "Ann" } } })).must_equal({ "loud" => "HELLO, ANN true" })
+      end
+
+      it "should merge an imported model's elements when the import has no name" do
+        _, b = models("")
+        _(b.evaluate("loud", variables: { person: { name: "Ann" } })).must_equal({ "loud" => "HELLO, ANN true" })
+      end
+
+      it "should leave an import unresolved until its model is given" do
+        a, b = models("a")
+        b = Definitions.from_json(b.as_json)
+        _(b.imports.map(&:name)).must_equal ["a"]
+        _(b.evaluate("loud", variables: { a: { person: { name: "Ann" } } })).must_equal({ "loud" => nil })
+        _(b.import(a).evaluate("loud", variables: { a: { person: { name: "Ann" } } })).must_equal({ "loud" => "HELLO, ANN true" })
+      end
+    end
+
     describe :evaluate do
       it "should follow hrefs that name the model's namespace" do
         definitions = Definitions.from_xml(<<~XML)

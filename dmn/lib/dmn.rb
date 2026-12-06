@@ -21,6 +21,7 @@ require "dmn/rule"
 require "dmn/decision_table"
 require "dmn/expression"
 require "dmn/item_definition"
+require "dmn/import"
 require "dmn/business_knowledge_model"
 require "dmn/information_requirement"
 require "dmn/decision"
@@ -43,21 +44,23 @@ module DMN
     unary_tests.test(input, variables)
   end
 
-  def self.decide(decision_id, definitions: nil, definitions_json: nil, definitions_xml: nil, variables: {})
+  # `imports` are the definitions of the models the definitions import, for
+  # definitions given as XML or JSON (see Definitions#import).
+  def self.decide(decision_id, definitions: nil, definitions_json: nil, definitions_xml: nil, variables: {}, imports: [])
     if definitions_xml.present?
-      definitions = DMN::Definitions.from_xml(definitions_xml)
+      definitions = DMN::Definitions.from_xml(definitions_xml, imports: imports)
     elsif definitions_json.present?
-      definitions = DMN::Definitions.from_json(definitions_json)
+      definitions = DMN::Definitions.from_json(definitions_json, imports: imports)
     end
     definitions.evaluate(decision_id, variables: variables)
   end
 
-  def self.definitions_from_xml(xml)
-    DMN::Definitions.from_xml(xml)
+  def self.definitions_from_xml(xml, imports: [])
+    DMN::Definitions.from_xml(xml, imports: imports)
   end
 
-  def self.definitions_from_json(json)
-    DMN::Definitions.from_json(json)
+  def self.definitions_from_json(json, imports: [])
+    DMN::Definitions.from_json(json, imports: imports)
   end
 
   # Deprecated: nothing in DMN reads this configuration. FEEL evaluates every

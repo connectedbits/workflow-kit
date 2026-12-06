@@ -3,21 +3,23 @@
 module DMN
   class Definitions
     attr_reader :id, :name, :namespace, :exporter, :exporter_version, :execution_platform, :execution_platform_version
-    attr_reader :decisions, :business_knowledge_models, :decision_services, :input_data, :item_definitions
+    attr_reader :decisions, :business_knowledge_models, :decision_services, :input_data, :item_definitions, :imports
 
     # Elements whose children are kept in order: a list's items and a
     # relation row's cells can be different kinds of expression.
     ORDERED_ELEMENTS = %i[list row].freeze
 
-    def self.from_xml(xml)
+    # `imports` are the definitions of the models this one imports (see
+    # #import).
+    def self.from_xml(xml, imports: [])
       json = XmlParser.parse(xml, ordered: ORDERED_ELEMENTS)
-      Definitions.from_json(json[:definitions])
+      Definitions.from_json(json[:definitions], imports: imports)
     end
 
     # Takes a parsed hash, not a JSON string. Reads both the shape as_json
     # writes (e.g. `decisions:`) and the one from_xml passes in (XmlHasher's
     # output inside `definitions:`, e.g. `decision:`), with string or symbol keys.
-    def self.from_json(json)
+    def self.from_json(json, imports: [])
       json = json.deep_symbolize_keys
       elements = lambda do |plural, singular, type|
         Array.wrap(json[plural] || json[singular]).map { |element| type.from_json(element) }
@@ -31,11 +33,12 @@ module DMN
         decision_services: elements.call(:decision_services, :decision_service, DecisionService),
         input_data: elements.call(:input_data, :input_data, InputData),
         item_definitions: elements.call(:item_definitions, :item_definition, ItemDefinition),
-      )
+        imports: elements.call(:imports, :import, Import).select(&:dmn?),
+      ).import(*imports)
     end
 
     def initialize(id:, name:, namespace:, exporter:, exporter_version:, execution_platform:, execution_platform_version:, decisions:,
-                   business_knowledge_models: [], decision_services: [], input_data: [], item_definitions: [])
+                   business_knowledge_models: [], decision_services: [], input_data: [], item_definitions: [], imports: [])
       @id = id
       @name = name
       @namespace = namespace
@@ -48,20 +51,42 @@ module DMN
       @decision_services = decision_services
       @input_data = input_data
       @item_definitions = item_definitions
+      @imports = imports
+      @imported = {}
     end
 
-    # The model's types, for its typeRefs.
+    # Makes the definitions of other models available to this one's
+    # imports, which find them by namespace. A model that imports others
+    # needs its own imports given too. Returns self.
+    def import(*definitions)
+      definitions.each { |model| @imported[model.namespace] = model unless model.equal?(self) }
+      @functions = @types = nil
+      self
+    end
+
+    # The model an import refers to, if it was given.
+    def imported_model(import)
+      @imported[import.namespace]
+    end
+
+    # The model's types, for its typeRefs, including those of the models it
+    # imports.
     def types
-      @types ||= Types.new(item_definitions)
+      @types ||= Types.new(item_definitions, imports: linked_imports.to_h { |import, model| [import.name, model.types] })
     end
 
     # Evaluates a decision, by id or name, after the decisions it requires.
     # The variables are the input data; the caller's hash is left as it was.
+    # An imported model's input data are given under the import's name, or
+    # with the rest for an import without a name; an input that several
+    # models import need only be given once.
+    #
     # A decision service or business knowledge model, by id or name, is
     # called with the variables named as its parameters, and its value is
     # given under its name.
     def evaluate(decision_id, variables: {}, already_evaluated_decisions: {})
-      scope = Expression.scope(functions, FEEL::Number.internal(variables.to_h))
+      inputs = collect_inputs(variables.to_h)
+      scope = with_imports(Expression.scope(functions, FEEL::Number.internal(variables.to_h)), inputs)
       unless find(decisions, decision_id)
         function = find(decision_services, decision_id) || find(business_knowledge_models, decision_id)
         if function
@@ -71,7 +96,7 @@ module DMN
         end
       end
 
-      FEEL::Number.external(evaluate_with_requirements(decision_id, scope, already_evaluated_decisions))
+      FEEL::Number.external(evaluate_with_requirements(decision_id, scope, already_evaluated_decisions, inputs))
     end
 
     # The parameters of a decision service: its input data's names, then its
@@ -93,10 +118,42 @@ module DMN
       evaluated = service.input_decision_ids.to_h { |id| [id, true] }
       values = service.output_decision_ids.map do |id|
         decision = find(decisions, id) or return nil
-        evaluate_with_requirements(id, scope, evaluated)
+        evaluate_with_requirements(id, scope, evaluated, {})
         [decision.variable_name, scope[decision.variable_name]]
       end
       values.one? ? values.first.last : values.to_h
+    end
+
+    # The value of a decision of this model, when it's imported by another:
+    # `inputs` holds the input data of every model, by namespace.
+    def imported_value(decision_id, inputs)
+      decision = find(decisions, decision_id) or return nil
+      scope = with_imports(Expression.scope(functions, FEEL::Number.internal(inputs[namespace] || {})), inputs)
+      decision.value_of(evaluate_with_requirements(decision_id, scope, {}, inputs))
+    end
+
+    # The input data of this model and those it imports, by namespace, from
+    # variables given as to evaluate. The first value given for an input is
+    # kept.
+    def collect_inputs(variables, inputs = {}, seen = Set.new)
+      return inputs unless seen.add?(namespace)
+
+      variables = variables.to_h.with_indifferent_access
+      own = inputs[namespace] ||= {}
+      input_data.each { |data| own[data.name] = variables[data.name] if variables.key?(data.name) && !own.key?(data.name) }
+      linked_imports.each do |import, model|
+        given = import.name.blank? ? variables : variables[import.name]
+        model.collect_inputs(given, inputs, seen) if given.is_a?(Hash)
+      end
+      inputs
+    end
+
+    # The model's business knowledge models and decision services, for the
+    # models that import it.
+    def exports
+      ActiveSupport::HashWithIndifferentAccess.new.tap do |exports|
+        (business_knowledge_models + decision_services).each { |element| exports[element.name] = functions[element.name] }
+      end
     end
 
     def as_json
@@ -113,6 +170,7 @@ module DMN
         decision_services:          decision_services.map(&:as_json),
         input_data:                 input_data.map(&:as_json),
         item_definitions:           item_definitions.map(&:as_json),
+        imports:                    imports.map(&:as_json),
       }
     end
 
@@ -123,30 +181,65 @@ module DMN
       elements.find { |element| element.id == key } || elements.find { |element| element.name == key }
     end
 
+    # The imports whose models were given, with them.
+    def linked_imports
+      imports.filter_map { |import| (model = imported_model(import)) && [import, model] }
+    end
+
     # The business knowledge models and decision services, as functions by
-    # name, and the model's types. They close over this same hash, so each
-    # can call the others.
+    # name, those of imported models, and the model's types. They close over
+    # this same hash, so each can call the others.
     def functions
       @functions ||= ActiveSupport::HashWithIndifferentAccess.new.tap do |functions|
         functions[FEEL::TYPES] = types
+        linked_imports.each do |import, model|
+          if import.name.blank?
+            functions.reverse_merge!(model.exports)
+          else
+            functions[import.name] = model.exports
+          end
+        end
         business_knowledge_models.each { |bkm| functions[bkm.name] = bkm.function(functions) }
         decision_services.each { |service| functions[service.name] = DecisionService::Function.new(service, self, functions) }
       end
     end
 
+    # The scope with each imported model's input data: under the import's
+    # name, with its functions, or with the rest for an import without one.
+    def with_imports(scope, inputs)
+      linked_imports.each do |import, model|
+        values = FEEL::Number.internal(inputs[model.namespace] || {})
+        if import.name.blank?
+          values.each { |name, value| scope[name] = value unless scope.key?(name) }
+        else
+          scope[import.name] = Expression.scope(functions[import.name] || {}, values)
+        end
+      end
+      scope
+    end
+
     # Evaluates the required decisions first, adding their values to
     # `scope`, which is shared across the recursion. A decision's value goes
     # by its name; a decision table's outputs also go by their own names, as
-    # they did before decisions had values of their own.
-    def evaluate_with_requirements(decision_id, scope, already_evaluated_decisions)
+    # they did before decisions had values of their own. A decision of an
+    # imported model is evaluated in that model, and its value goes in the
+    # import's context.
+    def evaluate_with_requirements(decision_id, scope, already_evaluated_decisions, inputs)
       decision = find(decisions, decision_id)
       raise EvaluationError, "Decision #{decision_id} not found" unless decision
 
-      decision.required_decision_ids&.each do |required_decision_id|
+      decision.information_requirements&.each do |requirement|
+        required_decision_id = requirement.required_decision_id or next
         next if already_evaluated_decisions[required_decision_id]
 
+        required_namespace = requirement.required_decision_namespace
+        if required_namespace && required_namespace != namespace
+          evaluate_imported(required_namespace, required_decision_id, scope, inputs)
+          next
+        end
+
         required = find(decisions, required_decision_id) or next
-        result = evaluate_with_requirements(required_decision_id, scope, already_evaluated_decisions)
+        result = evaluate_with_requirements(required_decision_id, scope, already_evaluated_decisions, inputs)
         scope.merge!(result) if result.is_a?(Hash) && required.decision_table
         scope[required.variable_name] = required.value_of(result)
         already_evaluated_decisions[required_decision_id] = true
@@ -155,6 +248,17 @@ module DMN
       result = decision.evaluate_feel(scope)
       scope[decision.variable_name] = decision.value_of(result)
       result
+    end
+
+    # Puts the value of an imported model's decision in the import's
+    # context, or with the rest for an import without a name.
+    def evaluate_imported(required_namespace, decision_id, scope, inputs)
+      import, model = linked_imports.find { |_import, linked| linked.namespace == required_namespace }
+      decision = model&.decisions&.find { |element| element.id == decision_id } or return
+
+      value = model.imported_value(decision_id, inputs)
+      target = import.name.blank? ? scope : (scope[import.name] ||= ActiveSupport::HashWithIndifferentAccess.new)
+      target[decision.variable_name] = value
     end
   end
 end

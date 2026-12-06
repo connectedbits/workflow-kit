@@ -16,10 +16,4 @@ compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#liter
 compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#literal_011  # ERROR: literal_011: FEEL::LiteralExpression::Invalid Invalid expression: "function(n1) external {java:{class:\"java.lang.Float\",method signature:\"valueOf(java.lang.S
 compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#literal_012  # ERROR: literal_012: FEEL::LiteralExpression::Invalid Invalid expression: "function(n1) external {java:{class:\"java.lang.Double\",method signature:\"valueOf(java.lang.
 compliance-level-3/0076-feel-external-java/0076-feel-external-java-test-01#varargs_001  # ERROR: varargs_001: FEEL::LiteralExpression::Invalid Invalid expression: "function(s1, n1) external {java:{class:\"java.lang.String\",method signature:\"format(java.la
-compliance-level-3/0086-import/0086-import-test-01#test_001  # FAILURE: A Decision Ctx with DT: expected "Hello John Doe!", got nil
-compliance-level-3/0086-import/0086-import-test-01#test_002  # FAILURE: A Decision Ctx with DT: expected "Respectfully, Hello John Doe!", got nil
-compliance-level-3/0089-nested-inputdata-imports/0089-nested-inputdata-imports-test-01#001  # FAILURE: Model C Decision based on Bs: expected "B: Evaluating Say Hello to: Hello, B.A.John; B2: Evaluating Say Hello to: Hello, B.A.John", got nil
 compliance-level-3/1146-feel-context-put-function/1146-feel-context-put-function-test-01#nested008  # FAILURE: nested008: expected nil, got {"x" => 1, "y" => {"a" => 2}}
-compliance-level-3/1160-multiple-imports/1160-multiple-imports-test-01#001  # FAILURE: DecisionB: expected "Peter", got nil
-compliance-level-3/1160-multiple-imports/1160-multiple-imports-test-02#001  # FAILURE: DecisionC: expected "PeterPeter", got nil
-compliance-level-3/1160-multiple-imports/1160-multiple-imports-test-04#001  # FAILURE: DecisionC: expected "PeterPeter", got nil
