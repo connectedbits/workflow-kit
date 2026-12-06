@@ -89,7 +89,7 @@ module BPMN
 
       describe :check_conditions do
         before do
-          execution.variables[:shall_pass] = true
+          execution.variables["shall_pass"] = true
           execution.check_conditions
         end
 
@@ -206,7 +206,7 @@ module BPMN
       end
 
       it "should see the call activity's variables from inside the called process" do
-        call.variables[:approved] = true
+        call.variables["approved"] = true
         execution.check_conditions
         _(call.child_by_step_id("CalledCatch").completed?).must_equal true
       end
@@ -236,7 +236,7 @@ module BPMN
 
       it "should check conditions after output mappings without a signal result" do
         execution.child_by_step_id("SetFlag").signal
-        _(execution.variables[:approved]).must_equal true
+        _(execution.variables["approved"]).must_equal true
         _(sub.child_by_step_id("SubCatch").completed?).must_equal true
       end
 
@@ -259,9 +259,9 @@ module BPMN
         restored.check_conditions
         _(restored.children_by_step_id("SubBoundary").map(&:status)).must_equal %w[completed waiting]
 
-        restored_sub.variables[:escalate] = false
+        restored_sub.variables["escalate"] = false
         restored.check_conditions
-        restored_sub.variables[:escalate] = true
+        restored_sub.variables["escalate"] = true
         restored.check_conditions
         _(restored.children_by_step_id("SubBoundary").map(&:status)).must_equal %w[completed completed waiting]
 
@@ -281,7 +281,7 @@ module BPMN
 
         it "should treat the condition as not met and tell the listener" do
           # SetFlag has output mappings, so what it is signaled with stays local.
-          execution.variables[:a] = true
+          execution.variables["a"] = true
           execution.child_by_step_id("SetFlag").signal
           _(execution.child_by_step_id("CatchA").completed?).must_equal true
           _(sub.child_by_step_id("SubCatch").completed?).must_equal true
@@ -306,7 +306,7 @@ module BPMN
 
         it "should tell the listener once, when the event starts waiting" do
           # SetFlag has output mappings, so what it is signaled with stays local.
-          execution.variables[:a] = true
+          execution.variables["a"] = true
           execution.child_by_step_id("SetFlag").signal
           _(execution.child_by_step_id("CatchB").waiting?).must_equal true
 
@@ -319,7 +319,7 @@ module BPMN
 
       it "should continue events whose condition another conditional event made true" do
         # SetFlag has output mappings, so what it is signaled with stays local.
-        execution.variables[:a] = true
+        execution.variables["a"] = true
         execution.child_by_step_id("SetFlag").signal
         _(execution.child_by_step_id("CatchA").completed?).must_equal true
         _(execution.child_by_step_id("CatchB").completed?).must_equal true

@@ -13,7 +13,7 @@ module BPMN
       @bpmn_definitions = []
       @dmn_definitions = []
       @decisions = DMN.wrap(decisions)
-      @services = BPMN.config.services.merge(services)
+      @services = DMN.named(BPMN.config.services).merge(DMN.named(services))
 
       @sources.each do |source|
         if source.include?("http://www.omg.org/spec/DMN/20180521/DC/")
@@ -92,7 +92,7 @@ module BPMN
     # buffered messages and when each timer start event fires next. A host
     # that builds a context per call gives it back with restore_state.
     def serialize_state
-      { "messages" => message_buffer.as_json, "timers" => timer_schedule.as_json }.to_json
+      Clock.as_json({ "messages" => message_buffer.as_json, "timers" => timer_schedule.as_json }).to_json
     end
 
     def restore_state(state)
@@ -135,7 +135,7 @@ module BPMN
       [].tap do |executions|
         processes.each do |process|
           process.start_events.each do |start_event|
-            if start_event.conditional? && start_condition_met?(start_event, variables.with_indifferent_access)
+            if start_event.conditional? && start_condition_met?(start_event, DMN.named(variables))
               Execution.start(context: self, process: process, variables: variables, start_event_id: start_event.id).tap { |execution| executions.push execution }
             end
           end
@@ -169,7 +169,7 @@ module BPMN
     # serialize_state. A timer that is due fires once however late it is,
     # and a cycle goes on from then (see TimerEventDefinition#next_start).
     # Returns the executions started.
-    def start_with_timers(now: Time.current, variables: {})
+    def start_with_timers(now: Clock.now, variables: {})
       timer_start_events.filter_map do |process, start_event, entry|
         next unless entry.due_at && entry.due_at <= now
 
@@ -235,11 +235,11 @@ module BPMN
     private
 
     def buffer(message_name, key, variables, ttl, message_id, process_ids)
-      ttl = ActiveSupport::Duration.parse(ttl) if ttl.is_a?(String)
-      return unless ttl.to_f.positive?
+      ttl = Clock.span(ttl)
+      return unless ttl.positive?
 
       message_buffer.add(MessageBuffer::Message.new(
-        name: message_name, correlation_key: key, variables: variables.as_json, expires_at: Time.current + ttl,
+        name: message_name, correlation_key: key, variables: Clock.as_json(variables), expires_at: Clock.add(Clock.now, ttl),
         message_id: message_id, process_ids: process_ids,
       ))
     end
@@ -267,7 +267,7 @@ module BPMN
       entry = @timer_schedule.entries["#{process.id}/#{start_event.id}"]
       return entry if entry&.definition == definition.definition
 
-      due_at, cycles_left = definition.first_start(Time.current, time_zone: time_zone)
+      due_at, cycles_left = definition.first_start(Clock.now, time_zone: time_zone)
       @timer_schedule.entries["#{process.id}/#{start_event.id}"] = TimerSchedule::Entry.new(due_at: due_at, cycles_left: cycles_left, definition: definition.definition)
     end
 

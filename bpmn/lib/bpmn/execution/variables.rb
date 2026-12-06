@@ -36,7 +36,7 @@ module BPMN
 
           scope = scope.parent
         end
-        chain.each_with_object({}.with_indifferent_access) { |execution, variables| variables.merge!(execution.variables) }
+        chain.each_with_object({}) { |execution, variables| variables.merge!(execution.variables) }
       end
 
       def map_input_variables
@@ -71,7 +71,7 @@ module BPMN
 
       def result_to_variables(result)
         if step.respond_to?(:result_variable) && step.result_variable
-          return { "#{step.result_variable}": result }
+          return { step.result_variable.to_s => result }
         else
           if result.is_a? Hash
             result

@@ -59,33 +59,25 @@ module BPMN
     # The first time after `time` that matches, to the second, in UTC; nil
     # if none does within five years (such as the 30th of February).
     def next_after(time)
-      time = time.in_time_zone(time_zone).change(usec: 0)
-      # A time at or before this on the wall clock is an hour repeated.
-      after = wall_clock(time)
-      time += 1
-      limit = time + 5.years
-      while time < limit
-        unless @months.include?(time.month)
-          time = (time.beginning_of_month + 1.month).beginning_of_month
-          next
+      start = Clock.in_zone(time, time_zone)
+      # The wall clock, stepped as a UTC time, which no change of offset
+      # interrupts; a match is then found on the zone's clock (see #at).
+      wall = Time.utc(start.year, start.month, start.day, start.hour, start.min, start.sec) + 1
+      limit = Time.utc(wall.year + 5, wall.month, 1)
+      while wall < limit
+        if !@months.include?(wall.month)
+          wall = wall.month == 12 ? Time.utc(wall.year + 1, 1, 1) : Time.utc(wall.year, wall.month + 1, 1)
+        elsif !day?(Date.new(wall.year, wall.month, wall.day))
+          wall = Time.utc(wall.year, wall.month, wall.day) + 86_400
+        elsif !@hours.include?(wall.hour)
+          wall = Time.utc(wall.year, wall.month, wall.day, wall.hour) + 3600
+        elsif !@minutes.include?(wall.min)
+          wall = Time.utc(wall.year, wall.month, wall.day, wall.hour, wall.min) + 60
+        elsif @seconds.include?(wall.sec) && (found = at(wall, time))
+          return found
+        else
+          wall += 1
         end
-        unless day?(time.to_date)
-          time = time.beginning_of_day + 1.day
-          next
-        end
-        unless @hours.include?(time.hour)
-          time = time.beginning_of_hour + 1.hour
-          next
-        end
-        unless @minutes.include?(time.min)
-          time = time.beginning_of_minute + 1.minute
-          next
-        end
-        unless @seconds.include?(time.sec) && wall_clock(time) > after
-          time += 1
-          next
-        end
-        return time.utc
       end
       nil
     end
@@ -96,8 +88,17 @@ module BPMN
 
     private
 
-    def wall_clock(time)
-      time.strftime("%Y%m%d%H%M%S")
+    # The first instant after `time` that the zone's wall clock reads
+    # `wall` (a UTC time with its fields), in UTC; nil for one a change to
+    # summer time skips. In an hour the change back repeats, the next time
+    # after `time` is the first, unless `time` is already in the second:
+    # each firing is the next after the last, so the hour fires once.
+    def at(wall, time)
+      time_zone.periods_for_local(wall).map { |period| wall - period.utc_total_offset }.sort.find { |instant| instant > time }&.utc
+    end
+
+    def month_end(date)
+      Date.new(date.year, date.month, -1)
     end
 
     def day?(date)
@@ -105,17 +106,17 @@ module BPMN
     end
 
     def day_of_month?(date)
-      last = date.end_of_month.day
+      last = month_end(date).day
       case @day_of_month
       when "*", "?" then true
       when "L" then date.day == last
       when /\AL-(\d+)\z/ then date.day == last - ::Regexp.last_match(1).to_i
-      when "LW" then date == weekday_near(date.change(day: last))
+      when "LW" then date == weekday_near(month_end(date))
       when /\A(\d+)W\z/
         day = ::Regexp.last_match(1).to_i
         raise Invalid, "#{@text.inspect}: no day #{day}" unless day.between?(1, 31)
 
-        day <= last && date == weekday_near(date.change(day: day))
+        day <= last && date == weekday_near(Date.new(date.year, date.month, day))
       else values(@day_of_month, 1..31).include?(date.day)
       end
     end
@@ -125,7 +126,7 @@ module BPMN
       if date.saturday?
         date.day == 1 ? date + 2 : date - 1
       elsif date.sunday?
-        date.day == date.end_of_month.day ? date - 2 : date + 1
+        date == month_end(date) ? date - 2 : date + 1
       else
         date
       end
@@ -134,7 +135,7 @@ module BPMN
     def day_of_week?(date)
       case @day_of_week
       when "*", "?" then true
-      when /\A(\w+)L\z/ then date.wday == day_number(::Regexp.last_match(1)) && date + 7 > date.end_of_month
+      when /\A(\w+)L\z/ then date.wday == day_number(::Regexp.last_match(1)) && date + 7 > month_end(date)
       when /\A(\w+)#(\d)\z/
         date.wday == day_number(::Regexp.last_match(1)) && (date.day - 1) / 7 + 1 == ::Regexp.last_match(2).to_i
       else values(@day_of_week, 0..7, DAYS).map { |day| day % 7 }.include?(date.wday)
@@ -153,13 +154,13 @@ module BPMN
         raise Invalid, "#{@text.inspect}: bad step in #{part.inspect}" if part.include?("/") && !step&.positive?
 
         from, to = if base == "*" || base == "?"
-                     [range.first, range.last]
-                   elsif base.include?("-")
-                     base.split("-", 2).map { |value| number(value, range, names) }
-                   else
-                     first = number(base, range, names)
-                     [first, step ? range.last : first]
-                   end
+          [range.first, range.last]
+        elsif base.include?("-")
+          base.split("-", 2).map { |value| number(value, range, names) }
+        else
+          first = number(base, range, names)
+          [first, step ? range.last : first]
+        end
         raise Invalid, "#{@text.inspect}: #{part.inspect} runs backward" if from > to
 
         (from..to).step(step || 1).to_a

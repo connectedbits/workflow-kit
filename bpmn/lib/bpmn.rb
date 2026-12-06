@@ -2,14 +2,14 @@
 
 require "bpmn/version"
 
-require "logger" # Required for Rails 7.0 and below compatibility, see https://github.com/rails/rails/commit/0f5e7a66143
-require "active_support"
-require "active_support/time"
-require "active_support/core_ext/hash/indifferent_access"
-require "active_support/core_ext/object/json"
+require "json"
+require "securerandom"
+require "time"
+require "tzinfo"
 
 require "dmn"
 
+require "bpmn/clock"
 require "bpmn/configuration"
 require "bpmn/attributes"
 require "bpmn/element"
@@ -61,9 +61,10 @@ module BPMN
     expression.to_s.start_with?("=")
   end
 
-  # The ActiveSupport::TimeZone for a name, such as "Europe/Berlin", or nil.
+  # The TZInfo zone for a name, such as "Europe/Berlin", or nil (see
+  # Clock.zone).
   def self.time_zone(name)
-    name.is_a?(ActiveSupport::TimeZone) ? name : ActiveSupport::TimeZone[name.to_s]
+    Clock.zone(name)
   end
 
   # An ISO 8601 date and time, read as Zeebe reads one: its offset, or a
@@ -71,12 +72,7 @@ module BPMN
   # whose rules the time keeps when a duration is added to it. Without
   # either it is in `time_zone`.
   def self.parse_time(text, time_zone: config.time_zone)
-    text = text.to_s.strip
-    if (match = text.match(/\A(.+)\[([^\]]+)\]\z/))
-      text, time_zone = match[1], match[2]
-    end
-    zone = self.time_zone(time_zone) or raise ArgumentError, "No time zone #{time_zone.inspect}."
-    zone.parse(text) or raise ArgumentError, "#{text.inspect} is not a date and time."
+    Clock.parse_time(text, time_zone: time_zone)
   end
 
   def self.config

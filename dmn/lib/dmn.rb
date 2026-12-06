@@ -95,6 +95,16 @@ module DMN
     hash.to_h { |key, value| [key.is_a?(Symbol) ? key.to_s : key, value] }
   end
 
+  # A value with every hash in it, in lists too, named by Strings (see
+  # .named), as BPMN keeps variables.
+  def self.deep_named(value)
+    case value
+    when Hash  then value.to_h { |key, item| [key.is_a?(Symbol) ? key.to_s : key, deep_named(item)] }
+    when Array then value.map { |item| deep_named(item) }
+    else            value
+    end
+  end
+
   # A list: nil is empty, a list is itself, and anything else (a hash, for
   # one XML element where several would be a list) is a list of one.
   def self.wrap(value)

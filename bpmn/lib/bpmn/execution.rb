@@ -64,7 +64,7 @@ module BPMN
       end
       @id ||= gen_uid
       @status ||= "activated"
-      @variables = @variables&.with_indifferent_access || {}.with_indifferent_access
+      @variables = DMN.deep_named(@variables || {})
       @tokens_in ||= []
       @tokens_out ||= []
       @message_names ||= []
@@ -116,7 +116,7 @@ module BPMN
 
     def start
       @status = "started"
-      @started_at = Time.current
+      @started_at = Clock.now
       unless multi_instance_body?
         variables.merge!(scope_variables) if step.is_a?(CallActivity) && step.propagate_all_parent_variables?
         map_input_variables if step&.input_mappings&.empty? == false
@@ -159,8 +159,8 @@ module BPMN
 
     def end(notify_parent = false)
       @status = "completed" unless status == "terminated"
-      parent.variables.merge!(propagated_variables) if parent
-      @ended_at = Time.current
+      parent.variables.merge!(DMN.deep_named(propagated_variables)) if parent
+      @ended_at = Clock.now
       context.notify_listener(:execution_ended, execution: self)
       children.each { |child| child.terminate unless child.ended? }
       parent.children.each { |child| child.terminate if child.attached_to == self && child.waiting? } if parent
@@ -191,7 +191,7 @@ module BPMN
 
       with_condition_checks do
         self.incident = nil
-        @variables.merge!(result_to_variables(result)) unless result.nil?
+        @variables.merge!(DMN.deep_named(result_to_variables(result))) unless result.nil?
         step.signal(self)
       end
     end
@@ -275,6 +275,10 @@ module BPMN
       to_json(...)
     end
 
+    def to_json(*args)
+      Clock.as_json(as_json).to_json(*args)
+    end
+
     def as_json(_options = {})
       {
         id:                      id,
@@ -284,7 +288,7 @@ module BPMN
         status:                  status,
         started_at:              started_at,
         ended_at:                ended_at,
-        variables:               variables.as_json,
+        variables:               variables,
         tokens_in:               tokens_in,
         tokens_out:              tokens_out,
         message_names:           message_names,

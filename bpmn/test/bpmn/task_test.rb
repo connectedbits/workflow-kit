@@ -4,7 +4,7 @@ require "test_helper"
 
 class ServiceTask
   def call(variables, headers)
-    "👋 #{headers[:greeting]} #{variables[:name]}!"
+    "👋 #{headers["greeting"]} #{variables["name"]}!"
   end
 end
 

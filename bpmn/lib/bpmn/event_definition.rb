@@ -206,10 +206,10 @@ module BPMN
       if time_cycle
         cycle = cycle(execution)
         if cycle.is_a?(Cron)
-          execution.timer_expires_at = cycle.next_after(Time.current)
+          execution.timer_expires_at = cycle.next_after(Clock.now)
         else
           count, start, interval = cycle
-          execution.timer_expires_at = start || Time.current + interval
+          execution.timer_expires_at = start || Clock.add(Clock.now, interval)
           execution.timer_cycles_left = count && count - 1
         end
       else
@@ -225,7 +225,7 @@ module BPMN
     # Sets a timer armed again after `previous` fired, with one firing fewer
     # left (see following).
     def repeat(previous, rearmed)
-      rearmed.timer_expires_at = following(cycle(previous), previous.timer_expires_at, Time.current)
+      rearmed.timer_expires_at = following(cycle(previous), previous.timer_expires_at, Clock.now)
       rearmed.timer_cycles_left = previous.timer_cycles_left && previous.timer_cycles_left - 1
     end
 
@@ -248,11 +248,11 @@ module BPMN
         return [cycle.next_after(deployed_at), nil] if cycle.is_a?(Cron)
 
         count, start, interval = cycle
-        [start || deployed_at + interval, count && count - 1]
+        [start || Clock.add(deployed_at, interval), count && count - 1]
       elsif time_date
         [to_time(value.(time_date), time_zone), 0]
       elsif time_duration
-        [deployed_at + to_duration(value.(time_duration)), 0]
+        [Clock.add(deployed_at, value.(time_duration)), 0]
       end
     end
 
@@ -276,8 +276,8 @@ module BPMN
       return cycle.next_after([due, now].max) if cycle.is_a?(Cron)
 
       interval = cycle[2]
-      due += interval
-      due > now ? due : now + interval
+      due = Clock.add(due, interval)
+      due > now ? due : Clock.add(now, interval)
     end
 
     # When the timer is due. A date is ISO 8601 and a duration is an ISO
@@ -286,22 +286,18 @@ module BPMN
       if time_date
         to_time(execution.evaluate_expression(time_date), execution.context.time_zone)
       elsif time_duration
-        Time.current + to_duration(execution.evaluate_expression(time_duration))
+        Clock.add(Clock.now, execution.evaluate_expression(time_duration))
       else
-        Time.current
+        Clock.now
       end
     end
 
+    # A FEEL date and time keeps its zone, and so does a TimeWithZone.
     def to_time(value, time_zone)
-      value.is_a?(String) ? BPMN.parse_time(value, time_zone: time_zone) : value.to_time
-    end
+      return BPMN.parse_time(value, time_zone: time_zone) if value.is_a?(String)
 
-    def to_duration(value)
-      case value
-      when String         then ActiveSupport::Duration.parse(value)
-      when FEEL::Duration then value.to_active_support
-      else                     value
-      end
+      zone = Clock.zone_of(value)
+      zone ? Clock.in_zone(value, zone) : value.to_time
     end
 
     # The cycle: a Cron, or its count (nil without end), start time (or
@@ -315,7 +311,7 @@ module BPMN
       return Cron.new(text, time_zone: time_zone) if Cron.cron?(text)
 
       match = CYCLE.match(text) or raise ExecutionError.new("Timer cycle #{text.inspect} is neither an ISO 8601 repeating interval such as R3/PT10M nor a cron expression such as 0 0 9 * * MON-FRI.", execution: execution)
-      [(match[1].to_i unless match[1].empty?), match[2] && BPMN.parse_time(match[2], time_zone: time_zone), ActiveSupport::Duration.parse(match[3])]
+      [(match[1].to_i unless match[1].empty?), match[2] && BPMN.parse_time(match[2], time_zone: time_zone), Clock.span(match[3])]
     rescue Cron::Invalid => e
       raise ExecutionError.new("Timer cycle #{e.message}.", execution: execution)
     end

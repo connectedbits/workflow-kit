@@ -8,7 +8,7 @@ module BPMN
   # calls keeps it too (see Context#serialize_state).
   class MessageBuffer
     Message = Struct.new(:name, :correlation_key, :variables, :expires_at, :message_id, :process_ids, keyword_init: true) do
-      def expired?(now = Time.current)
+      def expired?(now = Clock.now)
         expires_at <= now
       end
 

@@ -63,7 +63,7 @@ module Zeebe
     def initialize(attributes = {})
       super(attributes.except(:header))
 
-      @headers = HashWithIndifferentAccess.new
+      @headers = {}
       DMN.wrap(attributes[:header]).each { |header| @headers[header[:key]] = header[:value] }
     end
   end

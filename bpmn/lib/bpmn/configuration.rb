@@ -9,7 +9,7 @@ module BPMN
     attr_accessor :time_zone
 
     def initialize
-      @services = HashWithIndifferentAccess.new
+      @services = {}
       @time_zone = "UTC"
     end
   end

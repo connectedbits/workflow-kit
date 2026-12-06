@@ -8,7 +8,7 @@ module BPMN
 
     def initialize(attributes = {})
       if attributes[:properties]&.empty? == false
-        @properties = HashWithIndifferentAccess.new
+        @properties = {}
         DMN.wrap(attributes[:properties][:property]).each { |property_moddle| @properties[property_moddle[:name]] = property_moddle[:value] }
       end
 

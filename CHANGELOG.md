@@ -209,28 +209,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   variable is now ISO 8601 text (`"PT1H"`), where ActiveSupport's was its
   seconds. `DateAndTime#to_ruby` and `Duration#to_ruby` are now
   `#to_active_support`.
-- FEEL: no longer depends on ActiveSupport; it needs `tzinfo` (2.x) for zone
-  IDs. It still takes ActiveSupport's values in when they're loaded, and
-  `now()` and `today()` follow `Time.current` (the app's `Time.zone`) when
-  ActiveSupport is there. `FEEL.config.functions` is a plain Hash; its names
-  may be Strings or Symbols.
-- DMN: no longer depends on ActiveSupport. A decision's result is a plain
-  Hash with String keys (`result["score"]`), not a HashWithIndifferentAccess,
-  so a Symbol (`result[:score]`) no longer finds it. Variables may still be
-  named by Symbols. `DMN.config.functions` is a plain Hash.
+- None of the gems depends on ActiveSupport any more; FEEL and BPMN need
+  `tzinfo` (2.x) for zones. They still take ActiveSupport's values in when
+  an app has loaded them, and the time now is `Time.current` (the app's
+  `Time.zone`) when ActiveSupport is there: FEEL's `now()` and `today()`,
+  and BPMN's timers and messages.
+- Hashes are plain Hashes with String keys, not HashWithIndifferentAccess: a
+  DMN decision's result (`result["score"]`; `result[:score]` no longer finds
+  it), BPMN variables, task headers, extension properties, and the
+  `functions` and `services` settings. A Symbol given as a name, in
+  variables or a signal's result, becomes its String, in nested hashes too.
+  A Ruby hash in FEEL is a context named by Strings at every level, so one
+  passed through comes back with String keys, and a Ruby function given a
+  context gets String keys.
+- BPMN: a time is a Ruby `Time` in a TZInfo zone, not a TimeWithZone, and
+  `BPMN.time_zone` gives a `TZInfo::Timezone` (it still takes a Rails zone
+  name, such as "Berlin", when ActiveSupport is loaded). Timers add
+  durations as before: years, months and days on the wall clock of the
+  zone, the rest as time elapsed. `Cron#next_after` is unchanged. A saved
+  state holds the same JSON data, now written by `BPMN::Clock.as_json`
+  (without ActiveSupport's escaping of `<`, `>` and `&`).
 - The gems use plain Ruby for what ActiveSupport's core extensions did
-  (`present?`, `blank?`, `Array.wrap`, `index_by`, `underscore`, ...), and
-  load only the ActiveSupport they still need: durations, times and zones,
-  indifferent access and JSON. A business rule task's result variable, named
-  after its id in snake case, no longer follows acronyms a host app gave
-  ActiveSupport's inflector.
+  (`present?`, `blank?`, `Array.wrap`, `index_by`, `underscore`, ...). A
+  business rule task's result variable, named after its id in snake case,
+  no longer follows acronyms a host app gave ActiveSupport's inflector.
 - Dependencies. FEEL drops activemodel and ostruct, which it didn't use, and
   declares bigdecimal, a bundled gem since Ruby 3.4 that it had only through
   ActiveSupport. DMN drops activemodel, ostruct and xmlhasher: `DMN::XmlParser`
   now has its own copy of the two xmlhasher classes it built on, and needs
   only Ox. BPMN drops xmlhasher, which it didn't use, and activemodel:
-  its elements set their attributes with `BPMN::Attributes`; it declares
-  activesupport. The gemspecs no longer read `RAILS_VERSION`, which a release
+  its elements set their attributes with `BPMN::Attributes`. The gemspecs no longer read `RAILS_VERSION`, which a release
   built with it set would have carried, and no longer list development
   dependencies: both are in `Gemfile.shared`, which every Gemfile loads.
 - BPMN: BPMN whose elements share an id raises `BPMN::InvalidDefinitions`
