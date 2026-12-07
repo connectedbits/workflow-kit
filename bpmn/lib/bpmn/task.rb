@@ -83,6 +83,13 @@ module BPMN
       extension_elements&.task_definition&.retries
     end
 
+    # How many times the engine tries its service before an incident: the
+    # task's retries, 3 by default as in Zeebe.
+    def attempts
+      retries = task_retries.to_s.strip
+      retries.match?(/\A\d+\z/) ? [retries.to_i, 1].max : 3
+    end
+
     def headers
       extension_elements&.task_headers&.headers
     end
@@ -154,6 +161,12 @@ module BPMN
     def run(execution)
       execution.evaluate_expression(script)
     end
+
+    # A script gives the same answer each time: one that fails is an incident
+    # at once, as in Zeebe.
+    def attempts
+      1
+    end
   end
 
   class BusinessRuleTask < ServiceTask
@@ -171,6 +184,11 @@ module BPMN
     # by a service as a service task is, as in Zeebe.
     def completes_on_run?
       decision_id ? true : false
+    end
+
+    # A decision fails the same way each time; a job is retried.
+    def attempts
+      decision_id ? 1 : super
     end
 
     def run(execution)

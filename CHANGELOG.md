@@ -203,6 +203,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- BPMN: a service that raises is retried up to its task's `retries` (3 by
+  default), then gets an incident, as Zeebe does when a job's retries run
+  out. The exception used to escape `run_automated_tasks`, stopping the
+  tasks beside it, and the next pass called the service again. A failing
+  script or decision gets an incident at once. `run_automated_tasks` passes
+  over a task with an incident; `Execution#resolve_incident` clears it and
+  runs the task again, and the listener gets `:incident_resolved`.
 - BPMN: a model that can't run as written raises
   `BPMN::InvalidDefinitions` at load, naming the element, where it loaded
   and then failed with a NoMethodError, hung, or quietly went another way:

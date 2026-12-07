@@ -209,14 +209,26 @@ module BPMN
       end
     end
 
+    # Runs each automated task waiting here or below, once; one with an
+    # incident waits for resolve_incident.
     def run_automated_tasks
-      waiting_automated_tasks.each { |child| child.run }
+      waiting_automated_tasks.reject(&:incident?).each { |child| child.run }
     end
 
+    # Runs an automated step. A service that raises is tried again, up to
+    # its task's retries (Zeebe's default, 3, tries in all), then raises an
+    # incident, as Zeebe does when a job's retries run out.
     def run
       return unless step.automated?
 
-      result = step.run(self)
+      attempts = 0
+      begin
+        attempts += 1
+        result = step.run(self)
+      rescue StandardError => e
+        retry if attempts < step.attempts
+        raise_incident("#{BPMN.element_name(step)}: #{e.class}: #{e.message}", element_id: step.id, error_class: e.class.name, attempts: attempts)
+      end
       return wait if incident? # the step couldn't run: it waits for a signal
 
       if step.completes_on_run? || !result.nil?
@@ -224,6 +236,16 @@ module BPMN
       else
         wait
       end
+    end
+
+    # Clears the incident, as Zeebe's resolve does, and runs the step again
+    # if the engine runs it. A signal resolves it too, with a result.
+    def resolve_incident
+      return unless incident?
+
+      self.incident = nil
+      context.notify_listener(:incident_resolved, execution: self)
+      run if step.automated?
     end
 
     #

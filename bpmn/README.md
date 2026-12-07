@@ -48,7 +48,18 @@ changes nothing in the process. A job type written as an expression
 (`=channel + "-send"`) is evaluated when the task runs, and a business rule
 task with a `zeebe:taskDefinition` is a job too.
 
-A type with no service registered waits the same way: as in Zeebe, it's a
+A service that raises is tried again at once, up to its task's `retries`
+(3 by default, as in Zeebe). Then the task gets an incident, naming the
+exception, and waits; `run_automated_tasks` passes it over, and the other
+tasks run. `resolve_incident` tries it again:
+
+```ruby
+execution.incidents.each(&:resolve_incident) # once the mail server is back
+```
+
+A script or decision that raises gets an incident at once.
+
+A type with no service registered waits, as a `nil` result does: as in Zeebe, it's a
 job for a worker outside the engine. The type is never a Ruby class name,
 so a model, even one a user edited, can't choose which code runs.
 

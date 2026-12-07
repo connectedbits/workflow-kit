@@ -54,6 +54,68 @@ module BPMN
         _(execution.variables["done"]).must_equal true
       end
 
+      describe "that raises" do
+        def flaky(failures)
+          calls = 0
+          service = lambda do |_, _|
+            calls += 1
+            raise IOError, "mail server down" if calls <= failures
+
+            { "sent" => calls }
+          end
+          [service, -> { calls }]
+        end
+
+        it "should be tried again, up to its task's retries" do
+          service, calls = flaky(2)
+          execution = BPMN.new(chain(service("Send", "send")), services: { "send" => service }).start
+          execution.run_automated_tasks
+          _(execution).must_be :completed?
+          _(execution.variables["sent"]).must_equal 3
+          _(calls.()).must_equal 3
+        end
+
+        it "should raise an incident once its retries run out, then wait to be resolved" do
+          service, calls = flaky(4)
+          task = %(<bpmn:serviceTask id="Send"><bpmn:extensionElements><zeebe:taskDefinition type="send" retries="2" /></bpmn:extensionElements></bpmn:serviceTask>)
+          execution = BPMN.new(chain(task), services: { "send" => service }).start
+          execution.run_automated_tasks
+          send = execution.child_by_step_id("Send")
+          _(send).must_be :waiting?
+          _(send.incident["message"]).must_equal "ServiceTask Send: IOError: mail server down"
+          _(send.incident["attempts"]).must_equal 2
+          execution.run_automated_tasks
+          _(calls.()).must_equal 2 # an incident isn't run again until it's resolved
+          send.resolve_incident
+          _(calls.()).must_equal 4
+          _(send.incident).wont_be_nil
+          send.resolve_incident
+          _(calls.()).must_equal 5
+          execution.run_automated_tasks
+          _(execution).must_be :completed?
+        end
+
+        it "should let the tasks beside it run" do
+          parallel = <<~XML
+            <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="d">
+              <bpmn:process id="P" isExecutable="true">
+                <bpmn:startEvent id="Start" />
+                <bpmn:parallelGateway id="Fork" />
+                #{service("Broken", "broken")}
+                #{service("Fine", "fine")}
+                <bpmn:sequenceFlow id="f1" sourceRef="Start" targetRef="Fork" />
+                <bpmn:sequenceFlow id="f2" sourceRef="Fork" targetRef="Broken" />
+                <bpmn:sequenceFlow id="f3" sourceRef="Fork" targetRef="Fine" />
+              </bpmn:process>
+            </bpmn:definitions>
+          XML
+          execution = BPMN.new(parallel, services: { "broken" => ->(_, _) { raise "no" }, "fine" => ->(_, _) { { "fine" => true } } }).start
+          execution.run_automated_tasks
+          _(execution.child_by_step_id("Broken")).must_be :incident?
+          _(execution.child_by_step_id("Fine")).must_be :completed?
+        end
+      end
+
       it "should be found by a job type that's an expression" do
         execution = BPMN.new(chain(service("Send", "=channel + &quot;-send&quot;")), services: { "mail-send" => ->(_, _) { "sent" } })
           .start(variables: { channel: "mail" })
