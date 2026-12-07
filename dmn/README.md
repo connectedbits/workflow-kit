@@ -57,7 +57,7 @@ greetings.evaluate("greeting", variables: { people: { person: { name: "Ann" } } 
 - [x] Boxed expressions: contexts, invocations, lists, relations, function definitions, conditionals, filters, and for, some and every iterators
 - [x] Business knowledge models, called from FEEL or a boxed invocation
 - [x] Decision services, evaluated by name or called from FEEL
-- [x] Item definitions and typeRefs, with DMN's implicit conversions (to and from singleton lists, date to date and time), and null for a value that doesn't conform
+- [x] Item definitions and typeRefs, with DMN's implicit conversions (to and from singleton lists, date to date and time), and null for a value that doesn't conform to the type. An item definition's `allowedValues` and `typeConstraint` aren't checked, by `instance of` (as the DMN TCK expects) or on a decision's result: a `tRisk` of `"LOW", "HIGH"` lets `"EXTREME"` through. Test the value in the model if it matters.
 - [x] Imports of other DMN models
 
 ## Installation
