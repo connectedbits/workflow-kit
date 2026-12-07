@@ -88,10 +88,19 @@ subscriptions and timers.
 - `terminate` ends a step, or the whole instance, where it is.
 
 ```ruby
-execution.status       # "activated", "waiting", "completed" or "terminated"
+execution.status       # "started", "waiting", "completed" or "terminated"
 execution.completed?   # and waiting?, terminated?, ended?
 execution.variables    # the process's; a step's own are on its execution
 ```
+
+A process, or a subprocess, is `"started"` while its steps run, from when
+it starts until it ends: an instance waiting on a user task is `"started"`,
+and the task's own execution is `"waiting"`. A step that waits (a task, a
+catching event, a gateway with an incident) is `"waiting"`; one that
+passes straight through is seen only once it's `"completed"`. A step is
+`"activated"` only for the moment before it starts. `started?` says it
+has a `started_at`, and stays true once it has ended; to ask whether a
+process is still running, ask `!ended?`.
 
 ### Values from a web form
 
@@ -238,6 +247,13 @@ ActiveSupport, set `FEEL.config.clock`, which FEEL's `now()` reads too:
 
 ```ruby
 FEEL.config.clock = -> { simulation.time } # a Time
+```
+
+It's global, for every thread. A test that sets it puts it back when it's
+done, or the tests after it keep the time it set:
+
+```ruby
+after { FEEL.config.clock = nil } # the system clock again
 ```
 
 Dates and times without a zone, cron expressions, and the days a duration

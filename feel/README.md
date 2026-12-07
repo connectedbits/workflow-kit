@@ -96,12 +96,31 @@ expression.validate! # raises FEEL::LiteralExpression::Invalid, with the reason,
 expression.evaluate(price: 2, quantity: 3) # => 6
 ```
 
+FEEL computes in decimal, to 34 digits. `evaluate` converts the result
+for Ruby: a number that isn't whole comes out as a Float, which keeps
+about 16. `evaluate_feel` gives the value as FEEL holds it, a BigDecimal
+for a number, and FEEL's own dates, times and durations, so the result
+keeps every digit and can be passed on to another expression as it was:
+
+```ruby
+share = FEEL::LiteralExpression.new(text: "total / 3")
+share.evaluate(total: 100)      # => 33.333333333333336 (a Float)
+share.evaluate_feel(total: 100) # => 0.3333333333333333333333333333333333e2 (a BigDecimal)
+```
+
 `now()` and `today()` read the system clock (`Time.current` with
 ActiveSupport), or one you give, for tests or a simulation:
 
 ```ruby
 FEEL.config.clock = -> { Time.utc(2030, 1, 2) }
 FEEL.evaluate("today()") # => Wed, 02 Jan 2030
+```
+
+`FEEL.config` is global, so a test that sets the clock (or any other
+setting) should put it back, or the tests after it run in 2030 too:
+
+```ruby
+after { FEEL.config.clock = nil } # nil is the system clock again
 ```
 
 ### Performance and limits
