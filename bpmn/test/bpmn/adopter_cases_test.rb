@@ -350,6 +350,34 @@ module BPMN
       end
     end
 
+    describe "a long-running instance" do
+      it "should not slow down step by step as its history grows" do
+        xml = <<~XML
+          <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="d">
+            <bpmn:process id="P" isExecutable="true">
+              <bpmn:startEvent id="Start" />
+              <bpmn:exclusiveGateway id="Join" />
+              <bpmn:userTask id="Work" />
+              <bpmn:exclusiveGateway id="More" default="again" />
+              <bpmn:endEvent id="End" />
+              <bpmn:sequenceFlow id="f1" sourceRef="Start" targetRef="Join" />
+              <bpmn:sequenceFlow id="f2" sourceRef="Join" targetRef="Work" />
+              <bpmn:sequenceFlow id="f3" sourceRef="Work" targetRef="More" />
+              <bpmn:sequenceFlow id="done" sourceRef="More" targetRef="End"><bpmn:conditionExpression>=n &gt;= 300</bpmn:conditionExpression></bpmn:sequenceFlow>
+              <bpmn:sequenceFlow id="again" sourceRef="More" targetRef="Join" />
+            </bpmn:process>
+          </bpmn:definitions>
+        XML
+        started = ::Process.clock_gettime(::Process::CLOCK_MONOTONIC)
+        execution = BPMN.new(xml).start(variables: { n: 0 })
+        300.times { |n| execution.waiting_tasks.first.signal(n: n + 1) }
+        _(execution).must_be :completed?
+        # Every step searched its siblings for the step it was attached to,
+        # and those searches searched theirs: 300 took about 10 seconds.
+        _(::Process.clock_gettime(::Process::CLOCK_MONOTONIC) - started).must_be :<, 2
+      end
+    end
+
     describe "resolving an incident that isn't on a task" do
       def definitions(body, others: "")
         <<~XML

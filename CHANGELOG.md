@@ -517,6 +517,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- BPMN: a step no longer searches its siblings for a boundary event's
+  host when it has none. As an instance's history grew, every step cost
+  more: a loop of 400 steps took 24 s, and now takes 0.2 s.
 - FEEL: `for`, filters and `some`/`every` no longer copy every name in
   scope (the built-in functions among them) for each item, and `for`
   copies its results so far only for an expression that reads
