@@ -93,14 +93,21 @@ execution.completed?   # and waiting?, terminated?, ended?
 execution.variables    # the process's; a step's own are on its execution
 ```
 
-### Values from a form
+### Values from a web form
 
-The engine takes values as they are: it doesn't guess that the text
-`"true"` is a boolean, or `"19.99"` a number. A Rails form submits only
-text, and FEEL compares by type, so `approved = true` is null for
-`"true"`, and a gateway that tests it takes no flow. Convert values to
-the types the model expects before signalling. Rails' own types do it as
-Rails would for a model's attributes:
+This is about your app's own web form, an HTML form posted to a Rails
+controller, say. A Zeebe (Camunda) form is something else: the form a user
+task names in the model (`form_key`, or `form_id` on its form definition),
+a JSON schema that the engine doesn't render or read. Rendered with
+Camunda's form-js, a Zeebe form usually submits JSON with its values
+already typed (a checkbox as `true`), which can go to `signal` as it is.
+
+A web form submits only text. The engine takes values as they are: it
+doesn't guess that the text `"true"` is a boolean, or `"19.99"` a number.
+FEEL compares by type, so `approved = true` is null for `"true"`, and a
+gateway that tests it takes no flow. Convert values to the types the model
+expects before signalling. Rails' own types do it as Rails would for a
+model's attributes:
 
 ```ruby
 form = params.require(:review).permit(:approved, :amount, :due_on)
