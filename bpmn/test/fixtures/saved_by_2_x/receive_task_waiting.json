@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "id": "lucfccaecbvs",
+  "step_id": "ReceiveTask",
+  "step_type": "Process",
+  "status": "started",
+  "started_at": "2026-12-07T13:58:52.738-05:00",
+  "children": [
+    {
+      "id": "auwclhbzapey",
+      "step_id": "Start",
+      "step_type": "StartEvent",
+      "status": "completed",
+      "started_at": "2026-12-07T13:58:52.738-05:00",
+      "ended_at": "2026-12-07T13:58:52.738-05:00",
+      "tokens_out": [
+        "f1"
+      ]
+    },
+    {
+      "id": "ie95cvyhf7ww",
+      "step_id": "WaitForPayment",
+      "step_type": "ReceiveTask",
+      "status": "waiting",
+      "started_at": "2026-12-07T13:58:52.738-05:00",
+      "tokens_in": [
+        "f1"
+      ],
+      "message_names": [
+        "Paid"
+      ]
+    }
+  ]
+}

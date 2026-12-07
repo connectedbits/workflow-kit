@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "id": "bjg2endjemvy",
+  "step_id": "TimerEventDefinitionTest",
+  "step_type": "Process",
+  "status": "started",
+  "started_at": "2026-12-07T13:58:52.694-05:00",
+  "variables": {
+    "order_id": 7,
+    "placed_on": {
+      "$type": "date",
+      "value": "2026-03-01"
+    }
+  },
+  "children": [
+    {
+      "id": "ksv6bayictxm",
+      "step_id": "Start",
+      "step_type": "StartEvent",
+      "status": "completed",
+      "started_at": "2026-12-07T13:58:52.694-05:00",
+      "ended_at": "2026-12-07T13:58:52.694-05:00",
+      "tokens_out": [
+        "Flow_09ni0ls"
+      ]
+    },
+    {
+      "id": "mdgenmh4ralf",
+      "step_id": "Catch",
+      "step_type": "IntermediateCatchEvent",
+      "status": "waiting",
+      "started_at": "2026-12-07T13:58:52.694-05:00",
+      "tokens_in": [
+        "Flow_09ni0ls"
+      ],
+      "timer_expires_at": "2026-12-07T18:59:22.694+00:00"
+    }
+  ]
+}

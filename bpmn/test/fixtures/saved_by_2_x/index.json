@@ -1,0 +1,101 @@
+{
+  "hello_world_waiting": {
+    "sources": [
+      "hello_world.bpmn",
+      "choose_greeting.dmn"
+    ],
+    "restores": true,
+    "notes": "At IntroduceYourself, with its PT2H boundary timer, and every kind of variable, typed."
+  },
+  "message_waiting": {
+    "sources": [
+      "intermediate_catch_event_test.bpmn"
+    ],
+    "restores": true,
+    "notes": "Started from intermediate_catch_event_test.bpmn and left where it waits."
+  },
+  "boundary_waiting": {
+    "sources": [
+      "boundary_event_test.bpmn"
+    ],
+    "restores": true,
+    "notes": "Started from boundary_event_test.bpmn and left where it waits."
+  },
+  "event_based_waiting": {
+    "sources": [
+      "event_based_gateway_test.bpmn"
+    ],
+    "restores": true,
+    "notes": "Started from event_based_gateway_test.bpmn and left where it waits."
+  },
+  "timer_waiting": {
+    "sources": [
+      "timer_event_definition_test.bpmn"
+    ],
+    "restores": true,
+    "notes": "Started from timer_event_definition_test.bpmn and left where it waits."
+  },
+  "error_boundary_waiting": {
+    "sources": [
+      "error_event_definition_test.bpmn"
+    ],
+    "restores": true,
+    "notes": "Started from error_event_definition_test.bpmn and left where it waits."
+  },
+  "parallel_waiting": {
+    "sources": [
+      "parallel_gateway_test.bpmn"
+    ],
+    "restores": true,
+    "notes": "Started from parallel_gateway_test.bpmn and left where it waits."
+  },
+  "keyed_message_waiting": {
+    "sources": [
+      "keyed_message.bpmn"
+    ],
+    "restores": true,
+    "notes": "Waiting for a message with correlation key 7, which 1.x doesn't check."
+  },
+  "keyed_message_caught": {
+    "sources": [
+      "keyed_message.bpmn"
+    ],
+    "restores": true,
+    "notes": "Past the keyed message, at Ship: the caught message's key is history."
+  },
+  "incident_waiting": {
+    "sources": [
+      "gateway_incident.bpmn"
+    ],
+    "restores": false,
+    "notes": "An exclusive gateway with no flow to take: an incident, which 1.x doesn't have."
+  },
+  "multi_instance_waiting": {
+    "sources": [
+      "multi_instance.bpmn"
+    ],
+    "restores": false,
+    "notes": "Halfway through a multi-instance task, which 1.x runs once."
+  },
+  "signal_waiting": {
+    "sources": [
+      "signal_waiting.bpmn"
+    ],
+    "restores": false,
+    "notes": "Waiting for a signal, which 1.x doesn't have."
+  },
+  "timer_cycle_waiting": {
+    "sources": [
+      "timer_cycle.bpmn"
+    ],
+    "restores": false,
+    "notes": "A task with a repeating timer, which 1.x fires once."
+  },
+  "receive_task_waiting": {
+    "sources": [
+      "receive_task.bpmn"
+    ],
+    "restores": false,
+    "notes": "At a receive task, which 1.x doesn't have."
+  }
+}

@@ -27,6 +27,7 @@ require "bpmn/definitions"
 
 require "bpmn/context"
 require "bpmn/execution"
+require "bpmn/migrations"
 
 module BPMN
   def self.config

@@ -20,6 +20,7 @@ module BPMN
       else
         attributes = json
       end
+      attributes = Migrations.downgrade(attributes) if attributes.key?("version") # saved by 2.x
       Execution.from_json(attributes, context: context)
     end
 

@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "id": "d7iomnkjznkb",
+  "step_id": "KeyedMessage",
+  "step_type": "Process",
+  "status": "started",
+  "started_at": "2026-12-07T13:58:52.706-05:00",
+  "variables": {
+    "order_id": 7
+  },
+  "children": [
+    {
+      "id": "mkw0ghkbrgiu",
+      "step_id": "Start",
+      "step_type": "StartEvent",
+      "status": "completed",
+      "started_at": "2026-12-07T13:58:52.707-05:00",
+      "ended_at": "2026-12-07T13:58:52.709-05:00",
+      "tokens_out": [
+        "f1"
+      ]
+    },
+    {
+      "id": "awgjh09d5y3n",
+      "step_id": "WaitForPayment",
+      "step_type": "IntermediateCatchEvent",
+      "status": "completed",
+      "started_at": "2026-12-07T13:58:52.711-05:00",
+      "ended_at": "2026-12-07T13:58:52.718-05:00",
+      "tokens_in": [
+        "f1"
+      ],
+      "tokens_out": [
+        "f2"
+      ],
+      "message_names": [
+        "Paid"
+      ],
+      "correlation_key": "7"
+    },
+    {
+      "id": "4yzu9ujznw89",
+      "step_id": "Ship",
+      "step_type": "UserTask",
+      "status": "waiting",
+      "started_at": "2026-12-07T13:58:52.718-05:00",
+      "tokens_in": [
+        "f2"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="Definitions_gateway_incident" targetNamespace="http://bpmn.io/schema/bpmn">
+  
+  <bpmn:process id="GatewayIncident" isExecutable="true">
+    <bpmn:startEvent id="Start"><bpmn:outgoing>f1</bpmn:outgoing></bpmn:startEvent>
+<bpmn:exclusiveGateway id="Route"><bpmn:incoming>f1</bpmn:incoming><bpmn:outgoing>big</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:endEvent id="Big"><bpmn:incoming>big</bpmn:incoming></bpmn:endEvent>
+<bpmn:sequenceFlow id="f1" sourceRef="Start" targetRef="Route" />
+<bpmn:sequenceFlow id="big" sourceRef="Route" targetRef="Big"><bpmn:conditionExpression>=amount &gt; 100</bpmn:conditionExpression></bpmn:sequenceFlow>
+
+  </bpmn:process>
+</bpmn:definitions>

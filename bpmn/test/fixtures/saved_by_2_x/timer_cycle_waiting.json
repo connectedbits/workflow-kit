@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "id": "uqn5oexrmnut",
+  "step_id": "TimerCycle",
+  "step_type": "Process",
+  "status": "started",
+  "started_at": "2026-12-07T13:58:52.736-05:00",
+  "children": [
+    {
+      "id": "ea3v9jct7aip",
+      "step_id": "Start",
+      "step_type": "StartEvent",
+      "status": "completed",
+      "started_at": "2026-12-07T13:58:52.736-05:00",
+      "ended_at": "2026-12-07T13:58:52.736-05:00",
+      "tokens_out": [
+        "f1"
+      ]
+    },
+    {
+      "id": "uopoc76uxcls",
+      "step_id": "Work",
+      "step_type": "UserTask",
+      "status": "waiting",
+      "started_at": "2026-12-07T13:58:52.736-05:00",
+      "tokens_in": [
+        "f1"
+      ]
+    },
+    {
+      "id": "i58fhxpvhc9s",
+      "step_id": "Nag",
+      "step_type": "BoundaryEvent",
+      "attached_to_id": "uopoc76uxcls",
+      "status": "waiting",
+      "started_at": "2026-12-07T13:58:52.737-05:00",
+      "timer_expires_at": "2026-12-07T19:58:52.737+00:00",
+      "timer_cycles_left": 2
+    }
+  ]
+}

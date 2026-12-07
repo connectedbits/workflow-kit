@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="Definitions_signal_waiting" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:signal id="Go" name="Go" />
+  <bpmn:process id="SignalWaiting" isExecutable="true">
+    <bpmn:startEvent id="Start"><bpmn:outgoing>f1</bpmn:outgoing></bpmn:startEvent>
+<bpmn:intermediateCatchEvent id="WaitForGo"><bpmn:incoming>f1</bpmn:incoming><bpmn:outgoing>f2</bpmn:outgoing><bpmn:signalEventDefinition signalRef="Go" /></bpmn:intermediateCatchEvent>
+<bpmn:endEvent id="End"><bpmn:incoming>f2</bpmn:incoming></bpmn:endEvent>
+<bpmn:sequenceFlow id="f1" sourceRef="Start" targetRef="WaitForGo" />
+<bpmn:sequenceFlow id="f2" sourceRef="WaitForGo" targetRef="End" />
+
+  </bpmn:process>
+</bpmn:definitions>

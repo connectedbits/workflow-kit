@@ -6,6 +6,19 @@ The three gems are released together and share a version number unless noted.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- BPMN: restores execution states saved by bpmn 2.0, so an app can roll
+  back from 2.x to 1.x. A 2.x state comes back as 1.x would have saved it,
+  its typed variables as 1.x's plain JSON (a date as `"2030-01-02"`, a
+  decimal as `"19.99"`, a duration as seconds). An instance 1.x can't run as
+  2.x meant (one with an incident, a multi-instance activity, a signal, a
+  repeating timer, compensation or a receive, send or manual task) raises
+  `BPMN::ExecutionError` saying why, and its saved state is left for 2.x to
+  take up again. Deploy this before 2.0, so a rollback lands on it.
+
 ## [1.0.1] - 2026-12-07
 
 ### Fixed

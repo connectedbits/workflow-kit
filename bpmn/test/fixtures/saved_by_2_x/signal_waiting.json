@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "id": "ljq27fht20qo",
+  "step_id": "SignalWaiting",
+  "step_type": "Process",
+  "status": "started",
+  "started_at": "2026-12-07T13:58:52.734-05:00",
+  "children": [
+    {
+      "id": "qpvrekdbttqk",
+      "step_id": "Start",
+      "step_type": "StartEvent",
+      "status": "completed",
+      "started_at": "2026-12-07T13:58:52.734-05:00",
+      "ended_at": "2026-12-07T13:58:52.734-05:00",
+      "tokens_out": [
+        "f1"
+      ]
+    },
+    {
+      "id": "9vthh2duk5du",
+      "step_id": "WaitForGo",
+      "step_type": "IntermediateCatchEvent",
+      "status": "waiting",
+      "started_at": "2026-12-07T13:58:52.734-05:00",
+      "tokens_in": [
+        "f1"
+      ],
+      "signal_names": [
+        "Go"
+      ]
+    }
+  ]
+}

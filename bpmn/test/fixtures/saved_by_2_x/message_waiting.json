@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "id": "t9h2mppzvgd9",
+  "step_id": "IntermediateCatchEventTest",
+  "step_type": "Process",
+  "status": "started",
+  "started_at": "2026-12-07T13:58:52.683-05:00",
+  "variables": {
+    "order_id": 7,
+    "placed_on": {
+      "$type": "date",
+      "value": "2026-03-01"
+    }
+  },
+  "children": [
+    {
+      "id": "a5gazmqzjfvh",
+      "step_id": "Start",
+      "step_type": "StartEvent",
+      "status": "completed",
+      "started_at": "2026-12-07T13:58:52.683-05:00",
+      "ended_at": "2026-12-07T13:58:52.683-05:00",
+      "tokens_out": [
+        "Flow_042zbvh"
+      ]
+    },
+    {
+      "id": "gploafg0vabr",
+      "step_id": "Catch",
+      "step_type": "IntermediateCatchEvent",
+      "status": "waiting",
+      "started_at": "2026-12-07T13:58:52.683-05:00",
+      "tokens_in": [
+        "Flow_042zbvh"
+      ],
+      "message_names": [
+        null
+      ]
+    }
+  ]
+}

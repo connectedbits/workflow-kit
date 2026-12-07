@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "id": "5j60la74bdpi",
+  "step_id": "GatewayIncident",
+  "step_type": "Process",
+  "status": "started",
+  "started_at": "2026-12-07T13:58:52.724-05:00",
+  "variables": {
+    "amount": 5
+  },
+  "children": [
+    {
+      "id": "dgtymge4incr",
+      "step_id": "Start",
+      "step_type": "StartEvent",
+      "status": "completed",
+      "started_at": "2026-12-07T13:58:52.724-05:00",
+      "ended_at": "2026-12-07T13:58:52.724-05:00",
+      "tokens_out": [
+        "f1"
+      ]
+    },
+    {
+      "id": "wujufrornjz1",
+      "step_id": "Route",
+      "step_type": "ExclusiveGateway",
+      "status": "waiting",
+      "started_at": "2026-12-07T13:58:52.725-05:00",
+      "tokens_in": [
+        "f1"
+      ],
+      "incident": {
+        "message": "ExclusiveGateway Route: no outgoing flow's condition is true, and it has no default flow.",
+        "element_id": "Route"
+      }
+    }
+  ]
+}

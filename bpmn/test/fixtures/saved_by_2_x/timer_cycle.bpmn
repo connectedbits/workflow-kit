@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="Definitions_timer_cycle" targetNamespace="http://bpmn.io/schema/bpmn">
+  
+  <bpmn:process id="TimerCycle" isExecutable="true">
+    <bpmn:startEvent id="Start"><bpmn:outgoing>f1</bpmn:outgoing></bpmn:startEvent>
+<bpmn:userTask id="Work"><bpmn:incoming>f1</bpmn:incoming><bpmn:outgoing>f2</bpmn:outgoing></bpmn:userTask>
+<bpmn:boundaryEvent id="Nag" attachedToRef="Work" cancelActivity="false">
+  <bpmn:outgoing>f3</bpmn:outgoing>
+  <bpmn:timerEventDefinition><bpmn:timeCycle>R3/PT1H</bpmn:timeCycle></bpmn:timerEventDefinition>
+</bpmn:boundaryEvent>
+<bpmn:endEvent id="Nagged"><bpmn:incoming>f3</bpmn:incoming></bpmn:endEvent>
+<bpmn:endEvent id="End"><bpmn:incoming>f2</bpmn:incoming></bpmn:endEvent>
+<bpmn:sequenceFlow id="f1" sourceRef="Start" targetRef="Work" />
+<bpmn:sequenceFlow id="f2" sourceRef="Work" targetRef="End" />
+<bpmn:sequenceFlow id="f3" sourceRef="Nag" targetRef="Nagged" />
+
+  </bpmn:process>
+</bpmn:definitions>

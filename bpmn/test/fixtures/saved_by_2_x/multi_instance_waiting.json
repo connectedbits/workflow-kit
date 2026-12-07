@@ -1,0 +1,67 @@
+{
+  "version": 2,
+  "id": "on9nt7fbysff",
+  "step_id": "MultiInstance",
+  "step_type": "Process",
+  "status": "started",
+  "started_at": "2026-12-07T13:58:52.729-05:00",
+  "variables": {
+    "reviewers": [
+      "ann",
+      "bob"
+    ]
+  },
+  "children": [
+    {
+      "id": "toduj5ugj1xr",
+      "step_id": "Start",
+      "step_type": "StartEvent",
+      "status": "completed",
+      "started_at": "2026-12-07T13:58:52.729-05:00",
+      "ended_at": "2026-12-07T13:58:52.729-05:00",
+      "tokens_out": [
+        "f1"
+      ]
+    },
+    {
+      "id": "yerfh2gng41z",
+      "step_id": "Review",
+      "step_type": "UserTask",
+      "status": "started",
+      "started_at": "2026-12-07T13:58:52.729-05:00",
+      "tokens_in": [
+        "f1"
+      ],
+      "loop_items": [
+        "ann",
+        "bob"
+      ],
+      "children": [
+        {
+          "id": "yxs2ygec9h92",
+          "step_id": "Review",
+          "step_type": "UserTask",
+          "status": "waiting",
+          "started_at": "2026-12-07T13:58:52.729-05:00",
+          "variables": {
+            "reviewer": "ann",
+            "loopCounter": 1
+          },
+          "loop_counter": 1
+        },
+        {
+          "id": "457b9jmt8p2n",
+          "step_id": "Review",
+          "step_type": "UserTask",
+          "status": "waiting",
+          "started_at": "2026-12-07T13:58:52.730-05:00",
+          "variables": {
+            "reviewer": "bob",
+            "loopCounter": 2
+          },
+          "loop_counter": 2
+        }
+      ]
+    }
+  ]
+}

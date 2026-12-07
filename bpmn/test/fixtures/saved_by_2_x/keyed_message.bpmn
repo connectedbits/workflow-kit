@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="Definitions_keyed_message" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:message id="Paid" name="Paid"><bpmn:extensionElements><zeebe:subscription correlationKey="=order_id" /></bpmn:extensionElements></bpmn:message>
+  <bpmn:process id="KeyedMessage" isExecutable="true">
+    <bpmn:startEvent id="Start"><bpmn:outgoing>f1</bpmn:outgoing></bpmn:startEvent>
+<bpmn:intermediateCatchEvent id="WaitForPayment"><bpmn:incoming>f1</bpmn:incoming><bpmn:outgoing>f2</bpmn:outgoing><bpmn:messageEventDefinition messageRef="Paid" /></bpmn:intermediateCatchEvent>
+<bpmn:userTask id="Ship"><bpmn:incoming>f2</bpmn:incoming><bpmn:outgoing>f3</bpmn:outgoing></bpmn:userTask>
+<bpmn:endEvent id="End"><bpmn:incoming>f3</bpmn:incoming></bpmn:endEvent>
+<bpmn:sequenceFlow id="f1" sourceRef="Start" targetRef="WaitForPayment" />
+<bpmn:sequenceFlow id="f2" sourceRef="WaitForPayment" targetRef="Ship" />
+<bpmn:sequenceFlow id="f3" sourceRef="Ship" targetRef="End" />
+
+  </bpmn:process>
+</bpmn:definitions>

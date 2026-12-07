@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="Definitions_receive_task" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:message id="Paid" name="Paid" />
+  <bpmn:process id="ReceiveTask" isExecutable="true">
+    <bpmn:startEvent id="Start"><bpmn:outgoing>f1</bpmn:outgoing></bpmn:startEvent>
+<bpmn:receiveTask id="WaitForPayment" messageRef="Paid"><bpmn:incoming>f1</bpmn:incoming><bpmn:outgoing>f2</bpmn:outgoing></bpmn:receiveTask>
+<bpmn:endEvent id="End"><bpmn:incoming>f2</bpmn:incoming></bpmn:endEvent>
+<bpmn:sequenceFlow id="f1" sourceRef="Start" targetRef="WaitForPayment" />
+<bpmn:sequenceFlow id="f2" sourceRef="WaitForPayment" targetRef="End" />
+
+  </bpmn:process>
+</bpmn:definitions>
