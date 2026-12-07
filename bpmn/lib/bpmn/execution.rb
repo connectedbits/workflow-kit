@@ -247,20 +247,23 @@ module BPMN
       end
     end
 
-    # Clears the incident, as Zeebe's resolve does, and runs the step again
-    # if the engine runs it, or evaluates a user task's assignment again. A signal resolves it too, with a result.
+    # Clears the incident, as Zeebe's resolve does, and tries again what
+    # raised it, which raises it again if it still fails: an automated step
+    # runs again; a user task evaluates its assignment again; an error
+    # nothing caught is thrown again; a gateway evaluates its conditions
+    # again; a call activity looks for its process again; a catching event
+    # evaluates its correlation key or timer again. A signal resolves it
+    # too, with a result.
     def resolve_incident
       return unless incident?
 
+      previous = incident
       self.incident = nil
       context.notify_listener(:incident_resolved, execution: self)
-      if instances_pending?
-        start_instances
-      elsif step.automated?
-        run
-      elsif step.is_a?(UserTask)
-        step.assign(self)
-      end
+      retry_after_incident(previous)
+    rescue StandardError
+      self.incident = previous unless incident?
+      raise
     end
 
     #
@@ -401,6 +404,38 @@ module BPMN
                  :throw_message, :throw_signal, :throw_error, :throw_escalation, :compensate, :check_expired_timers
 
     private
+
+    # What resolve_incident tries again, by what raised the incident.
+    def retry_after_incident(incident)
+      if instances_pending?
+        start_instances
+      elsif step.automated?
+        run
+      elsif incident["error_name"]
+        throw_error(incident["error_name"])
+      elsif step.is_a?(UserTask)
+        step.assign(self)
+      elsif step.is_a?(Gateway)
+        step.leave(self)
+      elsif step.is_a?(CallActivity)
+        step.execute(self)
+      elsif step.catcher?
+        rearm
+      end
+    end
+
+    # A catching step waiting with an incident from its correlation key or
+    # timer: what it waits for, evaluated again.
+    def rearm
+      message_names.clear
+      self.correlation_key = nil
+      self.timer_expires_at = nil
+      if step.is_a?(ReceiveTask)
+        step.execute(self)
+      else
+        step.event_definitions.each { |event_definition| event_definition.execute(self) }
+      end
+    end
 
     # True when a flow was taken more often than its targets have ended.
     def tokens_in_flight?

@@ -159,10 +159,20 @@ than raising an exception at your code:
 ```ruby
 execution.incidents                     # the executions with one, at any depth
 execution.incidents.first.incident      # => { "message" => "ServiceTask Charge: IOError: ...", ... }
-execution.incidents.each(&:resolve_incident) # clear it; an automated step runs again,
-                                              # a user task evaluates its assignment again
+execution.incidents.each(&:resolve_incident) # clear it, and try again what raised it
 step.signal(variables)                  # or complete the step with what it needed
 ```
+
+Resolving tries again what raised the incident, which raises it again if
+it still fails, so fix the cause first (a variable, say, set on the step's
+execution or the process's):
+
+- an automated step runs again;
+- a user task evaluates its assignee, candidates and dates again;
+- an error nothing caught is thrown again;
+- a gateway evaluates its conditions again;
+- a call activity looks for its process again;
+- a catching event evaluates its correlation key or timer again.
 
 `run_automated_tasks` passes over a step with an incident, so a broken
 service isn't called again on every pass. The listener gets

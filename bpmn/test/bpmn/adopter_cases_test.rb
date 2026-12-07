@@ -349,5 +349,78 @@ module BPMN
         end
       end
     end
+
+    describe "resolving an incident that isn't on a task" do
+      def definitions(body, others: "")
+        <<~XML
+          <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="d">
+            #{others}
+            <bpmn:process id="P" isExecutable="true">#{body}</bpmn:process>
+          </bpmn:definitions>
+        XML
+      end
+
+      it "should take a gateway's flow once one's condition is true" do
+        execution = BPMN.new(definitions(<<~XML)).start(variables: { amount: 0 })
+          <bpmn:startEvent id="Start" />
+          <bpmn:exclusiveGateway id="Big" />
+          <bpmn:endEvent id="End" />
+          <bpmn:sequenceFlow id="f1" sourceRef="Start" targetRef="Big" />
+          <bpmn:sequenceFlow id="f2" sourceRef="Big" targetRef="End"><bpmn:conditionExpression>=amount &gt; 1</bpmn:conditionExpression></bpmn:sequenceFlow>
+        XML
+        gateway = execution.child_by_step_id("Big")
+        gateway.resolve_incident
+        _(gateway.incident["message"]).must_include "no outgoing flow's condition is true" # raised again
+        execution.variables["amount"] = 5
+        execution.incidents.each(&:resolve_incident)
+        _(execution).must_be :completed?
+      end
+
+      it "should evaluate a catching event's correlation key, or timer, again" do
+        message = %(<bpmn:message id="M" name="paid"><bpmn:extensionElements><zeebe:subscription correlationKey="=orderId" /></bpmn:extensionElements></bpmn:message>)
+        execution = BPMN.new(chain(
+          %(<bpmn:intermediateCatchEvent id="Paid"><bpmn:messageEventDefinition messageRef="M" /></bpmn:intermediateCatchEvent>),
+          %(<bpmn:intermediateCatchEvent id="Wait"><bpmn:timerEventDefinition><bpmn:timeDuration>=wait</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:intermediateCatchEvent>),
+          others: message,
+        )).start
+        paid = execution.child_by_step_id("Paid")
+        _(paid.incident["message"]).must_include "correlation key"
+        execution.variables["orderId"] = 7
+        execution.incidents.each(&:resolve_incident)
+        _(paid.incident).must_be_nil
+        _(paid.message_names).must_equal ["paid"]
+        execution.throw_message("paid", correlation_key: 7)
+        wait = execution.child_by_step_id("Wait")
+        _(wait.incident["message"]).must_include "gives no time"
+        execution.variables["wait"] = "PT1M"
+        wait.resolve_incident
+        _(wait.incident).must_be_nil
+        _(wait.timer_expires_at).wont_be_nil
+      end
+
+      it "should look for a call activity's process again" do
+        sub = %(<bpmn:process id="Sub" isExecutable="true"><bpmn:startEvent id="SubStart" /></bpmn:process>)
+        execution = BPMN.new(chain(<<~XML, others: sub)).start(process_id: "P", variables: { target: "Missing" })
+          <bpmn:callActivity id="Call"><bpmn:extensionElements><zeebe:calledElement processId="=target" /></bpmn:extensionElements></bpmn:callActivity>
+        XML
+        call = execution.child_by_step_id("Call")
+        _(call.incident["message"]).must_include '"Missing"'
+        call.variables["target"] = "Sub" # the call's own, which it was started with
+        call.resolve_incident
+        _(execution).must_be :completed?
+      end
+
+      it "should throw an error that nothing caught again" do
+        execution = BPMN.new(definitions(<<~XML, others: %(<bpmn:error id="E" errorCode="boom" />))).start
+          <bpmn:startEvent id="Start" />
+          <bpmn:endEvent id="Fail"><bpmn:errorEventDefinition errorRef="E" /></bpmn:endEvent>
+          <bpmn:sequenceFlow id="f1" sourceRef="Start" targetRef="Fail" />
+        XML
+        fail = execution.child_by_step_id("Fail")
+        fail.resolve_incident
+        _(fail.incident["message"]).must_equal 'Error "boom" was thrown, but nothing catches it.'
+        _(execution).wont_be :completed?
+      end
+    end
   end
 end

@@ -302,7 +302,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tasks beside it, and the next pass called the service again. A failing
   script or decision gets an incident at once. `run_automated_tasks` passes
   over a task with an incident; `Execution#resolve_incident` clears it and
-  runs the task again, and the listener gets `:incident_resolved`.
+  runs the task again, and the listener gets `:incident_resolved`. On
+  any other step it tries again what raised the incident: it throws an
+  uncaught error again, evaluates a gateway's conditions, looks for a call
+  activity's process, or evaluates a catching event's correlation key or
+  timer.
 - BPMN: a model that can't run as written raises
   `BPMN::InvalidDefinitions` at load, naming the element, where it loaded
   and then failed with a NoMethodError, hung, or quietly went another way:

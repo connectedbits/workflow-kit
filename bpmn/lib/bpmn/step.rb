@@ -2,6 +2,11 @@
 
 module BPMN
   class Step < Element
+    # Whether the engine runs it, as a service, script or decision task.
+    def automated?
+      false
+    end
+
     # Whether it waits to catch something thrown: events, and receive tasks.
     def catcher?
       false

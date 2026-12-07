@@ -3,10 +3,6 @@
 module BPMN
   class Task < Activity
 
-    def automated?
-      false
-    end
-
     def manual?
       true
     end
