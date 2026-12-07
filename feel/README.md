@@ -6,7 +6,7 @@ This gem implements FEEL (Friendly Enough Expression Language) as defined in the
 
 FEEL expressions are parsed into an abstract syntax tree (AST) and then evaluated in a context. The context is a hash of the variables, and Ruby functions, the expression can use.
 
-Expressions are side-effect free: there is no route from an expression to Ruby beyond the functions you give it. There is no limit yet on the time, memory or nesting an expression takes: one an untrusted user wrote can run long, use much memory, or nest deep enough to overflow the stack. They are ideal for capturing business logic for storage in a database or embedded in DMN, BPMN, or Form documents for execution in a workflow engine.
+Expressions are side-effect free: there is no route from an expression to Ruby beyond the functions you give it, and each evaluation is bounded (see [Performance and limits](#performance-and-limits)). They are ideal for capturing business logic for storage in a database or embedded in DMN, BPMN, or Form documents for execution in a workflow engine.
 
 This project was inspired by these excellent libraries:
 
@@ -117,6 +117,7 @@ each evaluation is bounded, generously:
 FEEL.config.max_steps = 1_000_000 # items of for, filters, some/every and ranges, and function calls; about a second
 FEEL.config.max_length = 100_000  # characters of expression text
 FEEL.config.max_size = 10_000_000 # characters of text, or items of a list, a value may have
+FEEL.config.regexp_timeout = 1.0  # seconds a pattern of matches, replace, split or extract may take (Ruby 3.2+)
 FEEL.evaluate("for x in 1..1000000000 return x")
 # => raises FEEL::EvaluationError, "The expression took more than 1000000 steps (FEEL.config.max_steps)."
 ```

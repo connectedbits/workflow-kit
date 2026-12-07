@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- FEEL: `FEEL.config.regexp_timeout` (1 second) bounds how long the
+  regular expression of `matches`, `replace`, `split` or `extract` may
+  take to match, so a pattern like `"^(a*)*\\1$"` can't hold a worker;
+  past it, `FEEL::EvaluationError`. It needs Ruby 3.2 or later.
 - FEEL: `FEEL.config.max_size` (10,000,000) bounds the text or list a
   value may grow to, by `+` or a function, so an expression that doubles
   a string can't take the memory; past it, `FEEL::EvaluationError`.

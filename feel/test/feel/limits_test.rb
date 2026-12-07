@@ -12,7 +12,20 @@ module FEEL
       FEEL.config.max_size = 10_000_000
       FEEL.config.parse_cache_size = 1_000
       FEEL.config.clock = nil
+      FEEL.config.regexp_timeout = 1.0
     end
+
+    it "should stop a regular expression that takes too long to match" do
+      skip "Regexp timeouts need Ruby 3.2" unless defined?(Regexp::TimeoutError)
+      FEEL.config.regexp_timeout = 0.1
+      hostile = 'matches("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!", "^(a*)*\\\\1$")'
+      error = _ { FEEL.evaluate(hostile) }.must_raise EvaluationError
+      _(error.message).must_equal "A regular expression took more than 0.1 seconds to match (FEEL.config.regexp_timeout)."
+      _ { FEEL.evaluate('replace("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!", "^(a+)+\\\\1b$", "x")') }.must_raise EvaluationError
+      _(FEEL.evaluate('matches("abc", "^a.c$")')).must_equal true
+      _(FEEL.evaluate('matches("abc", "(")')).must_be_nil # a pattern that's wrong is still null
+    end
+
 
     it "should read the time from the clock it's given" do
       FEEL.config.clock = -> { Time.utc(2030, 1, 2, 3, 4, 5) }

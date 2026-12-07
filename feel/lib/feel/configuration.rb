@@ -25,6 +25,12 @@ module FEEL
     # for the others.
     attr_accessor :max_steps, :max_length, :max_size
 
+    # The longest, in seconds, a regular expression of `matches`, `replace`,
+    # `split` or `extract` may take to match, so that a pattern like
+    # "^(a*)*$" can't hold a worker; it raises EvaluationError. Needs Ruby
+    # 3.2 or later (Regexp timeouts); nil for none.
+    attr_accessor :regexp_timeout
+
     # What `now()` and `today()` read, and BPMN's timers: anything that
     # answers `call` with a Time (`-> { simulated_time }`). nil, the
     # default, is the system clock (ActiveSupport's Time.current, with it).
@@ -38,6 +44,7 @@ module FEEL
       @max_steps = 1_000_000
       @max_length = 100_000
       @max_size = 10_000_000
+      @regexp_timeout = 1.0
     end
 
     def ruby_values=(kind)

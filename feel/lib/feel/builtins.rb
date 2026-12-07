@@ -71,7 +71,9 @@ module FEEL
         end
         nil
       # Math::DomainError is an ArgumentError, FloatDomainError a RangeError.
-      rescue ArgumentError, TypeError, NoMethodError, ZeroDivisionError, RegexpError, RangeError, IndexError
+      rescue ArgumentError, TypeError, NoMethodError, ZeroDivisionError, RegexpError, RangeError, IndexError => e
+        raise Builtins.regexp_timed_out if Builtins.timed_out?(e)
+
         nil
       end
     end
@@ -243,7 +245,19 @@ module FEEL
       options = 0
       options |= Regexp::MULTILINE if flags.include?("s")
       options |= Regexp::IGNORECASE if flags.include?("i")
-      Regexp.new(source, options)
+      timeout = FEEL.config.regexp_timeout
+      timeout && REGEXP_TIMEOUTS ? Regexp.new(source, options, timeout: timeout) : Regexp.new(source, options)
+    end
+
+    # Whether Ruby's regular expressions take a timeout (3.2 and later).
+    REGEXP_TIMEOUTS = defined?(Regexp::TimeoutError) ? true : false
+
+    def timed_out?(error)
+      REGEXP_TIMEOUTS && error.is_a?(Regexp::TimeoutError)
+    end
+
+    def regexp_timed_out
+      EvaluationError.new("A regular expression took more than #{FEEL.config.regexp_timeout} seconds to match (FEEL.config.regexp_timeout).")
     end
 
     # Ruby regexp source for an XPath pattern. Differences handled: without
