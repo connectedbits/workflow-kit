@@ -37,6 +37,7 @@ require "bpmn/execution/timers"
 require "bpmn/execution/conditions"
 require "bpmn/execution/variables"
 require "bpmn/execution/multi_instance"
+require "bpmn/execution/status"
 require "bpmn/execution"
 require "bpmn/execution_printer"
 

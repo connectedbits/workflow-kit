@@ -8,7 +8,8 @@ module BPMN
       @execution = execution
     end
 
-    def print
+    def print(io = $stdout)
+      @io = io
       puts
       puts "#{execution.step.id} #{execution.status} * #{execution.tokens.join(', ')}"
       print_variables unless execution.variables.empty?
@@ -31,6 +32,10 @@ module BPMN
       child.children.each_with_index do |grandchild, grandindex|
         print_child(grandchild, "#{index}.#{grandindex}")
       end
+    end
+
+    def puts(*lines)
+      @io.puts(*lines)
     end
 
     def print_variables

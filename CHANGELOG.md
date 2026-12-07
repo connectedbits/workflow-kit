@@ -10,6 +10,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- BPMN: a user task's assignee, candidate groups and users, and due and
+  follow-up dates are evaluated when it activates, as in Zeebe, and kept
+  with its execution: `execution.assignee`, `candidate_groups`,
+  `candidate_users`, `due_date` (a Time) and `follow_up_date`. One that
+  fails, or comes out of the wrong type, is an incident; resolving it
+  evaluates them again. A task saved before this evaluates them when
+  asked.
+- BPMN: `execution.waiting_steps` lists every step waiting (events and
+  boundary events too, besides `waiting_tasks`), and
+  `execution.subscriptions` what they wait for: messages with their
+  correlation keys, signals, timers with when they're due, and
+  conditions. `execution.print` takes the IO to print to.
 - FEEL: a syntax error says where the text stops making sense, and why
   when it can (`Invalid expression "sum([1, 2)": expected "]", got ")" at
   line 1, column 10`), and `FEEL::SyntaxError` has `line`, `column` and

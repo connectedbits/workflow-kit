@@ -21,6 +21,52 @@ module BPMN
   end
 
   class UserTask < Task
+    # Its assignment and dates, as Zeebe reads each: a static value, or an
+    # expression after "=". Candidates given statically are a comma-separated
+    # list; dates are ISO 8601 date-times with an offset.
+    PROPERTIES = {
+      "assignee"         => :text,
+      "candidate_groups" => :list,
+      "candidate_users"  => :list,
+      "due_date"         => :time,
+      "follow_up_date"   => :time,
+    }.freeze
+
+    def execute(execution)
+      assign(execution)
+      execution.wait
+    end
+
+    # Evaluates its assignment and dates for the execution and keeps them
+    # (Execution#assignee, ...), as Zeebe does when a user task activates. A
+    # value it can't evaluate, or of the wrong type, is an incident, as in
+    # Zeebe; resolving the incident evaluates them again.
+    def assign(execution)
+      execution.user_task = properties(execution)
+    rescue StandardError => e
+      execution.raise_incident("#{BPMN.element_name(self)}: #{e.message}", element_id: id)
+    end
+
+    # Its assignment and dates evaluated for the execution: text, lists of
+    # text, and ISO 8601 text for dates. Leaves out those it doesn't have,
+    # and those that evaluate to null. Raises for one it can't evaluate.
+    def properties(execution)
+      PROPERTIES.each_with_object({}) do |(name, kind), properties|
+        text = public_send(name)
+        next if text.to_s.strip.empty?
+
+        value = if BPMN.feel?(text)
+          begin
+            execution.evaluate_expression(text)
+          rescue StandardError => e
+            raise ExecutionError, "its #{name} #{text.inspect} failed: #{e.message}"
+          end
+        else
+          kind == :list ? text.split(",").map(&:strip).reject(&:empty?) : text
+        end
+        properties[name] = property(name, value, kind) unless value.nil?
+      end
+    end
 
     def form_key
       extension_elements&.form_definition&.form_key
@@ -44,6 +90,32 @@ module BPMN
 
     def follow_up_date
       extension_elements&.task_schedule&.follow_up_date
+    end
+
+    private
+
+    # The value as kept, or raises when it isn't of the kind Zeebe takes.
+    def property(name, value, kind)
+      kept = case kind
+      when :text then value if value.is_a?(String)
+      when :list then value if value.is_a?(Array) && value.all?(String)
+      when :time then iso8601(value)
+      end
+      return kept unless kept.nil?
+
+      expected = { text: "text", list: "a list of text", time: "a date and time with an offset" }.fetch(kind)
+      raise ExecutionError, "its #{name} should be #{expected}, but is #{value.inspect}."
+    end
+
+    # A date and time as ISO 8601 text, nil for anything else.
+    def iso8601(value)
+      case value
+      when FEEL::DateAndTime then value.to_time.iso8601(6) unless value.time.local?
+      when Time then value.iso8601(6)
+      when /(Z|[+-]\d\d:?\d\d)\z/i then Time.iso8601(value).iso8601(6)
+      end
+    rescue ArgumentError
+      nil
     end
   end
 

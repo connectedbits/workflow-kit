@@ -7,15 +7,18 @@ module BPMN
     include Conditions
     include Variables
     include MultiInstance
+    include Status
     extend Synchronized
 
     attr_accessor :id, :status, :variables, :tokens_in, :tokens_out, :start_event_id, :message_names, :signal_names, :error_names, :escalation_names, :condition, :condition_disarmed, :correlation_key, :loop_counter, :loop_items, :timer_cycles_left, :incident,
-                  :compensated, :compensation_thrower_id, :legacy
+                  :compensated, :compensation_thrower_id, :legacy, :user_task
     attr_reader :started_at, :ended_at, :timer_expires_at # their writers read ISO 8601 text
     attr_accessor :step, :parent, :children, :context, :attached_to_id
 
-    def print(...)
-      printer.print(...)
+    # Prints the execution and its children, for debugging: to `io`, $stdout
+    # by default.
+    def print(io = $stdout)
+      printer.print(io)
     end
 
     def self.start(context:, process:, variables: {}, start_event_id: nil, parent: nil)
@@ -245,7 +248,7 @@ module BPMN
     end
 
     # Clears the incident, as Zeebe's resolve does, and runs the step again
-    # if the engine runs it. A signal resolves it too, with a result.
+    # if the engine runs it, or evaluates a user task's assignment again. A signal resolves it too, with a result.
     def resolve_incident
       return unless incident?
 
@@ -255,6 +258,8 @@ module BPMN
         start_instances
       elsif step.automated?
         run
+      elsif step.is_a?(UserTask)
+        step.assign(self)
       end
     end
 
@@ -357,6 +362,7 @@ module BPMN
         loop_items:              loop_items && TypedJSON.dump(loop_items),
         compensated:             compensated,
         compensation_thrower_id: compensation_thrower_id,
+        user_task:               user_task,
         children:                children.map { |child| child.as_json },
       }.reject { |_key, value| nothing?(value) }
     end

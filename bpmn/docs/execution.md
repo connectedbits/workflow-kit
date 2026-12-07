@@ -53,10 +53,18 @@ where your code comes in.
 ```ruby
 execution.waiting_tasks                 # tasks waiting, at any depth
 execution.waiting_automated_tasks       # those the engine can run
+execution.waiting_steps                 # every step waiting: tasks, events, boundary events
+execution.subscriptions                 # what those wait for: messages, signals, timers, conditions
 execution.child_by_step_id("Approve")   # the step's execution, by the model's id
 execution.children_by_step_id("Nag")    # all of them, for a step reached more than once
-execution.print                         # the tree, to the console
+execution.print                         # the tree, to $stdout or to an IO you pass
 ```
+
+Each of `subscriptions` has a `type` (`:message`, `:signal`, `:timer` or
+`:condition`), the `name` of the message or signal (or the condition's
+expression), the message's `correlation_key`, the timer's `due_at`, and
+the waiting step's `execution`: what Operate shows as an instance's
+subscriptions and timers.
 
 - `signal(variables)` completes a waiting step: a user task when its form is
   submitted, a service task whose job ran outside the engine. The variables
@@ -113,12 +121,15 @@ than raising an exception at your code:
 - a gateway with no flow it can take;
 - a decision, or a called process, that no source has;
 - a multi-instance activity whose collection is null, or not a list;
-- a correlation key, or a timer's value, that comes out null or isn't a time.
+- a correlation key, or a timer's value, that comes out null or isn't a time;
+- a user task's assignee, candidates or dates that fail to evaluate, or
+  come out of the wrong type.
 
 ```ruby
 execution.incidents                     # the executions with one, at any depth
 execution.incidents.first.incident      # => { "message" => "ServiceTask Charge: IOError: ...", ... }
-execution.incidents.each(&:resolve_incident) # clear it; an automated step runs again
+execution.incidents.each(&:resolve_incident) # clear it; an automated step runs again,
+                                              # a user task evaluates its assignment again
 step.signal(variables)                  # or complete the step with what it needed
 ```
 

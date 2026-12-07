@@ -9,11 +9,26 @@ This is a generic representation of a task. It waits for a signal.
 ## UserTask
 
 This task represents work done by a human user: it waits for a signal, with
-what the user submitted. Its Zeebe form, assignee, candidate groups and
-users, and due and follow-up dates are read from the model
-(`form_key`, `assignee`, `candidate_groups`, `candidate_users`, `due_date`,
-`follow_up_date` on the step), for your app to show; the engine doesn't
-evaluate them.
+what the user submitted. Its Zeebe form key is on the step (`form_key`).
+
+Its assignee, candidate groups and users, and due and follow-up dates are
+evaluated when the task activates, as Zeebe does, and kept on its
+execution for your app to show:
+
+```ruby
+task = execution.waiting_tasks.first
+task.assignee          # => "ann"                  assignee="=owner"
+task.candidate_groups  # => ["ops", "leads"]       candidateGroups="ops, leads", or a list from "="
+task.candidate_users   # => ["bo"]
+task.due_date          # => 2026-12-24 09:00:00 UTC  dueDate="2026-12-24T09:00:00Z", or "=now() + duration(...)"
+task.follow_up_date    # => nil                    none given, or it came out null
+```
+
+A static value is used as written; candidates are a comma-separated list,
+and dates ISO 8601 date-times with an offset. One that fails to evaluate,
+or isn't text, a list of text, or a date and time with an offset, raises
+an incident on the task; resolving it evaluates them again. The step
+itself (`task.step.assignee`, ...) gives the model's text.
 
 ## Service Task
 
