@@ -217,6 +217,7 @@ with variables that change the answer, to go on.
 
 ## Documentation
 
+- [Upgrading from 0.5.0](../UPGRADING.md)
 - [Execution](/docs/execution.md): starting, signalling, incidents, saving and restoring, timers, time, the listener, threads
 - [Processes](/docs/processes.md)
 - [Tasks](/docs/tasks.md)

@@ -13,6 +13,8 @@ This project was inspired by these excellent libraries:
 - [feelin](https://github.com/nikku/feelin)
 - [dmn-eval-js](https://github.com/mineko-io/dmn-eval-js)
 
+Upgrading from 0.5.0? See [UPGRADING.md](../UPGRADING.md).
+
 ## Usage
 
 To evaluate an expression:

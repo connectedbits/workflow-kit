@@ -4,6 +4,8 @@ A light-weight DMN (Decision Model and Notation) business rule ruby gem.
 
 This gem depends on the [FEEL](https://github.com/connectedbits/bpmn/tree/main/feel) gem to evaluate DMN decision tables and expressions.
 
+Upgrading from 0.5.0? See [UPGRADING.md](../UPGRADING.md).
+
 ## Usage
 
 ![Decision Table](docs/media/decision_table.png)

@@ -1,0 +1,168 @@
+# Upgrading from 0.5.0
+
+This release changes a lot, mostly to behave as the DMN 1.5 spec and
+Camunda 8 (Zeebe) do. This page lists what an app built on 0.5.0 has to
+do, in the order it'll meet it. The [CHANGELOG](CHANGELOG.md) has every
+change.
+
+Most of what breaks breaks quietly: a condition that used to be true is
+now null, so a gateway takes no flow and raises an incident. Upgrade with
+your tests, and with a few real instances saved by 0.5.0.
+
+## 1. Gemfile and settings
+
+- **ActiveSupport is no longer a dependency.** An app that has it loaded,
+  as a Rails app does, still has its values understood. To keep getting
+  ActiveSupport values *out*, as 0.5.0 gave (DateTime or TimeWithZone,
+  ActiveSupport::Duration), say so:
+
+  ```ruby
+  FEEL.config.ruby_values = :active_support
+  ```
+
+  Without it, dates and times come out as `FEEL::DateAndTime` and
+  durations as `FEEL::Duration`, which convert (`#to_time`,
+  `#to_seconds`, `#to_active_support`, ...). A plain date is a `Date`
+  either way.
+- **Set the time zone.** Timers, cron expressions and times without a
+  zone are read in `BPMN.config.time_zone`, which is UTC unless set:
+
+  ```ruby
+  BPMN.configure { |config| config.time_zone = Rails.application.config.time_zone }
+  ```
+- **`DMN.config` and `DMN.configure` are gone.** They never did anything:
+  set functions and strict mode on `FEEL.config`.
+
+## 2. Register your services
+
+0.5.0 ran a service task by making its type a Ruby constant
+(`Object.const_get(type).new`). Now it runs only what you register, by
+type, and a task with nothing registered **waits for a signal, silently**,
+as a Zeebe job waits for a worker:
+
+```ruby
+BPMN.configure do |config|
+  config.services = {
+    "ChooseFortuneService" => ChooseFortuneService, # a class of callables, as before
+    "send-email" => ->(variables, headers) { Mailer.deliver(variables) },
+  }
+end
+```
+
+`BPMN.lint(sources)` won't tell you a type has nothing registered. List
+the types your models use and check each is in `services`.
+
+A service that raises no longer raises out of `run_automated_tasks`: it is
+retried (3 times by default, the task's `retries`), then raises an
+**incident**, and waits. Look for `execution.incidents` where you used to
+rescue, and see [Incidents](bpmn/docs/execution.md#incidents).
+
+## 3. Results come back in new shapes
+
+- **A decision with one output gives its value, not a hash.**
+  `DMN.decide` gives `"Approved"` where it gave
+  `{"approval" => "Approved"}`, and a business rule task's result variable
+  holds the value: in a model, `classification`, not
+  `classification.priority`. A table with several outputs still gives a
+  hash. Instances saved by 0.5.0 keep the hash (see 5), so a model that
+  both kinds of instance run reads either:
+
+  ```
+  if is defined(classification.priority) then classification.priority else classification
+  ```
+
+  `BPMN.lint` doesn't catch a path on a single output's value. Search your
+  models for one.
+- **Hashes have String keys**, not indifferent access: `result["score"]`,
+  not `result[:score]`. That's DMN results, BPMN variables, task headers,
+  and what a Ruby function gets for a context. Symbols you pass in become
+  Strings.
+- **Numbers are decimals inside FEEL** (`0.1 + 0.2 = 0.3`, `7 / 2` is
+  `3.5`) and come out as an Integer when whole, a Float otherwise.
+- **`now()` is a date and time, and subtracting two dates is a duration**
+  (`duration("P1D")`, not `1`). Check expressions that compared `now()`
+  with a time, or did arithmetic on the days between dates.
+
+## 4. FEEL that means something else now
+
+- **`=` between different kinds is null**, not false: `100 = "100"`,
+  `true = 1`. This is the one to look for in conditions on values a web
+  form submitted, which are all text (`approved = true` is null for
+  `"true"`): convert form values before signalling, as in [Values from a
+  web form](bpmn/docs/execution.md#values-from-a-web-form).
+- **`is defined(x)` is false** for null or a missing `x` (it was null).
+- **Multi-word names end at keywords** (`and`, `or`, `in`, `if`, ...): a
+  name like `order and shipping` is read whole only when it's in scope.
+- **Built-ins follow the spec**: `index of` returns a list, `mode` a list,
+  `day of week` a name, `round up`/`round down` round away from and
+  toward zero, and more: see the CHANGELOG's FEEL entries.
+- **`**` is left-associative**: `2 ** 3 ** 2` is 64.
+
+## 5. Instances saved by 0.5.0
+
+They restore and run: a state is upgraded when it's read, and written in
+the new format the next time you save it. To rewrite them all at once
+(it runs nothing, and fires no timers):
+
+```ruby
+Workflow.find_each do |row|
+  row.with_lock do
+    execution = BPMN.restore(row.sources, execution_state: row.state)
+    row.update!(state: execution.serialize)
+  end
+end
+```
+
+What an instance started under 0.5.0 keeps:
+
+- **A decision with one output still gives a hash** to that instance, so
+  the model it was started with runs as written (see 3).
+- **Its variables are as 0.5.0 saved them, untyped**: a date saved as
+  text stays text.
+
+And where it needs help:
+
+- **Correlation keys.** 0.5.0 ignored a message's correlation key, so a
+  catcher it saved waiting has none. Now a key is checked: a message
+  thrown with a key doesn't reach it, and one thrown without a key does.
+  Until your 0.5.0 instances have moved on, throw with the key, and
+  without it when that reaches nothing:
+
+  ```ruby
+  execution.throw_message("Paid", correlation_key: order.id) ||
+    execution.throw_message("Paid")
+  ```
+- **User task dates.** A user task's assignee, candidates and due and
+  follow-up dates are now evaluated once, when it activates, and saved.
+  One saved waiting by 0.5.0 evaluates them each time they're asked, so
+  `=now() + duration("P2D")` keeps moving. Read the due date once and
+  store it if you show it.
+
+## 6. Models that won't load, or won't run
+
+- **Only executable processes start** (`isExecutable="true"`), as in
+  Zeebe. `start` without a `process_id` starts the one executable
+  process, and raises if there are several.
+- **Models that can't run raise `BPMN::InvalidDefinitions` at load**:
+  references to nothing, duplicate ids, Camunda 7 conditions
+  (`${approved}`), unsupported elements, XML that isn't well-formed.
+- **Variables pass between scopes as in Zeebe**: input mappings are
+  local to their activity, and an activity with output mappings passes on
+  only those. See [Data Flow](bpmn/docs/data_flow.md).
+- **An error nothing catches is an incident**, where it ended its path in
+  0.5.0. A UNIQUE decision table that matches two rules is null, where it
+  gave the first.
+- `BPMN.lint(sources)` warns of what loads but won't run as meant. Run it
+  over your models.
+
+## 7. Renamed
+
+No old names are kept:
+
+- BPMN predicates lose their `is_` prefix: `automated?`, `executable?`,
+  `interrupting?`, `timer?`, ...
+- `FEEL::LiteralExpression#named_variables` is `#free_variables`, and
+  `#named_functions` is `#called_functions`.
+- `DMN::Rule#evaluate` is `#matches?`.
+- `FEEL::DateAndTime#to_ruby` and `FEEL::Duration#to_ruby` are
+  `#to_active_support`.

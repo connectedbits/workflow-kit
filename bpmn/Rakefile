@@ -3,10 +3,11 @@ require "bundler/setup"
 require "bundler/gem_tasks"
 require "rake/testtask"
 
-# The CHANGELOG covers the three gems, at the repository's root; each gem
-# ships a copy, made as it is built (and so released).
+# The CHANGELOG and the upgrade guide cover the three gems, at the
+# repository's root; each gem ships a copy, made as it is built (and so
+# released).
 task :changelog do
-  cp File.expand_path("../CHANGELOG.md", __dir__), File.expand_path("CHANGELOG.md", __dir__)
+  %w[CHANGELOG.md UPGRADING.md].each { |file| cp File.expand_path("../#{file}", __dir__), File.expand_path(file, __dir__) }
 end
 task build: :changelog
 
