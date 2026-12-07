@@ -340,9 +340,11 @@ checklist of what an app has to change.
   a sequence flow, `<incoming>`/`<outgoing>`, default flow, boundary host
   (`attachedToRef`) or message, signal, error or escalation ref to nothing;
   a condition that isn't FEEL (`=...`), as Camunda 7's `${approved}`, which
-  was never true; and in an executable process a complex gateway,
-  transaction, standard loop, link or cancel event, which were passed
-  over. Restoring a state at a step the processes don't have (one renamed)
+  was never true; and in an executable process a FEEL expression that
+  doesn't parse (Zeebe refuses one when deploying), which raised only
+  once a step reached it, with the steps before it taken, and a complex
+  gateway, transaction, standard loop, link or cancel event, which were
+  passed over. Restoring a state at a step the processes don't have (one renamed)
   raises `BPMN::ExecutionError`; it restored with nothing waiting.
 - DMN: `DMN.decide` and `Definitions#evaluate` give the decision's value,
   as the spec (DMN 1.5 section 8.1: "A single output has no name, only a

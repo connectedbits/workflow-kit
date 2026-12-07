@@ -146,7 +146,12 @@ And where it needs help:
   process, and raises if there are several.
 - **Models that can't run raise `BPMN::InvalidDefinitions` at load**:
   references to nothing, duplicate ids, Camunda 7 conditions
-  (`${approved}`), unsupported elements, XML that isn't well-formed.
+  (`${approved}`), FEEL that doesn't parse, unsupported elements, XML
+  that isn't well-formed. A name with a space and a keyword in it
+  (`price in euros`) needs backticks in a model. That holds for an
+  instance saved by 1.x too, which restores with the model it was saved
+  with: until that model's FEEL is changed, `BPMN.restore` refuses it.
+  Check the models your saved instances hold before you deploy 2.0.
 - **Variables pass between scopes as in Zeebe**: input mappings are
   local to their activity, and an activity with output mappings passes on
   only those. See [Data Flow](bpmn/docs/data_flow.md).

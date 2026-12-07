@@ -162,9 +162,45 @@ module BPMN
         _(execution.incidents).must_be_empty
       end
 
-      it "should name the flow whose condition isn't valid FEEL" do
-        error = _ { BPMN.new(gateway.sub('=action = "ok"', '=action = = "ok"')).start(variables: { action: "ok" }) }.must_raise ExecutionError
-        _(error.message).must_include "SequenceFlow FlowOK: its condition"
+    end
+
+    describe "a FEEL expression that doesn't parse" do
+      it "should be refused at load, naming where it is, rather than once a step reaches it" do
+        error = _ { BPMN.new(gateway.sub('=action = "ok"', '=action = = "ok"')) }.must_raise InvalidDefinitions
+        _(error.message).must_match(/\ASequenceFlow FlowOK: its condition expression "=action = = \\"ok\\"" isn't valid FEEL \(.*line 1, column \d+/)
+      end
+
+      [
+        ['<bpmn:serviceTask id="X"><bpmn:extensionElements><zeebe:taskDefinition type="t" /><zeebe:ioMapping><zeebe:input source="=a +" target="b" /></zeebe:ioMapping></bpmn:extensionElements></bpmn:serviceTask>', "ServiceTask X: its source"],
+        ['<bpmn:userTask id="X"><bpmn:extensionElements><zeebe:taskSchedule dueDate="=now( + 1" /></bpmn:extensionElements></bpmn:userTask>', "UserTask X: its due date"],
+        ['<bpmn:intermediateCatchEvent id="X"><bpmn:timerEventDefinition id="TimerEventDefinition_1"><bpmn:timeDuration>=duration(</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:intermediateCatchEvent>', "IntermediateCatchEvent X: its time duration"],
+        ['<bpmn:scriptTask id="X"><bpmn:extensionElements><zeebe:script expression="=" resultVariable="r" /></bpmn:extensionElements></bpmn:scriptTask>', "ScriptTask X: its expression"],
+      ].each do |body, where|
+        it "should be refused wherever it is: #{where}" do
+          error = _ { BPMN.new(model(body)) }.must_raise InvalidDefinitions
+          _(error.message).must_include "#{where} "
+          _(BPMN.new(model(body, executable: false)).processes.size).must_equal 1
+        end
+      end
+
+      it "should be refused in a message's correlation key" do
+        messages = '<bpmn:message id="M" name="Paid"><bpmn:extensionElements><zeebe:subscription correlationKey="=order id =" /></bpmn:extensionElements></bpmn:message>'
+        error = _ { BPMN.new(model('<bpmn:startEvent id="S" />', messages: messages)) }.must_raise InvalidDefinitions
+        _(error.message).must_include "Message M: its correlation key"
+      end
+
+      it "should leave what Zeebe doesn't read as FEEL alone: headers, properties, labels and documentation" do
+        body = <<~XML
+          <bpmn:serviceTask id="X" name="=Total">
+            <bpmn:documentation>=== notes ===</bpmn:documentation>
+            <bpmn:extensionElements>
+              <zeebe:taskDefinition type="t" />
+              <zeebe:taskHeaders><zeebe:header key="k" value="=not ( FEEL" /></zeebe:taskHeaders>
+              <zeebe:properties><zeebe:property name="p" value="=(" /></zeebe:properties>
+            </bpmn:extensionElements>
+          </bpmn:serviceTask>
+        XML
+        _(BPMN.new(model(body)).processes.size).must_equal 1
       end
     end
 

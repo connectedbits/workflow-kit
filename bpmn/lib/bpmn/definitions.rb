@@ -23,7 +23,9 @@ module BPMN
       raise InvalidDefinitions, "Not BPMN: the XML's root is #{hash.keys.first}, not definitions." unless hash[:definitions].is_a?(Hash)
 
       check_unique_ids(hash[:definitions])
-      DMN.wrap(hash[:definitions][:process]).each { |process| check_supported(process) if BPMN.boolean(process[:is_executable], default: false) }
+      executable = DMN.wrap(hash[:definitions][:process]).select { |process| BPMN.boolean(process[:is_executable], default: false) }
+      executable.each { |process| check_supported(process) }
+      check_expressions(hash[:definitions].slice(:message, :signal, :error, :escalation).merge(process: executable)) if executable.any?
       Definitions.new(hash[:definitions].except(:bpmn_diagram)).tap do |definitions|
         definitions.processes.each do |process|
           process.wire_references(definitions)
@@ -74,13 +76,47 @@ module BPMN
       end
     end
 
+    # Every FEEL expression (a value that starts with "=") must parse, as
+    # Zeebe checks when it deploys a model: one that doesn't would raise
+    # only once a step reached it, with the steps before it already taken.
+    # Task headers and properties are static text in Zeebe, and labels and
+    # documentation aren't read, so they're skipped. A name that has a space
+    # and a keyword in it (`price in euros`), which parses only when it's in
+    # scope, needs backticks here.
+    NOT_EXPRESSIONS = %i[task_headers properties documentation text bpmn_diagram].freeze
+    NAMED_BY_EXPRESSION = %i[message signal].freeze
+
+    # An error names the element a modeler shows, the event or task, not an
+    # event definition in it or an extension element, which have ids too.
+    def self.check_expressions(node, key = nil, owner = nil, extension = false)
+      case node
+      when Hash
+        names_owner = node[:id].is_a?(String) && !extension && !key.to_s.end_with?("_event_definition")
+        owner = "#{key.to_s.split("_").map(&:capitalize).join} #{node[:id]}" if names_owner
+        node.each do |name, value|
+          next if NOT_EXPRESSIONS.include?(name) || (name == :name && !NAMED_BY_EXPRESSION.include?(key))
+
+          check_expressions(value, name, owner, extension || name == :extension_elements)
+        end
+      when Array then node.each { |item| check_expressions(item, key, owner, extension) }
+      when String
+        return unless BPMN.feel?(node.strip)
+
+        begin
+          FEEL::LiteralExpression.new(text: node.strip.delete_prefix("=")).validate!
+        rescue FEEL::SyntaxError => e
+          raise InvalidDefinitions, "#{owner || "The definitions"}: its #{key.to_s.tr("_", " ")} #{node.inspect} isn't valid FEEL (#{e.message})."
+        end
+      end
+    end
+
     # What can be checked of an executable process's expressions before it runs.
     def self.check_conditions(process)
       process.sequence_flows.each(&:check_condition)
       process.elements.values.grep(Event).each { |event| event.timer_event_definitions.each { |timer| timer.check(event) } }
       (process.sub_processes + process.ad_hoc_sub_processes).each { |sub_process| check_conditions(sub_process) }
     end
-    private_class_method :check_unique_ids, :ids_in, :check_supported, :check_conditions
+    private_class_method :check_unique_ids, :ids_in, :check_supported, :check_expressions, :check_conditions
 
     def initialize(attributes = {})
       super(attributes.slice(*MODEL_ATTRIBUTES))
