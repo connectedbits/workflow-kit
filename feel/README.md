@@ -85,9 +85,7 @@ FEEL.evaluate("sum([1, 2)")
 # => raises FEEL::SyntaxError, 'Invalid expression "sum([1, 2)": expected "]", got ")" at line 1, column 10'
 ```
 
- To check one
-before it's stored, or evaluate it again and again without parsing it
-each time, keep a `FEEL::LiteralExpression`:
+To check an expression before it's stored, keep a `FEEL::LiteralExpression`:
 
 ```ruby
 expression = FEEL::LiteralExpression.new(text: "price * quantity")
@@ -95,6 +93,28 @@ expression.valid?   # => true
 expression.validate! # raises FEEL::LiteralExpression::Invalid, with the reason, for one that isn't
 expression.evaluate(price: 2, quantity: 3) # => 6
 ```
+
+### Performance and limits
+
+Parsing is most of what evaluating costs (around a millisecond, against
+microseconds to evaluate), so parsed expressions are kept: the last 1,000
+used, shared by every thread. Evaluating the same text again, through
+`FEEL.evaluate`, a new `LiteralExpression` or a DMN model, doesn't parse
+it again. `FEEL.config.parse_cache_size` sets how many; 0 keeps none.
+
+So that an expression that runs away fails instead of holding a worker,
+each evaluation is bounded, generously:
+
+```ruby
+FEEL.config.max_steps = 1_000_000 # items of for, filters, some/every and ranges, and function calls; about a second
+FEEL.config.max_length = 100_000  # characters of expression text
+FEEL.evaluate("for x in 1..1000000000 return x")
+# => raises FEEL::EvaluationError, "The expression took more than 1000000 steps (FEEL.config.max_steps)."
+```
+
+Set either to `nil` for no limit. An expression nested too deeply for
+Ruby's stack (around 30 brackets deep) raises `FEEL::SyntaxError`, and
+recursion too deep `FEEL::EvaluationError`, rather than `SystemStackError`.
 
 A date comes out as a Ruby `Date`. Ruby has no type for a date and time
 with a zone ID, a duration, or a time of day without a date, so those come

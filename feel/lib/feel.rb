@@ -43,6 +43,8 @@ module FEEL
 end
 
 require "feel/configuration"
+require "feel/scope"
+require "feel/limits"
 require "feel/number"
 require "feel/value"
 require "feel/temporal"

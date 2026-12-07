@@ -22,11 +22,8 @@ module FEEL
       return nil unless args.size == @names.size
 
       args = coerce(args) or return nil
-      scope = @scope.dup
-      @names.zip(args) do |name, value|
-        scope[name] = value
-      end
-      @body.eval(scope)
+      Limits.step
+      @body.eval(Scope.new(@names.zip(args).to_h, @scope))
     end
 
     def arity

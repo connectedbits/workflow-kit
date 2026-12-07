@@ -80,7 +80,7 @@ module FEEL
       rescue SyntaxError => e
         raise Invalid.from(e)
       end
-      tree.eval(scope(variables))
+      Limits.track { tree.eval(scope(variables)) }
     end
 
     # The built-in and configured functions. Functions supplied from Ruby,
@@ -108,7 +108,7 @@ module FEEL
     # Names are Strings in FEEL: a variable, or a context's entry, named by
     # a Symbol is named by its String (see Value.from_ruby).
     def scope(variables)
-      functions.merge(Value.from_ruby(variables.to_h))
+      Scope.new(Value.from_ruby(variables.to_h), functions)
     end
 
     def parse(scope_names)

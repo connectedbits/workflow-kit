@@ -1,0 +1,114 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+module FEEL
+  # The parse cache, scopes read through rather than copied, and the bounds
+  # on what one evaluation may do.
+  describe "performance and limits" do
+    after do
+      FEEL.config.max_steps = 1_000_000
+      FEEL.config.max_length = 100_000
+      FEEL.config.parse_cache_size = 1_000
+    end
+
+    describe "the parse cache" do
+      it "should parse text once, for every expression and thread that evaluates it" do
+        Parser.clear_cache
+        text = "a + b * 2"
+        _(FEEL.evaluate(text, variables: { a: 1, b: 2 })).must_equal 5
+        tree = Parser.parse(text)
+        _(Thread.new { Parser.parse(text) }.value).must_be_same_as tree
+        _(LiteralExpression.new(text: text).tree).must_be_same_as tree
+      end
+
+      it "should keep a tree apart for each set of names read whole, and for unary tests" do
+        _(FEEL.evaluate("order total + 1", variables: { "order total" => 1 })).must_equal 2
+        _(FEEL.evaluate("order total + 1", variables: { order: { total: 5 } })).must_be_nil
+        _(FEEL.test(3, "> 1")).must_equal true
+        _(Parser.parse_test("> 1")).wont_be_same_as Parser.parse("> 1")
+      end
+
+      it "should give a failure again, with where it is" do
+        2.times do
+          error = _ { FEEL.evaluate("sum([1, 2)") }.must_raise SyntaxError
+          _(error.column).must_equal 10
+        end
+      end
+
+      it "should keep only the most recently used" do
+        FEEL.config.parse_cache_size = 2
+        Parser.clear_cache
+        first = Parser.parse("1 + 1")
+        Parser.parse("2 + 2")
+        _(Parser.parse("1 + 1")).must_be_same_as first # used again, so kept
+        Parser.parse("3 + 3")
+        _(Parser.parse("1 + 1")).must_be_same_as first
+        _(Parser::CACHE.size).must_equal 2
+
+        FEEL.config.parse_cache_size = 0
+        _(Parser.parse("1 + 1")).wont_be_same_as first
+      end
+    end
+
+    describe "scopes" do
+      it "should give a function made in a loop the names it was made with" do
+        _(FEEL.evaluate("for x in 1..3 return (function() x)")&.map(&:call)).must_equal [1, 2, 3]
+      end
+
+      it "should give partial the results so far, each item its own" do
+        _(FEEL.evaluate("for i in 1..4 return if i = 1 then 1 else partial[-1] * i")).must_equal [1, 2, 6, 24]
+        _(FEEL.evaluate("for i in 1..3 return partial")).must_equal [[], [[]], [[], [[]]]]
+      end
+
+      it "should read a filter's item and its entries over the names around it" do
+        variables = { item: "outer", x: 0, list: [{ x: 1 }, { x: 2 }] }
+        _(FEEL.evaluate("list[x > 1].x", variables: variables)).must_equal [2]
+        _(FEEL.evaluate("[1, 2][item > 1]", variables: variables)).must_equal [2]
+      end
+    end
+
+    describe "limits" do
+      it "should stop a loop that runs away" do
+        error = _ { FEEL.evaluate("for x in 1..1000000000 return x") }.must_raise EvaluationError
+        _(error.message).must_equal "The expression took more than 1000000 steps (FEEL.config.max_steps)."
+        _ { FEEL.evaluate("for x in 1..2000, y in 1..1000 return y") }.must_raise EvaluationError
+        _ { FEEL.evaluate("some x in 1..2000000 satisfies x < 0") }.must_raise EvaluationError
+      end
+
+      it "should let a large loop through, under the limit" do
+        _(FEEL.evaluate("count(for x in 1..900000 return x)")).must_equal 900_000
+      end
+
+      it "should count per evaluation, and per thread" do
+        FEEL.config.max_steps = 10
+        _(FEEL.evaluate("count(for x in 1..10 return x)")).must_equal 10
+        _(FEEL.evaluate("count(for x in 1..10 return x)")).must_equal 10
+        _ { FEEL.evaluate("count(for x in 1..11 return x)") }.must_raise EvaluationError
+        _ { FEEL.evaluate("count(list[item > 0])", variables: { list: (1..11).to_a }) }.must_raise EvaluationError
+        _(FEEL.test(3, "< count(for x in 1..10 return x)")).must_equal true
+        _ { FEEL.test(3, "< count(for x in 1..11 return x)") }.must_raise EvaluationError
+        _(Thread.new { FEEL.evaluate("count(for x in 1..10 return x)") }.value).must_equal 10
+      end
+
+      it "should take nil for no limit" do
+        FEEL.config.max_steps = nil
+        _(FEEL.evaluate("count(for x in 1..1200000 return x)")).must_equal 1_200_000
+      end
+
+      it "should refuse text too long, or nested too deeply to parse" do
+        error = _ { FEEL.evaluate("1" * 100_001) }.must_raise SyntaxError
+        _(error.message).must_equal "The expression is 100001 characters long, longer than FEEL.config.max_length (100000)."
+        error = _ { FEEL.evaluate("(" * 200 + "1" + ")" * 200) }.must_raise SyntaxError
+        _(error.message).must_match(/nests too deeply to parse/)
+        _(FEEL.evaluate((1..300).map { |i| "if x = #{i} then #{i} else " }.join + "0", variables: { x: 300 })).must_equal 300
+      end
+
+      it "should make recursion too deep an error FEEL raises" do
+        deep = ->(n) { n.zero? ? 0 : deep.(n - 1) }
+        error = _ { FEEL.evaluate("f()", variables: { f: -> { deep.(10_000_000) } }) }.must_raise EvaluationError
+        _(error.message).must_equal "The expression nests or recurses too deeply to evaluate."
+      end
+    end
+  end
+end

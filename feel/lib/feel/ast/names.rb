@@ -14,6 +14,10 @@ module FEEL
         @names == ["?"]
       end
 
+      def mentions?(name)
+        @names.first == name
+      end
+
       # A name in scope that contains a dot, like a DMN parameter named
       # `Person.Gender`, is read whole before being read as a path.
       def eval(context = {})
@@ -67,6 +71,7 @@ module FEEL
         return nil if value.nil?
 
         items = value.is_a?(Array) ? value : [value]
+        Limits.step(items.size)
         # The expression is an index if it is a number for the first item
         # (or, for an empty list, with no item).
         first = items.empty? ? number_or_nil { @expression.eval(context) } : @expression.eval(item_scope(context, items.first))
@@ -81,8 +86,8 @@ module FEEL
       # entries when it is a context, so `[{x: 1}][x = 1]` works and a
       # context with an `item` entry keeps it.
       def item_scope(context, item)
-        scope = context.merge("item" => item)
-        item.is_a?(Hash) ? scope.merge(item.transform_keys(&:to_s)) : scope
+        scope = Scope.new({ "item" => item }, context)
+        item.is_a?(Hash) ? Scope.new(item.transform_keys(&:to_s), scope) : scope
       end
 
       # 1 is the first item, -1 the last; anything else out of range is null.

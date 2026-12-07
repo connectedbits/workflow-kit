@@ -10,6 +10,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- FEEL: parsed expressions are kept, the last 1,000 used, shared by every
+  thread (`FEEL.config.parse_cache_size`): evaluating text seen before
+  doesn't parse it again. A one-off `FEEL.evaluate` went from 1.25 ms to
+  6 µs, `DMN.decide` with its XML from 2 ms to 150 µs, and a BPMN
+  instance's restore, finish and save from 930 µs to 280 µs.
+- FEEL: limits on each evaluation, on by default: `FEEL.config.max_steps`
+  (1,000,000 items of `for`, filters, `some`/`every` and ranges, and
+  function calls; about a second) and `FEEL.config.max_length` (100,000
+  characters). Past them it raises `FEEL::EvaluationError` and
+  `FEEL::SyntaxError`; `nil` lifts them. An expression nested or
+  recursing too deeply raises one of those instead of `SystemStackError`.
+- `bench/bench.rb` times the common paths, to compare a change against.
 - BPMN: a user task's assignee, candidate groups and users, and due and
   follow-up dates are evaluated when it activates, as in Zeebe, and kept
   with its execution: `execution.assignee`, `candidate_groups`,
@@ -483,6 +495,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- FEEL: `for`, filters and `some`/`every` no longer copy every name in
+  scope (the built-in functions among them) for each item, and `for`
+  copies its results so far only for an expression that reads
+  `partial`: `for` over 1,000 items went from 2.1 ms to 0.7 ms, and is no
+  longer quadratic.
 - BPMN: Rails' `ActionController::Parameters` given to `start` or
   `signal` is taken as its Hash (`to_h`, so parameters that weren't
   permitted raise). They were stored as the object, or under the task's

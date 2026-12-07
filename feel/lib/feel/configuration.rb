@@ -11,10 +11,25 @@ module FEEL
     # ActiveSupport::Duration, for an app that has ActiveSupport.
     attr_reader :ruby_values
 
+    # How many parsed expressions to keep, shared by every thread (see
+    # Parser.parse); 0 keeps none.
+    attr_accessor :parse_cache_size
+
+    # Bounds on an expression, so one that runs away fails instead of holding
+    # a worker (see Limits); nil for none. `max_steps` is per evaluation:
+    # each item of a `for`, a filter, `some`/`every` or a range, and each
+    # function call, is a step; a million take about a second. `max_length`
+    # is the longest text parsed, in characters. Raise EvaluationError and
+    # SyntaxError.
+    attr_accessor :max_steps, :max_length
+
     def initialize
       @functions = {}
       @strict = false
       @ruby_values = :feel
+      @parse_cache_size = 1_000
+      @max_steps = 1_000_000
+      @max_length = 100_000
     end
 
     def ruby_values=(kind)

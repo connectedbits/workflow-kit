@@ -45,6 +45,8 @@ module FEEL
         end_val = endpoint(@end_expr.eval(context))
         return nil if start_val.nil? || end_val.nil?
         return nil unless start_val.is_a?(Date) == end_val.is_a?(Date)
+
+        Limits.check((end_val - start_val).to_i.abs + 1) # before the list is made; its items count as they're used
         if start_val <= end_val
           start_val.upto(end_val).to_a
         else
@@ -67,6 +69,7 @@ module FEEL
       def initialize(iterators, return_expr)
         @iterators = iterators
         @return_expr = return_expr
+        @partial = return_expr.mentions?("partial")
       end
 
       def children
@@ -90,13 +93,17 @@ module FEEL
         values = list_expr.eval(context)
         return nil unless values.is_a?(Array)
 
+        Limits.step(values.size)
         values.each do |value|
-          inner_ctx = context.merge(var_name => value)
+          inner_ctx = Scope.new({ var_name => value }, context)
           if index < @iterators.length - 1
             return nil if iterate(inner_ctx, index + 1, results).nil?
           else
-            partial = results.dup
-            results << @return_expr.eval(inner_ctx.merge(partial: partial, "partial" => partial))
+            # `partial` is the results so far; copied for each item only when
+            # the expression reads it, which would otherwise make the loop
+            # quadratic.
+            inner_ctx = Scope.new({ "partial" => results.dup }, inner_ctx) if @partial
+            results << @return_expr.eval(inner_ctx)
           end
         end
       end
@@ -129,16 +136,17 @@ module FEEL
         return nil if values.nil?
         return nil unless values.is_a?(Array)
 
+        Limits.step(values.size)
         if index < iterators.length - 1
           values.flat_map do |value|
-            inner_ctx = context.merge(var_name => value)
+            inner_ctx = Scope.new({ var_name => value }, context)
             result = collect_results(inner_ctx, iterators, index + 1)
             return nil if result.nil?
             result
           end
         else
           values.map do |value|
-            inner_ctx = context.merge(var_name => value)
+            inner_ctx = Scope.new({ var_name => value }, context)
             @expression.eval(inner_ctx)
           end
         end

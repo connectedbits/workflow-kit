@@ -26,7 +26,8 @@ module FEEL
 
     def test(input, variables = {})
       return true if text.nil? || text == "-"
-      tree_for(variables).eval(scope(variables)).call(Value.from_ruby(input))
+      tree = tree_for(variables)
+      Limits.track { tree.eval(scope(variables)).call(Value.from_ruby(input)) }
     end
   end
 end

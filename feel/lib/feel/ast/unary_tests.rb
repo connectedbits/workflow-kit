@@ -16,7 +16,7 @@ module FEEL
 
       def eval(context = {})
         if @operator.nil? && @endpoint.references_input?
-          return ->(input) { @endpoint.eval(context.merge("?" => input)) }
+          return ->(input) { @endpoint.eval(Scope.new({ "?" => input }, context)) }
         end
 
         endpoint_val = @endpoint.eval(context)
@@ -49,7 +49,7 @@ module FEEL
       # test (`x > 5`), and any other value is compared with the input, a list
       # matching any of its members (`[1, 2]`).
       def eval(context = {})
-        return ->(input) { @expression.eval(context.merge("?" => input)) } if @expression.references_input?
+        return ->(input) { @expression.eval(Scope.new({ "?" => input }, context)) } if @expression.references_input?
 
         value = @expression.eval(context)
         ->(input) { value == true || value == false ? value : AST.matches?(input, value) }

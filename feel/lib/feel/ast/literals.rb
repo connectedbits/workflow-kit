@@ -119,7 +119,7 @@ module FEEL
         return nil if keys.uniq.size < keys.size
 
         keys.zip(@entries.map(&:last)).inject({}) do |hash, (key, value)|
-          hash.merge(key => value.eval(context.merge(hash)))
+          hash.merge(key => value.eval(Scope.new(hash, context)))
         end
       end
     end

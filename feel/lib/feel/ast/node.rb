@@ -12,6 +12,20 @@ module FEEL
         children.any? { |child| child.is_a?(Node) && child.references_input? }
       end
 
+      # Whether the name is read anywhere in this node or under it.
+      def mentions?(name)
+        instance_variables.any? { |variable| Node.mentions_in?(instance_variable_get(variable), name) }
+      end
+
+      def self.mentions_in?(value, name)
+        case value
+        when Node then value.mentions?(name)
+        when Array then value.any? { |item| mentions_in?(item, name) }
+        when Hash then value.any? { |key, item| mentions_in?(key, name) || mentions_in?(item, name) }
+        else false
+        end
+      end
+
       def qualified_names_in_context(hash = {}, prefix = "", qualified_names = Set.new)
         hash.each do |key, value|
           new_prefix = prefix.empty? ? "#{key}" : "#{prefix}.#{key}"

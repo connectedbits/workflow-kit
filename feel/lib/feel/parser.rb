@@ -515,14 +515,57 @@ module FEEL
 
     # `scope_names` are the names of the variables in scope; those containing
     # a keyword are read whole.
+    #
+    # Trees are kept, the most recently used FEEL.config.parse_cache_size of
+    # them, shared by every thread: a tree doesn't change once built, and the
+    # same text parsed by the same parser gives the same tree. Parsing is most
+    # of what evaluating costs (about 1 ms against a few µs), and the same
+    # expressions come back again and again. Text that doesn't parse is kept
+    # too, so a broken expression in a loop fails as fast.
     def self.parse(expression, root: nil, scope_names: [])
       parser = self.parser(scope_names)
       atom = root == :simple_unary_tests ? parser.start_unary : parser.start
-      begin
+      max = FEEL.config.max_length
+      raise SyntaxError, "The expression is #{expression.length} characters long, longer than FEEL.config.max_length (#{max})." if max && expression.to_s.length > max
+
+      result = cached([atom.object_id, expression]) do
         FEELTransform.new.apply(atom.parse(expression))
       rescue Parslet::ParseFailed
-        raise failure(atom, expression)
+        failure(atom, expression)
+      rescue SystemStackError
+        SyntaxError.new("Invalid expression #{expression.to_s[0, 60].inspect}...: it nests too deeply to parse.")
       end
+      raise SyntaxError.from(result) if result.is_a?(SyntaxError)
+
+      result
+    end
+
+    CACHE = {}
+    CACHE_LOCK = Mutex.new
+
+    # The value kept for the key, or the block's, kept. A hit moves to the
+    # end, and the first (least recently used) goes when the cache is full.
+    def self.cached(key)
+      size = FEEL.config.parse_cache_size
+      return yield unless size.positive?
+
+      CACHE_LOCK.synchronize do
+        if CACHE.key?(key)
+          value = CACHE.delete(key)
+          return CACHE[key] = value
+        end
+      end
+      value = yield # outside the lock: two threads may parse the same text, and agree
+      CACHE_LOCK.synchronize do
+        CACHE[key] = value
+        CACHE.delete(CACHE.each_key.first) while CACHE.size > size
+      end
+      value
+    end
+    private_class_method :cached
+
+    def self.clear_cache
+      CACHE_LOCK.synchronize { CACHE.clear }
     end
 
     # Where text the parser refused stops making sense, and why, as far as
