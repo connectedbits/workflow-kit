@@ -524,6 +524,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- DMN: ANY compares its matches' outputs as FEEL does, so the same
+  instant in two offsets, or 1 and 1.0, agree; they disagreed, and the
+  result was null.
 - FEEL: a bracketed `if`, `for`, `some` or `every` can be an operand of
   arithmetic: `1 + (if x then 1 else 2)` was a syntax error, though
   `1 = (if ...)` was not.

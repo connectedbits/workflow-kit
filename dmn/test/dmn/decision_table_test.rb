@@ -126,6 +126,12 @@ module DMN
         _(table("ANY").evaluate(n: 2)).must_be_nil
       end
 
+      it "should compare ANY's matches as FEEL does" do
+        times = ['date and time("2026-01-01T10:00:00Z")', 'date and time("2026-01-01T11:00:00+01:00")']
+        _(table("ANY", outputs: '<output name="out"/>', entries: times).evaluate(n: 2)["out"].to_s).must_equal "2026-01-01T10:00:00Z"
+        _(table("ANY", outputs: '<output name="out"/>', entries: %w[1 1.0]).evaluate(n: 2)).must_equal({ "out" => 1 })
+      end
+
       it "should list the matches in rule order or by priority" do
         _(table("RULE ORDER").evaluate(n: 3)).must_equal([{ "out" => "a" }, { "out" => "c" }, { "out" => "b" }])
         _(table("OUTPUT ORDER").evaluate(n: 3)).must_equal([{ "out" => "a" }, { "out" => "b" }, { "out" => "c" }])

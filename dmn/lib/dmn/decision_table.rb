@@ -103,12 +103,15 @@ module DMN
         found = matches.first(2)
         [found.any?, (output.call(found.first) if found.one?)]
       when :any
-        results = []
-        matches.each do |rule|
-          results << output.call(rule)
-          return [true, nil] unless results.uniq.one?
+        # Equal as FEEL has it (DMN 1.5 8.2.11, "equal output entries"): the
+        # same instant in two offsets, 1 and 1.0.
+        first = nil
+        matches.each_with_index do |rule, index|
+          result = output.call(rule)
+          first = result if index.zero?
+          return [true, nil] unless FEEL::AST::Comparison.equal(result, first) == true
         end
-        [results.any?, results.first]
+        [!first.nil?, first]
       else
         results = matches.map(&output).to_a
         [results.any?, (combine(results, variables) if results.any?)]
