@@ -11,6 +11,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Upgrading from 1.x or 0.5.0? Start with [UPGRADING.md](UPGRADING.md), a
 checklist of what an app has to change.
 
+2.0 follows the DMN 1.5 spec and Camunda 8 (Zeebe). What breaks most:
+
+- ActiveSupport is no longer a dependency. Dates, times and durations come
+  out as FEEL's own types unless `FEEL.config.ruby_values = :active_support`.
+- Service tasks run only what's registered in `BPMN.config.services`; a
+  service that raises is retried, then becomes an incident.
+- A decision with one output gives its value, not a hash, and hashes have
+  String keys.
+- FEEL follows the spec: `=` between different kinds is null, `now()` is a
+  date and time, subtracting dates is a duration, and multi-word names end
+  at keywords.
+- Models that can't run are refused at load, only executable processes
+  start, and variables pass between scopes as in Zeebe.
+- Execution states saved by 1.x restore and run, upgraded as they're read.
+
 ### Added
 
 - FEEL: `FEEL.config.regexp_timeout` (1 second) bounds how long the
