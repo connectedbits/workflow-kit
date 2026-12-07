@@ -528,7 +528,10 @@ module FEEL
       max = FEEL.config.max_length
       raise SyntaxError, "The expression is #{expression.length} characters long, longer than FEEL.config.max_length (#{max})." if max && expression.to_s.length > max
 
-      result = cached([atom.object_id, expression]) do
+      # A frozen copy: a key that holds the caller's string would change if
+      # they changed it, and file the tree under the wrong text.
+      text = expression.frozen? ? expression : expression.dup.freeze
+      result = cached([atom.object_id, text]) do
         FEELTransform.new.apply(atom.parse(expression))
       rescue Parslet::ParseFailed
         failure(atom, expression)

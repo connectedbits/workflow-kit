@@ -29,6 +29,17 @@ module FEEL
         _(Parser.parse_test("> 1")).wont_be_same_as Parser.parse("> 1")
       end
 
+      it "should keep a tree under the text it was parsed from, though the caller changes theirs" do
+        Parser.clear_cache
+        text = +"1 + 1"
+        tree = Parser.parse(text)
+        text << "0"
+        _(Parser::CACHE.keys.map(&:last)).must_equal ["1 + 1"]
+        Parser::CACHE.rehash
+        _(Parser.parse("1 + 10")).wont_be_same_as tree
+        _(Parser.parse("1 + 1")).must_be_same_as tree
+      end
+
       it "should give a failure again, with where it is" do
         2.times do
           error = _ { FEEL.evaluate("sum([1, 2)") }.must_raise SyntaxError
