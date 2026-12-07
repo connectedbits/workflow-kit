@@ -101,6 +101,14 @@ module DMN
         @stack.empty? ? @hash = node.to_hash : @stack.last.children << node
       end
 
+      # Ox reads on past what isn't well-formed XML: a file cut short, an
+      # element closed with another's name. Read on, a model would lose what
+      # follows, as a decision table its last rules, and still load.
+      def error(message, line, column)
+        line = [line, 1].max # Ox counts 0 before the first element
+        raise SyntaxError.new("Invalid XML at line #{line}, column #{column}: #{message}", line: line, column: column)
+      end
+
       private
 
       # `bpmn:sequenceFlow` is `:sequence_flow`.

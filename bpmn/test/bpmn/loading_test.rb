@@ -34,6 +34,12 @@ module BPMN
     end
     let(:context) { BPMN.new(sources) }
 
+    it "should refuse XML that isn't well-formed, rather than load what it read" do
+      cut = sources[0, sources.index("<bpmn:serviceTask")]
+      error = _ { BPMN.new(cut) }.must_raise InvalidDefinitions
+      _(error.message).must_match(/\AInvalid XML at line \d+, column \d+: /)
+    end
+
     it "should load an ad-hoc subprocess" do
       _(context.process_by_id("Loading").element_by_id("AdHoc")).must_be_kind_of AdHocSubProcess
     end
@@ -71,7 +77,7 @@ module BPMN
     end
 
     it "should refuse what isn't XML, or isn't BPMN" do
-      _ { BPMN.new("not a model") }.must_raise DMN::SyntaxError
+      _(_ { BPMN.new("not a model") }.must_raise(InvalidDefinitions).message).must_match(/\AInvalid XML at line 1, /)
       _ { BPMN.new("<html><body/></html>") }.must_raise InvalidDefinitions
     end
 

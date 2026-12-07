@@ -15,7 +15,11 @@ module BPMN
     attr_reader :messages, :signals, :errors, :escalations, :item_definitions, :processes
 
     def self.from_xml(xml)
-      hash = DMN::XmlParser.parse(xml)
+      hash = begin
+        DMN::XmlParser.parse(xml)
+      rescue DMN::SyntaxError => e
+        raise InvalidDefinitions, e.message # XML that isn't well-formed
+      end
       raise InvalidDefinitions, "Not BPMN: the XML's root is #{hash.keys.first}, not definitions." unless hash[:definitions].is_a?(Hash)
 
       check_unique_ids(hash[:definitions])

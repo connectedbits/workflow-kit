@@ -521,6 +521,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- DMN, BPMN: XML that isn't well-formed (a file cut short, an element
+  closed with another's name) is refused, naming the line and column:
+  `DMN::SyntaxError` for DMN, `BPMN::InvalidDefinitions` for BPMN (which
+  raised `DMN::SyntaxError` for text that isn't XML at all). It loaded
+  what was read, so a decision table cut short lost its last rules, and
+  still decided. XML whose root isn't `<definitions>` raises
+  `DMN::SyntaxError` saying so, where it raised an `ArgumentError` about
+  JSON.
 - DMN: COLLECT with an aggregation took its output's name from the first
   match, which has none when that rule's output cell is empty: COUNT
   over two matches gave null, or 2, by the rules' order. It counts both.

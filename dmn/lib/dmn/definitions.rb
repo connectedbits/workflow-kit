@@ -13,7 +13,9 @@ module DMN
     # #import).
     def self.from_xml(xml, imports: [])
       json = XmlParser.parse(xml, ordered: ORDERED_ELEMENTS)
-      Definitions.from_json(json[:definitions], imports: imports)
+      raise SyntaxError, "Not a DMN document: its root element is <#{json.keys.first}>, not <definitions>." unless json.key?(:definitions)
+
+      Definitions.from_json(json[:definitions] || {}, imports: imports)
     end
 
     # Takes a hash, or a JSON string. Reads both the shape as_json writes

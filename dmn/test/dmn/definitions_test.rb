@@ -49,6 +49,21 @@ module DMN
         _(definitions.decisions.first.literal_expression.text).must_include("\n")
         _(definitions.evaluate("sum")).must_equal(10)
       end
+
+      it "should refuse XML that isn't well-formed, rather than load what it read" do
+        xml = <<~XML
+          <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="d" name="d" namespace="n">
+            <decision id="sum" name="sum"><literalExpression><text>1</text></literalExpression></decision>
+          </definitions>
+        XML
+        cut = xml[0, xml.index("</decision>")]
+        error = _ { Definitions.from_xml(cut) }.must_raise DMN::SyntaxError
+        _(error.message).must_match(/\AInvalid XML at line 2, column \d+: /)
+        _([error.line, error.column.positive?]).must_equal [2, true]
+        _ { Definitions.from_xml(xml.sub("</decision>", "</decisoin>")) }.must_raise DMN::SyntaxError
+        _(_ { Definitions.from_xml("<foo/>") }.must_raise(DMN::SyntaxError).message).must_equal "Not a DMN document: its root element is <foo>, not <definitions>."
+        _(Definitions.from_xml("<definitions/>").decisions).must_equal []
+      end
     end
 
     describe "imports" do
