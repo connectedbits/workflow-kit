@@ -113,13 +113,20 @@ module FEEL
 
       # Keys are a name (a plain string), a string literal or null. Later entries
       # can refer to earlier keys. A key given twice makes the context null
-      # (DMN TCK 0057-feel-context).
+      # (DMN TCK 0057-feel-context). A function defined in an entry sees
+      # itself too, so it can recurse by its name:
+      # `{fact: function(n) if n <= 1 then 1 else n * fact(n - 1)}`.
       def eval(context = {})
         keys = @entries.map { |key, _| key.is_a?(Node) ? key.eval : key }
         return nil if keys.uniq.size < keys.size
 
         keys.zip(@entries.map(&:last)).inject({}) do |hash, (key, value)|
-          hash.merge(key => value.eval(Scope.new(hash, context)))
+          next hash.merge(key => value.eval(Scope.new(hash, context))) unless value.is_a?(FunctionDefinition)
+
+          own = hash.dup
+          function = value.eval(Scope.new(own, context))
+          own[key] = function
+          hash.merge(key => function)
         end
       end
     end

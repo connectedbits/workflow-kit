@@ -177,6 +177,14 @@ module FEEL
         error = _ { FEEL.evaluate("f()", variables: { f: -> { deep.(10_000_000) } }) }.must_raise EvaluationError
         _(error.message).must_equal "The expression nests or recurses too deeply to evaluate."
       end
+
+      it "should let a function in a context call itself by name, to a limit" do
+        fact = "fact: function(n) if n <= 1 then 1 else n * fact(n - 1)"
+        _(FEEL.evaluate("{#{fact}, r: fact(5)}.r")).must_equal 120
+        _(FEEL.evaluate("{#{fact}}.fact(6)")).must_equal 720
+        error = _ { FEEL.evaluate("{f: function(n) if n = 0 then 0 else f(n - 1), r: f(1000000)}.r") }.must_raise EvaluationError
+        _(error.message).must_equal "The expression nests or recurses too deeply to evaluate."
+      end
     end
   end
 end

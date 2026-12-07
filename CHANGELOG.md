@@ -524,6 +524,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- FEEL: a function defined in a context entry can call itself by its
+  name: `{fact: function(n) if n <= 1 then 1 else n * fact(n - 1)}`. It
+  was null (in strict mode, "Identifier fact not found").
 - DMN, BPMN: XML that isn't well-formed (a file cut short, an element
   closed with another's name) is refused, naming the line and column:
   `DMN::SyntaxError` for DMN, `BPMN::InvalidDefinitions` for BPMN (which
