@@ -592,6 +592,17 @@ module FEEL
         end
         _(_ { FEEL.test(1, "> > 2") }.must_raise(FEEL::SyntaxError).message).must_equal %(Invalid unary test "> > 2": unexpected "> 2" at line 1, column 3)
       end
+
+      it "should say where unclosed brackets end, at once" do
+        # Parslet's failure causes share their branches: walked down every
+        # path, these took minutes.
+        started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+        ["(((1 + 2)", "(" * 22, "{a: " * 8 + "1", "[" * 25 + "1"].each do |text|
+          _(_ { FEEL.evaluate(text) }.must_raise(FEEL::SyntaxError).message).must_match(/unexpected end at line 1, column #{text.length + 1}\z/)
+        end
+        _(_ { FEEL.test(1, "(((> 5") }.must_raise(FEEL::SyntaxError).message).must_match(/unexpected end/)
+        _(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).must_be :<, 2
+      end
     end
 
     describe :qualified_name do

@@ -598,7 +598,7 @@ module FEEL
     # again (only after it failed, so a good parse pays nothing) with
     # Parslet's reporter of the deepest failure as well as its default one.
     def self.failure(atom, text)
-      causes = [nil, Parslet::ErrorReporter::Deepest.new].flat_map do |reporter|
+      causes = [nil, DeepestFailure.new].flat_map do |reporter|
         atom.parse(text, **(reporter ? { reporter: reporter } : {}))
         []
       rescue Parslet::ParseFailed => e
@@ -618,10 +618,49 @@ module FEEL
       SyntaxError.new("Invalid expression #{text.inspect}: #{reason} at line #{line}, column #{column}", line: line, column: column, position: position)
     end
 
-    def self.causes_in(cause)
-      [cause, *cause.children.flat_map { |child| causes_in(child) }]
+    # The causes in a tree of them, each once. Parslet's causes share their
+    # branches, so a walk down every path takes exponential time on text
+    # like "(((1 + 2)".
+    def self.causes_in(root)
+      seen = {}.compare_by_identity
+      queue = [root]
+      while (cause = queue.pop)
+        next if seen.key?(cause)
+
+        seen[cause] = true
+        queue.concat(cause.children)
+      end
+      seen.keys
     end
     private_class_method :causes_in
+
+    # Parslet's reporter of the deepest failure, which at every failure
+    # looks for the deepest cause below it, down every path of a tree whose
+    # branches are shared: exponential time, as for causes_in. This one
+    # remembers what it found below each cause.
+    class DeepestFailure < Parslet::ErrorReporter::Deepest
+      def initialize
+        super
+        @below = {}.compare_by_identity
+      end
+
+      private
+
+      # The depth below the cause of its deepest descendant, and that
+      # descendant (the first, of those as deep): what Deepest finds.
+      def deepest_child(cause, rank = 0)
+        depth, leaf = below(cause)
+        [rank + depth, leaf]
+      end
+
+      def below(cause)
+        @below[cause] ||= (cause.children || []).reduce([0, cause]) do |(depth, leaf), child|
+          child_depth, child_leaf = below(child)
+          child_depth + 1 > depth ? [child_depth + 1, child_leaf] : [depth, leaf]
+        end
+      end
+    end
+    private_constant :DeepestFailure
 
     def self.parse_test(expression, scope_names: [])
       parse(expression || "-", root: :simple_unary_tests, scope_names: scope_names)
