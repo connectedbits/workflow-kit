@@ -10,6 +10,13 @@ Most of what breaks breaks quietly: a condition that used to be true is
 now null, so a gateway takes no flow and raises an incident. Upgrade with
 your tests, and with a few real instances saved by 1.x.
 
+## First: deploy 1.1
+
+1.1 is 1.0 with one addition: it restores states saved by 2.0. Upgrade to
+it, and deploy it, before you upgrade to 2.0, so that if 2.0 goes wrong
+you can roll back to 1.1 with the instances 2.0 saved (see [Rolling
+back](#8-rolling-back-to-11)). From 1.0 it needs no changes.
+
 ## 1. Gemfile and settings
 
 - **ActiveSupport is no longer a dependency.** An app that has it loaded,
@@ -168,3 +175,26 @@ No old names are kept:
 - `DMN::Rule#evaluate` is `#matches?`.
 - `FEEL::DateAndTime#to_ruby` and `FEEL::Duration#to_ruby` are
   `#to_active_support`.
+
+## 8. Rolling back to 1.1
+
+1.1 restores what 2.0 saved as 1.x would have saved it: typed variables
+come back as 1.x's plain JSON (a date as `"2030-01-02"`, a decimal as
+`"19.99"`, a duration as seconds), and what 1.x doesn't use, such as a
+catcher's correlation key, is left out.
+
+An instance 1.x can't run as 2.0 meant raises `BPMN::ExecutionError`
+saying why, and its saved state is left as it was, for 2.0 to take up
+again after you roll forward: one with an incident, one partway through
+a multi-instance activity, one waiting for a signal or on a repeating
+timer, one compensating, or one at a receive, send or manual task. Ended
+steps don't count: only where an instance still is. Rescue the error to
+leave those instances alone until then.
+
+Saved again by 1.1, a state is 1.x's, and rolled forward it's upgraded
+as one (see 5): the instance keeps 1.x's decision shape, a hash, from
+then on, as 1.x ran it that way, and its message catchers get their
+correlation keys back as it's restored. So a model you change to read a
+single output's value, as 2.0 gives it, should read either shape while
+a rollback is possible: 1.1 gives that instance a hash, and so does 2.0
+after it. The guard in 3 does that.
