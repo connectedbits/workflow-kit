@@ -2,6 +2,9 @@
 
 module FEEL
   module AST
+    # A name that isn't in scope, in strict mode.
+    class NameNotFound < EvaluationError; end
+
     class Node
       def children
         []
@@ -88,7 +91,7 @@ module FEEL
         checker = DidYouMean::SpellChecker.new(dictionary: names)
         guess = checker.correct(missing_name)
         suffix = " Did you mean #{guess.first}?" unless guess.empty?
-        raise EvaluationError.new("Identifier #{missing_name} not found.#{suffix}")
+        raise NameNotFound.new("Identifier #{missing_name} not found.#{suffix}")
       end
     end
   end

@@ -72,7 +72,23 @@ module FEEL
           return nil
         end
 
+        return false if testing_a_missing_name?(fn, context)
+
         access_path(AST.invoke(fn, @fn_name, @params, @named, context), @properties)
+      end
+
+      private
+
+      # `is defined(x.y)` in strict mode, with no x or no y: false, as in
+      # Camunda, rather than the error a missing name is there.
+      def testing_a_missing_name?(function, context)
+        return false unless FEEL.config.strict && @fn_name.to_s == "is defined" && @params&.size == 1
+        return false unless function.equal?(Builtins.functions["is defined"])
+
+        @params.first.eval(context)
+        false
+      rescue NameNotFound
+        true
       end
     end
 

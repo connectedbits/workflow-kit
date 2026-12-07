@@ -1400,7 +1400,20 @@ module FEEL
       describe :boolean do
         it "should eval is defined" do
           _(LiteralExpression.new(text: 'is defined("Hello world")').evaluate).must_equal true
-          _(LiteralExpression.new(text: "is defined(null)").evaluate).must_be_nil
+          _(LiteralExpression.new(text: "is defined(null)").evaluate).must_equal false
+        end
+
+        it "should say a missing variable or property isn't defined, as Camunda does, in strict mode too" do
+          variables = { order: { id: 7 }, note: nil }
+          [false, true].each do |strict|
+            FEEL.config.strict = strict
+            { "order.id" => true, "order.total" => false, "customer" => false, "customer.name" => false, "note" => false }.each do |name, defined|
+              _(FEEL.evaluate("is defined(#{name})", variables: variables)).must_equal defined, "#{name}, strict: #{strict}"
+            end
+          end
+          _ { FEEL.evaluate("customer + 1") }.must_raise EvaluationError # strict mode still raises elsewhere
+        ensure
+          FEEL.config.strict = false
         end
 
         it "should eval get or else" do
