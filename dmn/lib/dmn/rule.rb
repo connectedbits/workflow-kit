@@ -21,7 +21,7 @@ module DMN
     def evaluate(input_values = [], variables = {})
       [].tap do |test_results|
         input_entries.each_with_index do |input_entry, index|
-          test_results.push input_entry.test(input_values[index], variables)
+          test_results.push located("input #{index + 1}") { input_entry.test(input_values[index], variables) }
         end
       end
     end
@@ -38,15 +38,24 @@ module DMN
     def output_value(outputs, variables, default_output_name: nil)
       {}.tap do |ov|
         output_entries.each_with_index do |output_entry, index|
-          if output_entry.valid?(variables)
-            val = output_entry.evaluate_feel(variables)
-            nested_hash_value(ov, output_name(outputs, index, default_output_name), val)
-          end
+          # An empty cell gives no output; one that isn't FEEL raises, where it
+          # was passed over and the rule matched with nothing.
+          next if output_entry.blank?
+
+          val = located("output #{index + 1}") { output_entry.evaluate_feel(variables) }
+          nested_hash_value(ov, output_name(outputs, index, default_output_name), val)
         end
       end
     end
 
     private
+
+    # A cell's syntax error, named by its rule and column.
+    def located(cell)
+      yield
+    rescue FEEL::SyntaxError => e
+      raise e.class, "Rule #{id.inspect}, #{cell}: #{e.message}"
+    end
 
     # Only a table's single output may be unnamed: it takes the decision's name.
     def output_name(outputs, index, default_output_name)
@@ -62,6 +71,8 @@ module DMN
       current = hash
       keys[0...-1].each do |key|
         current[key] ||= {}
+        raise EvaluationError, "Output #{key_string.inspect} of rule #{id.inspect} nests in #{key.inspect}, another output's value" unless current[key].is_a?(Hash)
+
         current = current[key]
       end
       current[keys.last] = value

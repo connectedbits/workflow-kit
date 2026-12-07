@@ -27,7 +27,9 @@ module FEEL
     define("exp", :number) { |n| Number.result(BigMath.exp(big(n), Number::PRECISION + 5)) }
     define("odd", :integer) { |n| n.to_i.odd? }
     define("even", :integer) { |n| n.to_i.even? }
-    # Not in the spec.
+    # Not in the spec. As in Camunda's FEEL, a number from 0 up to 1; with
+    # an argument, an integer from 0 up to it.
+    define("random number") { Number.result(rand) }
     define("random number", :number) { |n| rand(n.to_i) }
   end
 end

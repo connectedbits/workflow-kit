@@ -1536,6 +1536,7 @@ module FEEL
         it "should eval random number" do
           _(LiteralExpression.new(text: "random number(10)").evaluate).must_be :<, 10
           _(LiteralExpression.new(text: "random number(null)").evaluate).must_be_nil
+          _(LiteralExpression.new(text: "random number()").evaluate).must_be :<, 1
         end
       end
 
@@ -1783,6 +1784,8 @@ module FEEL
       it "should name each function called, once" do
         _(LiteralExpression.new(text: "sum([1]) + max(count([1]), sum([2]))").called_functions).must_equal %w[sum max count]
         _(LiteralExpression.new(text: "").called_functions).must_equal []
+        _(LiteralExpression.new(text: %q{date("2026-01-01") + duration(d)}).called_functions).must_equal ["date", "duration"]
+
       end
     end
 

@@ -171,9 +171,11 @@ module BPMN
       @status = "completed" unless status == "terminated"
       parent.variables.merge!(DMN.deep_named(propagated_variables)) if parent
       @ended_at = Clock.now
-      context.notify_listener(:execution_ended, execution: self)
+      # What it ends goes first, so a listener (or another thread it lets
+      # run) never sees it ended with a boundary event still waiting on it.
       children.each { |child| child.terminate unless child.ended? }
       parent.children.each { |child| child.terminate if child.attached_to == self && child.waiting? } if parent
+      context.notify_listener(:execution_ended, execution: self)
       parent.has_ended(self) if parent && notify_parent
     end
 

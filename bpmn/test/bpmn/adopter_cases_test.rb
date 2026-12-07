@@ -112,6 +112,22 @@ module BPMN
       end
     end
 
+    it "should end an activity's boundary events before telling the listener it ended" do
+      boundary = %(<bpmn:boundaryEvent id="Timeout" attachedToRef="Approve"><bpmn:timerEventDefinition><bpmn:timeDuration>PT1H</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>)
+      seen = nil
+      BPMN.config.listener = lambda do |(event, details)|
+        execution = details[:execution]
+        next unless event == :execution_ended && execution&.step&.id == "Approve"
+
+        seen = execution.parent.child_by_step_id("Timeout").status
+      end
+      execution = BPMN.new(chain(%(<bpmn:userTask id="Approve" />), others: "").sub("</bpmn:process>", "#{boundary}</bpmn:process>")).start
+      execution.child_by_step_id("Approve").signal
+      _(seen).must_equal "terminated"
+    ensure
+      BPMN.config.listener = nil
+    end
+
     describe "a timer" do
       def timer(text, kind: "timeDuration")
         chain(%(<bpmn:intermediateCatchEvent id="Wait"><bpmn:timerEventDefinition><bpmn:#{kind}>#{text}</bpmn:#{kind}></bpmn:timerEventDefinition></bpmn:intermediateCatchEvent>))

@@ -443,6 +443,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Docs: the README restore example passes `services:`; `ttl: 1.hour`
     needs ActiveSupport; gateways no longer "get stuck"; expressions.md
     lost JSONLogic; errors go by code.
+  - An activity's boundary events end before the listener hears
+    `:execution_ended`. A listener that let another thread run saw them
+    still waiting, and a timer firing then took the timeout path too.
+- DMN: an output cell that isn't FEEL raises a `FEEL::SyntaxError` naming
+  its rule and column; it was passed over, and the rule matched with that
+  output missing. An empty cell still gives no output. A dotted output
+  (`price.amount`) beside a plain one of the same name (`price`) raises a
+  clear `DMN::EvaluationError`, not a TypeError.
+- FEEL: `called_functions` names `date`, `time`, `date and time` and
+  `duration`, which parse as literals. `random number()` takes no argument,
+  as in Camunda, giving a number from 0 up to 1.
 - BPMN: a gateway with no flow to take (no condition true, no default)
   raises an incident and waits, as in Zeebe; signal it to try again. An
   exclusive gateway raised a NoMethodError, an inclusive one hung.

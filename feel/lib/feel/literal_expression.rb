@@ -120,9 +120,9 @@ module FEEL
       return [] if blank?
       function_names = Set.new
       walk_tree = lambda do |node|
-        if node.is_a?(AST::FunctionInvocation)
-          function_names << node.fn_name
-        end
+        function_names << node.fn_name if node.is_a?(AST::FunctionInvocation)
+        # date(...), time(...), date and time(...) and duration(...) parse as literals.
+        function_names << node.keyword if node.is_a?(AST::DateTimeLiteral)
         node.children.each { |child| walk_tree.call(child) }
       end
       walk_tree.call(tree)

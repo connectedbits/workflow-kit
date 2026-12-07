@@ -48,6 +48,22 @@ module DMN
         Definitions.from_xml(xml).decisions.first.decision_table
       end
 
+      it "should raise for an output cell that isn't FEEL, naming its rule" do
+        error = _ { table("FIRST", entries: ['"a', '"c"', '"b"']).evaluate(n: 1) }.must_raise FEEL::SyntaxError
+        _(error.message).must_match(/\ARule nil, output 1: /)
+      end
+
+      it "should leave out an empty output cell" do
+        outputs = '<output name="a"/><output name="b"/>'
+        _(table("FIRST", outputs: outputs, entries: [["1", ""]]).evaluate(n: 1)).must_equal({ "a" => 1 })
+      end
+
+      it "should raise for an output whose dotted name nests in another's value" do
+        outputs = '<output name="price"/><output name="price.amount"/>'
+        error = _ { table("FIRST", outputs: outputs, entries: [%w[1 2]]).evaluate(n: 1) }.must_raise EvaluationError
+        _(error.message).must_include 'Output "price.amount" of rule nil nests in "price"'
+      end
+
       it "should take the first match by rule order with FIRST" do
         _(table("FIRST").evaluate(n: 3)).must_equal({ "out" => "a" })
       end
