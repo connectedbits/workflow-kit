@@ -48,5 +48,61 @@ module BPMN
         end
       end
     end
+
+    describe "a target that's a path into a context, as Zeebe reads it" do
+      let(:xml) do
+        <<~XML
+          <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="d">
+            <bpmn:process id="P" isExecutable="true">
+              <bpmn:startEvent id="Start"><bpmn:outgoing>f1</bpmn:outgoing></bpmn:startEvent>
+              <bpmn:userTask id="Pay">
+                <bpmn:extensionElements>
+                  <zeebe:ioMapping>
+                    <zeebe:input source="=customer.name" target="sender.name" />
+                    <zeebe:input source="=customer.iban" target="sender.iban" />
+                    <zeebe:output source="=paid" target="customer.status" />
+                    <zeebe:output source="=receipt" target="order.payment.receipt" />
+                  </zeebe:ioMapping>
+                </bpmn:extensionElements>
+                <bpmn:incoming>f1</bpmn:incoming><bpmn:outgoing>f2</bpmn:outgoing>
+              </bpmn:userTask>
+              <bpmn:endEvent id="End"><bpmn:incoming>f2</bpmn:incoming></bpmn:endEvent>
+              <bpmn:sequenceFlow id="f1" sourceRef="Start" targetRef="Pay" />
+              <bpmn:sequenceFlow id="f2" sourceRef="Pay" targetRef="End" />
+            </bpmn:process>
+          </bpmn:definitions>
+        XML
+      end
+      let(:execution) { BPMN.new([xml]).start(variables: { customer: { name: "John", iban: "DE456" }, order: { id: 7 } }) }
+
+      it "should build one local context from inputs into its keys" do
+        _(execution.child_by_step_id("Pay").variables["sender"]).must_equal({ "name" => "John", "iban" => "DE456" })
+      end
+
+      it "should set an output's last key, keeping the context's others, and make the contexts on the way" do
+        execution.child_by_step_id("Pay").signal(paid: "paid", receipt: "r-1")
+        _(execution.variables["customer"]).must_equal({ "name" => "John", "iban" => "DE456", "status" => "paid" })
+        _(execution.variables["order"]).must_equal({ "id" => 7, "payment" => { "receipt" => "r-1" } })
+      end
+
+      it "should replace a value on the path that isn't a context, as Zeebe merges only into one" do
+        execution = BPMN.new([xml]).start(variables: { customer: "Bob", order: { id: 7 } })
+        execution.child_by_step_id("Pay").signal(paid: "paid", receipt: "r-1")
+        _(execution.variables["customer"]).must_equal({ "status" => "paid" })
+      end
+
+      it "should keep local the flat variable an earlier engine made of a path input" do
+        pay = execution.child_by_step_id("Pay")
+        pay.variables["sender.name"] = "John" # as 1.x saved it
+        pay.signal(paid: "paid", receipt: "r-1")
+        _(execution.variables).wont_include "sender.name"
+      end
+
+      it "should keep the context an input makes local to the step" do
+        execution.child_by_step_id("Pay").signal(paid: "paid", receipt: "r-1")
+        _(execution.variables).wont_include "sender"
+        _(execution.variables).wont_include "customer.status"
+      end
+    end
   end
 end

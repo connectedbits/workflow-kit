@@ -443,7 +443,10 @@ checklist of what an app has to change.
   with a copy of the caller's variables; it saw only the input mappings)
   and `propagateAllChildVariables` (when `false`, only output mappings come
   back; everything did), both `true` by default as in Zeebe. An absent
-  `propagateAllChildVariables` was read as `false`.
+  `propagateAllChildVariables` was read as `false`. A mapping's target can
+  be a path into a context, as in Zeebe: an output into `customer.status`
+  sets `status` in the `customer` in scope, keeping its other keys; it
+  made a variable named `customer.status`.
 - DMN: a UNIQUE decision table that matches more than one rule is null, as
   DMN 1.5 allows only one match; it returned the first match.
 - FEEL: `=` and `!=` between values of different kinds are null, as DMN 1.5

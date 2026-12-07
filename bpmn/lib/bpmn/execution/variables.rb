@@ -42,8 +42,34 @@ module BPMN
       def map_input_variables
         return unless step&.input_mappings&.empty? == false
         step.input_mappings.each do |parameter|
-          variables[parameter.target] = evaluate_expression(parameter.source)
+          assign(variables, parameter.target, evaluate_expression(parameter.source))
         end
+      end
+
+      # Sets a mapping's value at its target, a name or a path into a
+      # context (`customer.name`), as Zeebe does: a path sets only its last
+      # key, keeping the others of the context it's in, and makes the
+      # contexts on the way that aren't there. A value on the way that isn't
+      # a context is replaced by one, as Zeebe merges only into a JSON
+      # object. `into` holds what's mapped so far; a name it hasn't got yet
+      # is taken from `existing`.
+      def assign(into, target, value, existing: {})
+        name, *path = target.to_s.split(".")
+        into[name] = path.empty? ? value : nested(into.key?(name) ? into[name] : existing[name], path, value)
+      end
+
+      def nested(context, path, value)
+        key, *rest = path
+        context = context.is_a?(Hash) ? context.dup : {}
+        context[key] = rest.empty? ? value : nested(context[key], rest, value)
+        context
+      end
+
+      # The variables input mappings make, local to the execution: `sender`
+      # for `sender.name`. And `sender.name` itself, the flat variable an
+      # earlier engine made of it, for a step saved waiting by one.
+      def input_names
+        Array(step&.input_mappings).flat_map { |parameter| [parameter.target.to_s, parameter.target.to_s.split(".").first] }.uniq
       end
 
       # What reaches the parent when this execution ends, as in Zeebe: with
@@ -56,11 +82,12 @@ module BPMN
         return variables if multi_instance_body? # its output collection and what its instances passed on
 
         if step&.output_mappings&.empty? == false && !terminated?
-          step.output_mappings.to_h { |parameter| [parameter.target, evaluate_expression(parameter.source)] }
+          existing = scope_variables
+          step.output_mappings.each_with_object({}) { |parameter, output| assign(output, parameter.target, evaluate_expression(parameter.source), existing: existing) }
         elsif step.is_a?(CallActivity) && !step.propagate_all_child_variables?
           {}
         else
-          variables.except(*Array(step&.input_mappings).map(&:target), *loop_locals)
+          variables.except(*input_names, *loop_locals)
         end
       end
 

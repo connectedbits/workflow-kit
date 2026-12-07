@@ -32,6 +32,11 @@ A task's result becomes variables when the task completes:
   only those; the rest of its variables, including its result, stay local.
 - An activity without output mappings passes on its variables, but not its
   inputs.
+- A target can be a path into a context, `customer.status`. It sets only
+  the last key, keeping the context's others, and makes any context on the
+  way that isn't there. An output into `customer.status` adds `status` to
+  the `customer` in scope; inputs into `sender.name` and `sender.iban`
+  make one local `sender` with both.
 
 ## Call Activities
 
