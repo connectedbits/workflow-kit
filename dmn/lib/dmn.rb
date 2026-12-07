@@ -29,31 +29,34 @@ require "dmn/definitions"
 
 
 module DMN
-  class SyntaxError < StandardError; end
+  # A FEEL::SyntaxError, with where the text stops making sense.
+  class SyntaxError < FEEL::SyntaxError; end
   class EvaluationError < StandardError; end
 
-  def self.evaluate(expression_text, variables: {})
-    literal_expression = FEEL::LiteralExpression.new(text: expression_text)
-    raise SyntaxError, "Expression is not valid" unless literal_expression.valid?(variables)
-    literal_expression.evaluate(variables)
+  def self.evaluate(expression_text, variables: {}, functions: {})
+    FEEL.evaluate(expression_text, variables: variables, functions: functions)
+  rescue FEEL::SyntaxError => e
+    raise SyntaxError.from(e)
   end
 
-  def self.test(input, unary_tests_text, variables: {})
-    unary_tests = FEEL::UnaryTests.new(text: unary_tests_text)
-    raise SyntaxError, "Unary tests are not valid" unless unary_tests.valid?(variables)
-    unary_tests.test(input, variables)
+  def self.test(input, unary_tests_text, variables: {}, functions: {})
+    FEEL.test(input, unary_tests_text, variables: variables, functions: functions)
+  rescue FEEL::SyntaxError => e
+    raise SyntaxError.from(e)
   end
 
   # `imports` are the definitions of the models the definitions import, for
   # definitions given as XML or JSON (see Definitions#import).
-  def self.decide(decision_id, definitions: nil, definitions_json: nil, definitions_xml: nil, variables: {}, imports: [])
+  # `functions` are Ruby functions the decision's expressions can call, for
+  # this call alone (see FEEL.evaluate).
+  def self.decide(decision_id, definitions: nil, definitions_json: nil, definitions_xml: nil, variables: {}, imports: [], functions: {})
     # XML is a string or an IO; JSON a string or a hash. Blank ones are skipped.
     if definitions_xml && !definitions_xml.to_s.strip.empty?
       definitions = DMN::Definitions.from_xml(definitions_xml, imports: imports)
     elsif definitions_json.is_a?(String) ? !definitions_json.strip.empty? : !(definitions_json.nil? || definitions_json == {})
       definitions = DMN::Definitions.from_json(definitions_json, imports: imports)
     end
-    definitions.evaluate(decision_id, variables: variables)
+    definitions.evaluate(decision_id, variables: FEEL.with_functions(variables, functions))
   end
 
   def self.definitions_from_xml(xml, imports: [])

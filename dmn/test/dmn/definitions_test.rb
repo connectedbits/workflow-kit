@@ -189,6 +189,28 @@ module DMN
     end
 
     describe :evaluate do
+      it "should call functions given to DMN.decide for that call alone" do
+        xml = <<~XML
+          <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="d" name="d" namespace="n">
+            <inputData id="i_price" name="price"><variable name="price"/></inputData>
+            <decision id="total" name="total">
+              <variable name="total"/>
+              <informationRequirement><requiredInput href="#i_price"/></informationRequirement>
+              <literalExpression><text>discount(price)</text></literalExpression>
+            </decision>
+          </definitions>
+        XML
+        _(DMN.decide("total", definitions_xml: xml, variables: { price: 100 }, functions: { "discount" => ->(price) { price - 10 } })).must_equal 90
+        _(DMN.decide("total", definitions_xml: xml, variables: { price: 100 })).must_be_nil
+        _(DMN.evaluate("tax(10)", functions: { tax: ->(n) { n * 2 } })).must_equal 20
+      end
+
+      it "should raise a DMN::SyntaxError, which is a FEEL one, saying where" do
+        error = _ { DMN.evaluate("sum([1, 2)") }.must_raise DMN::SyntaxError
+        _(error).must_be_kind_of FEEL::SyntaxError
+        _(error.column).must_equal 10
+      end
+
       it "should follow hrefs that name the model's namespace" do
         definitions = Definitions.from_xml(<<~XML)
           <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="d" name="d" namespace="http://example.com/m">

@@ -65,14 +65,27 @@ FEEL.evaluate("twice(3)", variables: { twice: ->(n) { n * 2 } })
 # => 6
 ```
 
-`FEEL.config.functions` is global, shared by every thread: give a
-function that differs per call (per tenant, say) as a variable.
+`FEEL.config.functions` is global, shared by every thread. Functions that
+differ per call (per tenant, say) go with the call:
+
+```ruby
+FEEL.evaluate("discount(price)", variables: { price: 100 }, functions: tenant.feel_functions)
+DMN.decide("total", definitions_xml:, variables:, functions: tenant.feel_functions)
+```
 
 A number comes out as an Integer when it is whole, and otherwise a Float.
 FEEL computes in 34-digit decimals, as the spec says, so `0.1 + 0.2` is
 `0.3`.
 
-An expression that doesn't parse raises `FEEL::SyntaxError`. To check one
+An expression that doesn't parse raises `FEEL::SyntaxError`, saying where
+and why, with the place as `line`, `column` and `position`:
+
+```ruby
+FEEL.evaluate("sum([1, 2)")
+# => raises FEEL::SyntaxError, 'Invalid expression "sum([1, 2)": expected "]", got ")" at line 1, column 10'
+```
+
+ To check one
 before it's stored, or evaluate it again and again without parsing it
 each time, keep a `FEEL::LiteralExpression`:
 

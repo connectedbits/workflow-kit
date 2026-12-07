@@ -517,22 +517,48 @@ module FEEL
     # a keyword are read whole.
     def self.parse(expression, root: nil, scope_names: [])
       parser = self.parser(scope_names)
+      atom = root == :simple_unary_tests ? parser.start_unary : parser.start
       begin
-        raw = if root == :simple_unary_tests
-          parser.start_unary.parse(expression)
-        else
-          parser.start.parse(expression)
-        end
-        FEELTransform.new.apply(raw)
+        FEELTransform.new.apply(atom.parse(expression))
       rescue Parslet::ParseFailed
-        raise SyntaxError, "Invalid expression: #{expression.inspect}"
+        raise failure(atom, expression)
       end
     end
 
+    # Where text the parser refused stops making sense, and why, as far as
+    # can be told: the furthest point any rule reached, from parsing it
+    # again (only after it failed, so a good parse pays nothing) with
+    # Parslet's reporter of the deepest failure as well as its default one.
+    def self.failure(atom, text)
+      causes = [nil, Parslet::ErrorReporter::Deepest.new].flat_map do |reporter|
+        atom.parse(text, **(reporter ? { reporter: reporter } : {}))
+        []
+      rescue Parslet::ParseFailed => e
+        causes_in(e.parse_failure_cause)
+      end
+      position = causes.map { |cause| cause.pos.charpos }.max || 0
+      expected = causes.select { |cause| cause.pos.charpos == position }.filter_map { |cause| cause.to_s[/\AExpected (".*?"), but got/, 1] }.uniq
+      reason = if position >= text.length
+        "unexpected end"
+      elsif expected.size.between?(1, 3)
+        "expected #{expected.join(" or ")}, got #{text[position, 12].inspect}"
+      else
+        "unexpected #{text[position, 12].inspect}"
+      end
+      line = text[0, position].count("\n") + 1
+      column = position - (position.zero? ? -1 : text.rindex("\n", position - 1) || -1)
+      SyntaxError.new("Invalid expression #{text.inspect}: #{reason} at line #{line}, column #{column}", line: line, column: column, position: position)
+    end
+
+    def self.causes_in(cause)
+      [cause, *cause.children.flat_map { |child| causes_in(child) }]
+    end
+    private_class_method :causes_in
+
     def self.parse_test(expression, scope_names: [])
       parse(expression || "-", root: :simple_unary_tests, scope_names: scope_names)
-    rescue SyntaxError
-      raise SyntaxError, "Invalid unary test: #{expression.inspect}"
+    rescue SyntaxError => e
+      raise SyntaxError.from(e, e.message.sub("Invalid expression", "Invalid unary test"))
     end
   end
 end

@@ -576,7 +576,21 @@ module FEEL
 
       it "should raise a FEEL::SyntaxError with the parse message for unparseable text" do
         error = _(-> { LiteralExpression.new(text: "foo +").evaluate }).must_raise FEEL::SyntaxError
-        _(error.message).must_equal 'Invalid expression: "foo +"'
+        _(error.message).must_equal 'Invalid expression "foo +": unexpected end at line 1, column 6'
+        _([error.line, error.column, error.position]).must_equal [1, 6, 5]
+      end
+
+      it "should say where text stops making sense, and why" do
+        {
+          "sum([1, 2)"          => ['expected "]", got ")"', 1, 10],
+          "1 +\n  * 2"          => ['unexpected "* 2"', 2, 3],
+          "price * (quantity +" => ["unexpected end", 1, 20],
+        }.each do |text, (reason, line, column)|
+          error = _ { FEEL.evaluate(text) }.must_raise FEEL::SyntaxError
+          _(error.message).must_equal "Invalid expression #{text.inspect}: #{reason} at line #{line}, column #{column}"
+          _([error.line, error.column]).must_equal [line, column]
+        end
+        _(_ { FEEL.test(1, "> > 2") }.must_raise(FEEL::SyntaxError).message).must_equal %(Invalid unary test "> > 2": unexpected "> 2" at line 1, column 3)
       end
     end
 

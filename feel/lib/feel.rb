@@ -10,7 +10,24 @@ require "time"
 require "tzinfo"
 
 module FEEL
-  class SyntaxError < StandardError; end
+  # Text that isn't FEEL. Where it stops making sense, when known: the
+  # 1-based `line` and `column`, and the 0-based `position` in the text.
+  class SyntaxError < StandardError
+    attr_reader :line, :column, :position
+
+    def initialize(message = nil, line: nil, column: nil, position: nil)
+      super(message)
+      @line = line
+      @column = column
+      @position = position
+    end
+
+    # This class of error for another one, keeping where it is.
+    def self.from(error, message = error.message)
+      new(message, line: error.line, column: error.column, position: error.position)
+    end
+  end
+
   class EvaluationError < StandardError; end
 
   # The scope key for the types that names in type expressions refer to,
@@ -43,16 +60,23 @@ require "feel/literal_expression"
 require "feel/unary_tests"
 
 module FEEL
-  def self.evaluate(expression_text, variables: {})
-    literal_expression = FEEL::LiteralExpression.new(text: expression_text)
-    raise SyntaxError, "Expression is not valid" unless literal_expression.valid?(variables)
-    literal_expression.evaluate(variables)
+  # Raises FEEL::SyntaxError, saying where, for text that isn't FEEL.
+  # `functions` are Ruby functions by name for this call alone, beside
+  # FEEL.config.functions, which every call shares: one tenant's, say.
+  def self.evaluate(expression_text, variables: {}, functions: {})
+    FEEL::LiteralExpression.new(text: expression_text).evaluate(with_functions(variables, functions))
   end
 
-  def self.test(input, unary_tests_text, variables: {})
-    unary_tests = FEEL::UnaryTests.new(text: unary_tests_text)
-    raise SyntaxError, "Unary tests are not valid" unless unary_tests.valid?(variables)
-    unary_tests.test(input, variables)
+  def self.test(input, unary_tests_text, variables: {}, functions: {})
+    FEEL::UnaryTests.new(text: unary_tests_text).test(input, with_functions(variables, functions))
+  end
+
+  # The variables, with the functions in scope beside them (and over a
+  # variable of the same name).
+  def self.with_functions(variables, functions)
+    return variables if functions.nil? || functions.empty?
+
+    variables.to_h.reject { |name, _| functions.key?(name.to_s) || functions.key?(name.to_s.to_sym) }.merge(functions.to_h { |name, function| [name.to_s, function] })
   end
 
   def self.config

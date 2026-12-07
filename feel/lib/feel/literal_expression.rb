@@ -50,7 +50,7 @@ module FEEL
       begin
         tree
       rescue SyntaxError => e
-        raise Invalid, e.message
+        raise Invalid.from(e)
       end
     end
 
@@ -78,7 +78,7 @@ module FEEL
       tree = begin
         tree_for(variables)
       rescue SyntaxError => e
-        raise Invalid, e.message
+        raise Invalid.from(e)
       end
       tree.eval(scope(variables))
     end

@@ -10,6 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- FEEL: a syntax error says where the text stops making sense, and why
+  when it can (`Invalid expression "sum([1, 2)": expected "]", got ")" at
+  line 1, column 10`), and `FEEL::SyntaxError` has `line`, `column` and
+  `position`. `FEEL.evaluate` and `FEEL.test` raise it, where they said only
+  "Expression is not valid". `DMN::SyntaxError` is now a
+  `FEEL::SyntaxError`, with the same details.
+- FEEL and DMN: `functions:` on `FEEL.evaluate`, `FEEL.test`,
+  `DMN.evaluate`, `DMN.test` and `DMN.decide`, Ruby functions for that
+  call alone, beside the global `FEEL.config.functions`: a tenant's own,
+  say.
 - BPMN: a saved execution state names the version of its format
   (`"version": 2`), and so does a context's (`serialize_state`). A state
   saved by an older engine is upgraded as it is read (`BPMN::Migrations`),

@@ -23,6 +23,15 @@ module FEEL
       _(FEEL.evaluate("total(price: 2)", variables: { total: total })).must_equal 2
     end
 
+    it "should take functions for one call alone, beside the configured ones" do
+      FEEL.config.functions = { "tax" => ->(n) { n * 2 } }
+      tenant = { "discount" => ->(n) { n - 1 } }
+      _(FEEL.evaluate("discount(tax(10))", functions: tenant)).must_equal 19
+      _(FEEL.evaluate("discount(10)")).must_be_nil # another call doesn't see them
+      _(FEEL.test(9, "< discount(limit)", variables: { limit: 11 }, functions: tenant)).must_equal true
+      _(FEEL.evaluate("f(1)", variables: { f: 5 }, functions: { f: ->(n) { n + 1 } })).must_equal 2
+    end
+
     it "should call a built-in that a variable shares a name with" do
       _(FEEL.evaluate("count([1, 2])", variables: { count: 5 })).must_equal 2
       _(FEEL.evaluate("count + 1", variables: { count: 5 })).must_equal 6
