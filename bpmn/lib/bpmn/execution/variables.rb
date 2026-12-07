@@ -70,6 +70,7 @@ module BPMN
       end
 
       def result_to_variables(result)
+        result = DMN.hash_from_params(result)
         if step.respond_to?(:result_variable) && step.result_variable
           return { step.result_variable.to_s => result }
         else

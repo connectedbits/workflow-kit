@@ -225,6 +225,60 @@ module BPMN
       end
     end
 
+    # Stands in for Rails' ActionController::Parameters, which isn't a Hash.
+    def params(hash, permitted: true)
+      Object.new.tap do |params|
+        params.define_singleton_method(:permitted?) { permitted }
+        params.define_singleton_method(:to_h) { permitted ? hash : raise(ArgumentError, "unpermitted parameters") }
+      end
+    end
+
+    describe "Rails parameters" do
+      let(:xml) { chain(%(<bpmn:userTask id="Form" />)) }
+
+      it "should be taken as a Hash, in start and in signal" do
+        execution = BPMN.new(xml).start(variables: params({ "plan" => "pro" }))
+        execution.child_by_step_id("Form").signal(params({ "seats" => 3 }))
+        _(execution.variables).must_equal({ "plan" => "pro", "seats" => 3 })
+      end
+
+      it "should refuse ones that weren't permitted, as strong parameters do" do
+        execution = BPMN.new(xml).start
+        _ { execution.child_by_step_id("Form").signal(params({ "admin" => true }, permitted: false)) }.must_raise ArgumentError
+      end
+    end
+
+    describe "a multi-instance activity whose collection isn't a list" do
+      let(:xml) do
+        chain(<<~XML)
+          <bpmn:userTask id="Review">
+            <bpmn:multiInstanceLoopCharacteristics>
+              <bpmn:extensionElements><zeebe:loopCharacteristics inputCollection="=reviewers" inputElement="reviewer" /></bpmn:extensionElements>
+            </bpmn:multiInstanceLoopCharacteristics>
+          </bpmn:userTask>
+        XML
+      end
+
+      it "should raise an incident, as Zeebe does, and start once it is one" do
+        execution = BPMN.new(xml).start
+        review = execution.child_by_step_id("Review")
+        _(review.incident["message"]).must_equal 'UserTask Review: its input collection "=reviewers" is null.'
+        _(execution).wont_be :completed?
+        review.signal(reviewers: %w[ann bob])
+        _(review.incident).must_be_nil
+        _(execution.waiting_tasks.map { |task| task.variables["reviewer"] }).must_equal %w[ann bob]
+      end
+
+      it "should start once the incident is resolved, with the collection set" do
+        execution = BPMN.new(xml).start(variables: { reviewers: "ann" })
+        review = execution.child_by_step_id("Review")
+        _(review.incident["message"]).must_include 'is not a list: "ann"'
+        execution.variables["reviewers"] = ["ann"]
+        review.resolve_incident
+        _(execution.waiting_tasks.size).must_equal 1
+      end
+    end
+
     # What docs/execution.md shows.
     describe "the execution guide" do
       it "should run until nothing more can run, leaving a job with no service waiting" do

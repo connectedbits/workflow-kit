@@ -63,6 +63,9 @@ module FEEL
         key = [@fn_name, @fn_name.to_sym].find { |name| context.key?(name) }
         fn = context[key] if key
         fn ||= @path.eval(context) if @path && !key
+        # A variable that isn't a function doesn't hide the function of its
+        # name: `count([1, 2])` with a `count` in scope still counts.
+        fn = LiteralExpression.functions(FEEL.config.functions || {})[@fn_name.to_s] || fn if key && !fn.respond_to?(:call)
 
         unless fn
           raise_evaluation_error(@fn_name, context) if FEEL.config.strict

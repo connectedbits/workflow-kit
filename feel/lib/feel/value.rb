@@ -37,7 +37,11 @@ module FEEL
       when Float, Rational then Number.result(value)
       when Proc then function_from_ruby(value)
       when ::Range then FEEL::Range.from_ruby(value).map_endpoints { |endpoint| from_ruby(endpoint) }
-      when Hash then value.to_h { |key, item| [key.is_a?(Symbol) ? key.to_s : key, from_ruby(item)] } # a context's names are Strings
+      when Hash # a context's names are Strings
+        value.to_h do |key, item|
+          key = key.to_s if key.is_a?(Symbol)
+          [key, item.is_a?(Proc) ? function_from_ruby(item, key) : from_ruby(item)]
+        end
       when Array then value.map { |item| from_ruby(item) }
       when ::Time, ::DateTime then DateAndTime.from_ruby(value) # a TimeWithZone is a Time
       when ACTIVE_SUPPORT_DURATION then Duration.from_ruby(value)
@@ -46,12 +50,36 @@ module FEEL
     end
 
     # A function supplied from Ruby, called with Ruby values (see to_ruby).
-    def function_from_ruby(function)
+    # An error it raises is a FEEL::EvaluationError naming it, the cause kept.
+    def function_from_ruby(function, name = nil)
       return function unless function.respond_to?(:call)
 
-      wrapper = ->(*args) { from_ruby(function.call(*args.map { |arg| to_ruby(arg) })) }
-      # Its parameters name the arguments of a call with named ones.
-      wrapper.define_singleton_method(:feel_parameters) { function.parameters }
+      parameters = function.parameters
+      keywords = parameters.filter_map { |kind, name| name if %i[keyreq key].include?(kind) }
+      positional = parameters.count { |kind, _| %i[req opt].include?(kind) }
+      wrapper = lambda do |*args|
+        args = args.map { |arg| to_ruby(arg) }
+        # A Ruby keyword parameter takes the argument in its place, in order,
+        # after the positional ones; one left out keeps its default.
+        given = args.drop(positional).first(keywords.size)
+        kwargs = keywords.first(given.size).zip(given).to_h
+        result = begin
+          kwargs.empty? ? function.call(*args) : function.call(*args.first(positional), **kwargs)
+        rescue StandardError => e
+          raise EvaluationError, "#{name ? "Function #{name}" : "A Ruby function"} raised #{e.class}: #{e.message}"
+        end
+        from_ruby(result)
+      end
+      # Its parameters name the arguments of a call with named ones, keyword
+      # parameters among them.
+      feel_parameters = parameters.map do |kind, name|
+        case kind
+        when :keyreq then [:req, name]
+        when :key then [:opt, name]
+        else [kind, name]
+        end
+      end
+      wrapper.define_singleton_method(:feel_parameters) { feel_parameters }
       wrapper
     end
 

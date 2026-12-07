@@ -98,11 +98,18 @@ module DMN
   # A value with every hash in it, in lists too, named by Strings (see
   # .named), as BPMN keeps variables.
   def self.deep_named(value)
-    case value
+    case (value = hash_from_params(value))
     when Hash  then value.to_h { |key, item| [key.is_a?(Symbol) ? key.to_s : key, deep_named(item)] }
     when Array then value.map { |item| deep_named(item) }
     else            value
     end
+  end
+
+  # Rails' ActionController::Parameters as a Hash: `to_h`, which raises for
+  # parameters that weren't permitted, as strong parameters mean it to.
+  # Anything else is itself. Rails isn't needed: it goes by `permitted?`.
+  def self.hash_from_params(value)
+    !value.is_a?(Hash) && value.respond_to?(:permitted?) && value.respond_to?(:to_h) ? value.to_h : value
   end
 
   # A list: nil is empty, a list is itself, and anything else (a hash, for

@@ -31,7 +31,7 @@ context](#several-instances-in-one-context)), but that isn't its intended use.
 ```ruby
 context = BPMN.new(sources, services:, time_zone: "Europe/Berlin")
 
-execution = context.start                                  # the only process, at its plain start event
+execution = context.start                                  # the only executable process, at its plain start event
 execution = context.start(process_id: "Order", variables: { order_id: 7 })
 execution = context.start(process_id: "Order", start_event_id: "Reopened")
 
@@ -112,6 +112,7 @@ than raising an exception at your code:
 - an error that nothing catches;
 - a gateway with no flow it can take;
 - a decision, or a called process, that no source has;
+- a multi-instance activity whose collection is null, or not a list;
 - a correlation key, or a timer's value, that comes out null or isn't a time.
 
 ```ruby

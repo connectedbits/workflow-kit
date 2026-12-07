@@ -205,8 +205,13 @@ module BPMN
       with_condition_checks do
         self.incident = nil
         # A step's own nil result (a script's) is still its result variable's value.
-        @variables.merge!(DMN.deep_named(result_to_variables(result))) unless result.nil? && !(step.respond_to?(:result_variable) && step.result_variable)
-        step.signal(self)
+        if instances_pending?
+          @variables.merge!(DMN.deep_named(result)) if result
+          start_instances
+        else
+          @variables.merge!(DMN.deep_named(result_to_variables(result))) unless result.nil? && !(step.respond_to?(:result_variable) && step.result_variable)
+          step.signal(self)
+        end
       end
     end
 
@@ -246,7 +251,11 @@ module BPMN
 
       self.incident = nil
       context.notify_listener(:incident_resolved, execution: self)
-      run if step.automated?
+      if instances_pending?
+        start_instances
+      elsif step.automated?
+        run
+      end
     end
 
     #

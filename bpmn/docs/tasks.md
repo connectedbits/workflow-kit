@@ -109,7 +109,9 @@ Zeebe:
   `numberOfCompletedInstances` and `numberOfTerminatedInstances` in scope.
   Once it is true, the other instances are terminated and the activity
   completes.
-- An empty collection completes the activity at once.
+- An empty collection completes the activity at once. One that is null, or
+  not a list, raises an incident, as in Zeebe: `resolve_incident`, or a
+  signal with variables that make it a list, starts the instances.
 - Boundary events attach to the body: an interrupting one ends every
   instance.
 

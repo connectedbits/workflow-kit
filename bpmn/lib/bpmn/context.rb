@@ -64,7 +64,8 @@ module BPMN
 
     def start(process_id: nil, start_event_id: nil, variables: {})
       process = process_id ? process_by_id(process_id) : default_process
-      raise ExecutionError.new(process_id ? "Process #{process_id} not found." : "No default process found.") if process.nil?
+      raise ExecutionError.new("Process #{process_id} not found.") if process.nil?
+      raise ExecutionError.new("Process #{process.id} isn't executable (isExecutable=\"false\"): Zeebe wouldn't deploy it.") unless process.executable?
       Execution.start(context: self, process: process, start_event_id: start_event_id, variables: variables)
     end
 
@@ -134,7 +135,7 @@ module BPMN
 
     def start_with_message(message_name:, variables: {})
       [].tap do |executions|
-        processes.map do |process|
+        processes.select(&:executable?).map do |process|
           process.start_events.map do |start_event|
             start_event.message_event_definitions.map do |message_event_definition|
               if message_name == message_event_definition.message_name
@@ -148,7 +149,7 @@ module BPMN
 
     def start_with_signal(signal_name:, variables: {})
       [].tap do |executions|
-        processes.each do |process|
+        processes.select(&:executable?).each do |process|
           process.start_events.each do |start_event|
             if start_event.signal_event_definitions.any? { |signal_event_definition| signal_event_definition.signal_name == signal_name }
               Execution.start(context: self, process: process, variables: variables, start_event_id: start_event.id).tap { |execution| executions.push execution }
@@ -163,7 +164,7 @@ module BPMN
     # counts as false and is reported to the listener as :condition_failed.
     def start_with_conditions(variables: {})
       [].tap do |executions|
-        processes.each do |process|
+        processes.select(&:executable?).each do |process|
           process.start_events.each do |start_event|
             if start_event.conditional? && start_condition_met?(start_event, DMN.named(variables))
               Execution.start(context: self, process: process, variables: variables, start_event_id: start_event.id).tap { |execution| executions.push execution }
@@ -219,9 +220,15 @@ module BPMN
       BPMN.config.listener&.call(args)
     end
 
+    # The process `start` runs without a process_id: the only executable one.
+    # Raises when there are several (as in a model with more than one pool)
+    # or none.
     def default_process
-      raise "Multiple processes defined, must identify process" if processes.size > 1
-      processes.first
+      executable = processes.select(&:executable?)
+      return executable.first if executable.one?
+      raise ExecutionError.new("No executable process to start among #{processes.map(&:id).inspect}.") if executable.empty?
+
+      raise ExecutionError.new("Several executable processes: start one by its process_id, one of #{executable.map(&:id).inspect}.")
     end
 
     def process_by_id(id)
@@ -280,7 +287,7 @@ module BPMN
     # Each process's timer start events, with the process and its entry in
     # the schedule.
     def timer_start_events
-      processes.flat_map do |process|
+      processes.select(&:executable?).flat_map do |process|
         process.start_events.select(&:timer?).map { |start_event| [process, start_event, schedule(process, start_event)] }
       end
     end
@@ -289,7 +296,7 @@ module BPMN
     # and only those: as a deployment does in Zeebe, it drops the timers no
     # longer there.
     def timer_schedule
-      keys = processes.flat_map { |process| process.start_events.select(&:timer?).map { |start_event| "#{process.id}/#{start_event.id}" } }
+      keys = processes.select(&:executable?).flat_map { |process| process.start_events.select(&:timer?).map { |start_event| "#{process.id}/#{start_event.id}" } }
       @timer_schedule.entries.keep_if { |key, _| keys.include?(key) }
       timer_start_events
       @timer_schedule

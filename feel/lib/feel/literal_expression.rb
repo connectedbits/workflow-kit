@@ -97,7 +97,7 @@ module FEEL
       cached_key, table = @functions
       return table if cached_key == key
 
-      custom = custom.transform_values { |function| Value.function_from_ruby(function) }
+      custom = custom.to_h { |name, function| [name, Value.function_from_ruby(function, name.to_s)] }
       table = builtin_functions.merge(custom.transform_keys(&:to_s)).freeze
       @functions = [key, table]
       table
@@ -157,6 +157,8 @@ module FEEL
         # tell: it is listed.
         when AST::Filter
           walk_tree.call(node.expression, bound + ["item"])
+        when AST::FunctionDefinition
+          walk_tree.call(node.body, bound + node.names)
         when AST::Context
           scope = bound
           node.entries.each do |key, value|

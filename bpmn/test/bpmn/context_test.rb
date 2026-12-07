@@ -25,7 +25,16 @@ module BPMN
 
       it "should need a process id when there are several" do
         two = fixture_source("execution_test.bpmn").sub(%r{</bpmn:process>}, %(</bpmn:process><bpmn:process id="Other" isExecutable="true" />))
-        _ { BPMN.new(two).start }.must_raise RuntimeError
+        error = _ { BPMN.new(two).start }.must_raise ExecutionError
+        _(error.message).must_include %(["Process", "Other"])
+      end
+
+      # A collaboration (several pools) often has one executable process.
+      it "should start the only executable process, and refuse one that isn't" do
+        two = fixture_source("execution_test.bpmn").sub(%r{</bpmn:process>}, %(</bpmn:process><bpmn:process id="Customer" isExecutable="false" />))
+        _(BPMN.new(two).start.step.id).must_equal "Process"
+        error = _ { BPMN.new(two).start(process_id: "Customer") }.must_raise ExecutionError
+        _(error.message).must_include "isn't executable"
       end
     end
 

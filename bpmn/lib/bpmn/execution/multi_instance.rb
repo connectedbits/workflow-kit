@@ -35,6 +35,12 @@ module BPMN
         end
       end
 
+      # True for a body whose collection couldn't be read: it has no
+      # instances yet.
+      def instances_pending?
+        multi_instance_body? && loop_items.nil?
+      end
+
       private
 
       def instances
@@ -45,9 +51,16 @@ module BPMN
       # collection completes the body at once.
       def start_instances
         loop = step.multi_instance
+        @status = "started" # again, after an incident
         items = evaluate_expression(loop.input_collection)
-        items = [] if items.nil?
-        raise ExecutionError.new("The input collection of #{step.id} is not a list: #{items.inspect}.", execution: self) unless items.is_a?(Array)
+        # As in Zeebe, a collection that's null or not a list is an incident:
+        # the body waits, and resolve_incident or a signal (with variables
+        # that make it one) evaluates it again.
+        unless items.is_a?(Array)
+          wait
+          return raise_incident("#{BPMN.element_name(step)}: its input collection #{loop.input_collection.inspect} is #{items.nil? ? "null" : "not a list: #{items.inspect}"}.",
+                                element_id: step.id)
+        end
 
         self.loop_items = items
         variables[loop.output_collection] = Array.new(items.length) if loop.output_collection

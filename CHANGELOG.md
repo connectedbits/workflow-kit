@@ -219,6 +219,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- BPMN: only an executable process (`isExecutable="true"`) starts, as
+  Zeebe deploys only those. `start` without a `process_id` starts the one
+  executable process, so a model with a non-executable pool beside it
+  works; one with several, or none, raises `BPMN::ExecutionError` naming
+  them (it was a bare RuntimeError). Message, signal, condition and timer
+  starts pass over processes that aren't executable.
+- BPMN: a multi-instance activity whose input collection is null, or not
+  a list, raises an incident, as in Zeebe. Null used to complete it with
+  no instances, and anything else raised. `resolve_incident`, or a signal
+  with variables that make it a list, starts the instances.
+- FEEL: a Ruby function that raises gives a `FEEL::EvaluationError`
+  naming it (`Function lookup raised IOError: down`), the original as
+  its cause.
+- FEEL: `string()` of a Ruby object that isn't a FEEL value is null; it
+  gave the object's `inspect`.
 - BPMN: a service that raises is retried up to its task's `retries` (3 by
   default), then gets an incident, as Zeebe does when a job's retries run
   out. The exception used to escape `run_automated_tasks`, stopping the
@@ -436,6 +451,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- BPMN: Rails' `ActionController::Parameters` given to `start` or
+  `signal` is taken as its Hash (`to_h`, so parameters that weren't
+  permitted raise). They were stored as the object, or under the task's
+  id. DMN's variables take them too.
+- FEEL: a Ruby lambda with keyword parameters can be called, by name or
+  by position; it gave null.
+- FEEL: a variable that isn't a function no longer hides the function of
+  its name: `count([1, 2])` with a `count` variable counts.
+- FEEL: `free_variables` leaves out a function definition's own
+  parameters.
 - BPMN, from a second round of adopter QA:
   - A service that returns `{}`, `false`, `""` or `[]` completes its task,
     as documented; it left the task waiting. Only `nil` waits.

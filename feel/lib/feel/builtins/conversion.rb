@@ -3,7 +3,11 @@
 module FEEL
   module Builtins
     # 10.3.4.1 Conversion functions
+    # A Ruby object that isn't a FEEL value has no FEEL text: null, rather
+    # than its inspect, which could show what an expression shouldn't see.
     define("string", :not_null) do |from|
+      next nil unless Kind.of(from)
+
       from.is_a?(String) ? from : text(from)
     end
     define("number", :string, [:opt, :string_or_null], [:opt, :string_or_null]) do |from, grouping = nil, decimal = nil|
