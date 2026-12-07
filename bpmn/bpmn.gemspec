@@ -12,7 +12,7 @@ Gem::Specification.new do |spec|
   spec.license     = "MIT"
 
   spec.metadata["homepage_uri"] = spec.homepage
-  spec.metadata["source_code_uri"] = "https://github.com/connectedbits/workflow-kit/tree/main/bpmn"
+  spec.metadata["source_code_uri"] = "https://github.com/connectedbits/workflow-kit/tree/v#{spec.version}/bpmn"
 
   # CHANGELOG.md and UPGRADING.md are the repository's, copied in by `rake build` (see Rakefile).
   spec.files = Dir["lib/**/*", "docs/**/*.md", "MIT-LICENSE", "README.md", "CHANGELOG.md", "UPGRADING.md"]
