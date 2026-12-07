@@ -6,6 +6,7 @@ require "bigdecimal"
 require "date"
 require "json"
 require "parslet"
+require "set" # loaded by itself only from Ruby 3.2
 require "time"
 require "tzinfo"
 
