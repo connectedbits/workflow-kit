@@ -141,5 +141,33 @@ module BPMN
         end
       end
     end
+
+    describe "a long-running instance" do
+      it "should not slow down step by step as its history grows" do
+        xml = <<~XML
+          <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="d">
+            <bpmn:process id="P" isExecutable="true">
+              <bpmn:startEvent id="Start"><bpmn:outgoing>f1</bpmn:outgoing></bpmn:startEvent>
+              <bpmn:exclusiveGateway id="Join"><bpmn:incoming>f1</bpmn:incoming><bpmn:incoming>again</bpmn:incoming><bpmn:outgoing>f2</bpmn:outgoing></bpmn:exclusiveGateway>
+              <bpmn:userTask id="Work"><bpmn:incoming>f2</bpmn:incoming><bpmn:outgoing>f3</bpmn:outgoing></bpmn:userTask>
+              <bpmn:exclusiveGateway id="More" default="again"><bpmn:incoming>f3</bpmn:incoming><bpmn:outgoing>done</bpmn:outgoing><bpmn:outgoing>again</bpmn:outgoing></bpmn:exclusiveGateway>
+              <bpmn:endEvent id="End"><bpmn:incoming>done</bpmn:incoming></bpmn:endEvent>
+              <bpmn:sequenceFlow id="f1" sourceRef="Start" targetRef="Join" />
+              <bpmn:sequenceFlow id="f2" sourceRef="Join" targetRef="Work" />
+              <bpmn:sequenceFlow id="f3" sourceRef="Work" targetRef="More" />
+              <bpmn:sequenceFlow id="done" sourceRef="More" targetRef="End"><bpmn:conditionExpression>=n &gt;= 300</bpmn:conditionExpression></bpmn:sequenceFlow>
+              <bpmn:sequenceFlow id="again" sourceRef="More" targetRef="Join" />
+            </bpmn:process>
+          </bpmn:definitions>
+        XML
+        started = ::Process.clock_gettime(::Process::CLOCK_MONOTONIC)
+        execution = BPMN.new(xml).start(variables: { n: 0 })
+        300.times { |n| execution.waiting_tasks.first.signal(n: n + 1) }
+        _(execution.completed?).must_equal true
+        # Every step searched its siblings for the step it was attached to,
+        # and those searches searched theirs: 300 took about 10 seconds.
+        _(::Process.clock_gettime(::Process::CLOCK_MONOTONIC) - started).must_be :<, 2
+      end
+    end
   end
 end

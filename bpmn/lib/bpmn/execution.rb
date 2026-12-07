@@ -251,7 +251,9 @@ module BPMN
     end
 
     def attached_to
-      @attached_to ||= parent.children.find { |child| child.id == attached_to_id } if parent
+      return unless attached_to_id && parent # most steps aren't: no search of their siblings
+
+      @attached_to ||= parent.children.find { |child| child.id == attached_to_id }
     end
 
     def child_by_step_id(id)

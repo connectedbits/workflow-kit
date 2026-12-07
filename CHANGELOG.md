@@ -6,6 +6,14 @@ The three gems are released together and share a version number unless noted.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- BPMN: a step no longer searches its siblings for a boundary event's
+  host when it has none. As an instance's history grew, every step cost
+  more: a loop of 400 steps took 24 s, and now takes 0.2 s.
+
 ## [1.0.0] - 2026-12-07
 
 The same code as 0.5.0, declared stable. Upgrading from 0.5.0 needs no
