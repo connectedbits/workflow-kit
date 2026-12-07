@@ -1073,6 +1073,14 @@ module FEEL
       end
 
       # DMN 1.3+ grammar rule 49.d, treated as an `or` of the tests (Table 55).
+      it "should take a bracketed if, for or quantifier as an operand of arithmetic" do
+        _(FEEL.evaluate("1 + (if true then 1 else 2)")).must_equal 2
+        _(FEEL.evaluate("(if false then 1 else 2) * 3")).must_equal 6
+        _(FEEL.evaluate("-(if true then 1 else 2) + 10")).must_equal 9
+        _(FEEL.evaluate("(for x in [1, 2] return x)[2] ** 2")).must_equal 4
+        _(FEEL.evaluate("2 * (some x in [1] satisfies x > 0)")).must_be_nil # a boolean isn't a number
+      end
+
       it "should combine a parenthesized test list with three-valued or" do
         _(LiteralExpression.new(text: "5 in < x").evaluate(x: nil)).must_be_nil
         _(LiteralExpression.new(text: "5 in (< x)").evaluate(x: nil)).must_be_nil

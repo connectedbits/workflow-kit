@@ -194,7 +194,10 @@ module FEEL
       arithmetic_negation |
       str("(") >> spaces >> additive_expression >> spaces >> str(")") >> postfix_step.absent? |
       simple_value >> postfix_step.absent? |
-      path_expression
+      path_expression |
+      # (if ...), (for ...), (some ...): not any expression, as `(< x)` after
+      # `in` is a test.
+      str("(") >> spaces >> (if_expression | for_expression | quantified_expression) >> spaces >> str(")")
     }
 
     # `instance of` binds tighter than negation (DMN 1.5 grammar rule 2.f is

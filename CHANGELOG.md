@@ -524,6 +524,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- FEEL: a bracketed `if`, `for`, `some` or `every` can be an operand of
+  arithmetic: `1 + (if x then 1 else 2)` was a syntax error, though
+  `1 = (if ...)` was not.
 - FEEL: a function defined in a context entry can call itself by its
   name: `{fact: function(n) if n <= 1 then 1 else n * fact(n - 1)}`. It
   was null (in strict mode, "Identifier fact not found").
