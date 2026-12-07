@@ -8,7 +8,10 @@ Gem::Specification.new do |spec|
   spec.email = ["info@connectedbits.com"]
 
   spec.summary = "A light-weight FEEL expression evaluator in Ruby."
-  spec.description = "..."
+  spec.description = "FEEL (Friendly Enough Expression Language) from the DMN 1.5 spec, for Ruby. " \
+                     "It evaluates expressions and unary tests against the variables and Ruby functions you give it. " \
+                     "Evaluation has no side effects and is bounded, so expressions can be stored in a database " \
+                     "or embedded in DMN, BPMN and form documents."
   spec.homepage    = "https://www.connectedbits.com"
   spec.license = "MIT"
 

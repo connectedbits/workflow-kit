@@ -8,7 +8,10 @@ Gem::Specification.new do |spec|
   spec.email = ["info@connectedbits.com"]
 
   spec.summary = "A light-weight DMN FEEL expression evaluator and business rule engine in Ruby."
-  spec.description = "..."
+  spec.description = "Evaluates DMN (Decision Model and Notation) decisions in Ruby: decision tables with every " \
+                     "hit policy, literal and boxed expressions, business knowledge models and decision services, " \
+                     "read from the DMN XML a modeler such as Camunda's exports. " \
+                     "Its expressions are FEEL, evaluated by the feel gem."
   spec.homepage    = "https://www.connectedbits.com"
   spec.license = "MIT"
 
