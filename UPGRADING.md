@@ -1,19 +1,20 @@
-# Upgrading from 0.5.0
+# Upgrading to 2.0 from 1.x
 
-This release changes a lot, mostly to behave as the DMN 1.5 spec and
-Camunda 8 (Zeebe) do. This page lists what an app built on 0.5.0 has to
+2.0 changes a lot, mostly to behave as the DMN 1.5 spec and
+Camunda 8 (Zeebe) do. This page lists what an app built on 1.x has to
 do, in the order it'll meet it. The [CHANGELOG](CHANGELOG.md) has every
-change.
+change. 1.0.0 is 0.5.0's code, so all of it applies to an app on 0.5.0
+too.
 
 Most of what breaks breaks quietly: a condition that used to be true is
 now null, so a gateway takes no flow and raises an incident. Upgrade with
-your tests, and with a few real instances saved by 0.5.0.
+your tests, and with a few real instances saved by 1.x.
 
 ## 1. Gemfile and settings
 
 - **ActiveSupport is no longer a dependency.** An app that has it loaded,
   as a Rails app does, still has its values understood. To keep getting
-  ActiveSupport values *out*, as 0.5.0 gave (DateTime or TimeWithZone,
+  ActiveSupport values *out*, as 1.x gave (DateTime or TimeWithZone,
   ActiveSupport::Duration), say so:
 
   ```ruby
@@ -35,7 +36,7 @@ your tests, and with a few real instances saved by 0.5.0.
 
 ## 2. Register your services
 
-0.5.0 ran a service task by making its type a Ruby constant
+1.x ran a service task by making its type a Ruby constant
 (`Object.const_get(type).new`). Now it runs only what you register, by
 type, and a task with nothing registered **waits for a signal, silently**,
 as a Zeebe job waits for a worker:
@@ -64,7 +65,7 @@ rescue, and see [Incidents](bpmn/docs/execution.md#incidents).
   `{"approval" => "Approved"}`, and a business rule task's result variable
   holds the value: in a model, `classification`, not
   `classification.priority`. A table with several outputs still gives a
-  hash. Instances saved by 0.5.0 keep the hash (see 5), so a model that
+  hash. Instances saved by 1.x keep the hash (see 5), so a model that
   both kinds of instance run reads either:
 
   ```
@@ -98,7 +99,7 @@ rescue, and see [Incidents](bpmn/docs/execution.md#incidents).
   toward zero, and more: see the CHANGELOG's FEEL entries.
 - **`**` is left-associative**: `2 ** 3 ** 2` is 64.
 
-## 5. Instances saved by 0.5.0
+## 5. Instances saved by 1.x
 
 They restore and run: a state is upgraded when it's read, and written in
 the new format the next time you save it. To rewrite them all at once
@@ -113,19 +114,19 @@ Workflow.find_each do |row|
 end
 ```
 
-What an instance started under 0.5.0 keeps:
+What an instance started under 1.x keeps:
 
 - **A decision with one output still gives a hash** to that instance, so
   the model it was started with runs as written (see 3).
-- **Its variables are as 0.5.0 saved them, untyped**: a date saved as
+- **Its variables are as 1.x saved them, untyped**: a date saved as
   text stays text.
 
 And where it needs help:
 
-- **Correlation keys.** 0.5.0 ignored a message's correlation key, so a
+- **Correlation keys.** 1.x ignored a message's correlation key, so a
   catcher it saved waiting has none. Now a key is checked: a message
   thrown with a key doesn't reach it, and one thrown without a key does.
-  Until your 0.5.0 instances have moved on, throw with the key, and
+  Until your 1.x instances have moved on, throw with the key, and
   without it when that reaches nothing:
 
   ```ruby
@@ -134,7 +135,7 @@ And where it needs help:
   ```
 - **User task dates.** A user task's assignee, candidates and due and
   follow-up dates are now evaluated once, when it activates, and saved.
-  One saved waiting by 0.5.0 evaluates them each time they're asked, so
+  One saved waiting by 1.x evaluates them each time they're asked, so
   `=now() + duration("P2D")` keeps moving. Read the due date once and
   store it if you show it.
 
@@ -150,7 +151,7 @@ And where it needs help:
   local to their activity, and an activity with output mappings passes on
   only those. See [Data Flow](bpmn/docs/data_flow.md).
 - **An error nothing catches is an incident**, where it ended its path in
-  0.5.0. A UNIQUE decision table that matches two rules is null, where it
+  1.x. A UNIQUE decision table that matches two rules is null, where it
   gave the first.
 - `BPMN.lint(sources)` warns of what loads but won't run as meant. Run it
   over your models.

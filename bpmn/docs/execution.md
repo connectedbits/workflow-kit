@@ -194,10 +194,10 @@ A saved state names the version of its format (`"version"`). A state
 saved by an older version of the engine is upgraded as it is read, and
 one saved by a newer one is refused. An instance started under older
 rules keeps them, so that the model it was started with still runs as
-written. A state saved by 0.5.0, which has no version, keeps 0.5.0's
-shape for a decision with one output, a hash of it by name
-(`{"greeting" => "Ciao"}`). Its variables come back as 0.5.0 saved
-them, untyped: a date that was saved as text is text.
+written. A state saved by 1.x or 0.5.0, which has no version, keeps
+their shape for a decision with one output, a hash of it by name
+(`{"greeting" => "Ciao"}`). Its variables come back as they were
+saved, untyped: a date that was saved as text is text.
 
 Don't change the state you save; read it with `BPMN.restore`.
 

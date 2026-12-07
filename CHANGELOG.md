@@ -6,10 +6,10 @@ The three gems are released together and share a version number unless noted.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.0] - Unreleased
 
-Upgrading from 0.5.0? Start with [UPGRADING.md](UPGRADING.md), a checklist
-of what an app has to change.
+Upgrading from 1.x or 0.5.0? Start with [UPGRADING.md](UPGRADING.md), a
+checklist of what an app has to change.
 
 ### Added
 
@@ -63,9 +63,9 @@ of what an app has to change.
   (`"version": 2`), and so does a context's (`serialize_state`). A state
   saved by an older engine is upgraded as it is read (`BPMN::Migrations`),
   and one saved by a newer engine is refused with an
-  `ExecutionError`. A state saved by 0.5.0 restores and runs on: its
-  variables come back as 0.5.0 saved them (untyped), and the instance
-  keeps 0.5.0's hash for a decision with one output, so a model that
+  `ExecutionError`. A state saved by 1.x or 0.5.0 restores and runs on: its
+  variables come back as they were saved (untyped), and the instance
+  keeps the old hash for a decision with one output, so a model that
   reads `choose_greeting.greeting` still works. Instances started now
   get the decision's value. The tests run states saved by 0.5.0 itself
   (`test/fixtures/legacy`).
@@ -278,6 +278,8 @@ of what an app has to change.
 
 ### Changed
 
+- Each gem requires the next at `~> 2.0` (`bpmn` needs `dmn`, `dmn` needs
+  `feel`).
 - FEEL: `is defined(x)` is `false` for null, and for a variable or
   property that doesn't exist, in strict mode too, as in Camunda; it was
   null for each, so a gateway condition built on it took no flow.
@@ -552,9 +554,6 @@ of what an app has to change.
   in decimal128. `1e-999999999 + 1` made BigDecimal add a billion digits:
   85 ms and 47 MB each. A BigDecimal given as a variable is rounded to 34
   digits, as a Float already was.
-- BPMN: a step no longer searches its siblings for a boundary event's
-  host when it has none. As an instance's history grew, every step cost
-  more: a loop of 400 steps took 24 s, and now takes 0.2 s.
 - FEEL: `for`, filters and `some`/`every` no longer copy every name in
   scope (the built-in functions among them) for each item, and `for`
   copies its results so far only for an expression that reads
@@ -778,7 +777,6 @@ of what an app has to change.
   process it is in.
 - BPMN: signaling an execution that has ended no longer changes its variables
   before raising `ExecutionError`.
-- BPMN: starting a process no longer requires `Time.zone` to be set.
 - BPMN: starting, or calling from a call activity, a process with no start
   event lacking an event definition raises `BPMN::ExecutionError` instead of
   a `NameError` or `NoMethodError`. A `start_event_id` that names no start
@@ -809,6 +807,31 @@ of what an app has to change.
   models could trigger this.
 - FEEL: `mean()` no longer truncates, so `mean([1, 2])` is `1.5`, and
   `string()` writes decimals plainly, e.g. `"0.3"`.
+
+## [1.0.1] - 2026-12-07
+
+### Fixed
+
+- BPMN: a step no longer searches its siblings for a boundary event's
+  host when it has none. As an instance's history grew, every step cost
+  more: a loop of 400 steps took 24 s, and now takes 0.2 s.
+- BPMN: starting a process no longer requires `Time.zone` to be set.
+
+## [1.0.0] - 2026-12-07
+
+The same code as 0.5.0, declared stable. Upgrading from 0.5.0 needs no
+changes, and an execution state saved by 0.5.0 restores in 1.0.0 as it was.
+
+### Changed
+
+- Each gem requires the next at `~> 1.0` (`bpmn` needs `dmn`, `dmn` needs
+  `feel`) instead of `>= 0.5.0`, so a 1.x install never loads a 2.x gem.
+
+### Fixed
+
+- `feel` and `dmn` ship their MIT-LICENSE, as `bpmn` did.
+- Each gem's source code link points at its own directory, at the tag it
+  was released from. `dmn`'s pointed at `feel`.
 
 ## [0.5.0] - 2026-05-13
 
@@ -866,7 +889,6 @@ of what an app has to change.
 
 - BPMN: tasks can be repeated.
 - BPMN: a way to look up all children of an execution by step id.
-- FEEL: `LiteralExpression` always returns its named variables and functions.
 
 ### Changed
 
@@ -880,13 +902,21 @@ of what an app has to change.
 
 ## [0.2.1] - 2026-01-23
 
-Released for `bpmn` only.
+Released for `bpmn` on 2026-01-23 and for `feel` on 2026-02-02. `dmn` stayed
+at 0.2.0.
+
+### Added
+
+- FEEL: `LiteralExpression` always returns its named variables and functions.
 
 ### Fixed
 
 - BPMN: stop using the deprecated `ActiveSupport::Configurable`.
 
 ## [0.2.0] - 2025-07-09
+
+Released for `dmn` and `bpmn` on 2025-07-09, and for `feel`, from the same
+code, on 2025-11-09.
 
 ### Added
 
@@ -941,7 +971,9 @@ Released for `bpmn` only.
 
 Initial release.
 
-[Unreleased]: https://github.com/connectedbits/workflow-kit/compare/v0.5.0...HEAD
+[2.0.0]: https://github.com/connectedbits/workflow-kit/compare/v1.0.1...v2.0.0
+[1.0.1]: https://github.com/connectedbits/workflow-kit/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/connectedbits/workflow-kit/compare/v0.5.0...v1.0.0
 [0.5.0]: https://github.com/connectedbits/workflow-kit/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/connectedbits/workflow-kit/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/connectedbits/workflow-kit/compare/v0.3.1...v0.4.0

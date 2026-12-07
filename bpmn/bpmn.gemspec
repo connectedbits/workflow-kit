@@ -19,6 +19,6 @@ Gem::Specification.new do |spec|
 
   spec.required_ruby_version = ">= 3.0"
 
-  spec.add_dependency "dmn", ">= 0.5.0"
+  spec.add_dependency "dmn", "~> 2.0"
   spec.add_dependency "tzinfo", "~> 2.0"
 end
