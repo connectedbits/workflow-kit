@@ -10,6 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- BPMN: a context has a lock, `Context#synchronize`, that every call
+  changing it or its executions holds, so threads sharing one in-memory
+  context act one at a time. A timer that fired while a service ran on
+  another thread took the timeout path as well as the service's. The lock
+  is reentrant; hold it to make several calls one step. It can't guard
+  instances saved and restored in a context per call: the host must see
+  that one call at a time works on each.
+- BPMN: `Context#forget_ended` lets go of the executions that have ended,
+  which a context keeps, for one that lives long and starts many.
+
 - BPMN: `BPMN.lint(sources)` lists what loads but won't run as meant:
   Camunda 7 extensions, which aren't read; a service task with no type; a
   script task with no `zeebe:script`; a called process or decision not

@@ -7,6 +7,7 @@ module BPMN
     include Conditions
     include Variables
     include MultiInstance
+    extend Synchronized
 
     attr_accessor :id, :status, :variables, :tokens_in, :tokens_out, :start_event_id, :message_names, :signal_names, :error_names, :escalation_names, :condition, :condition_disarmed, :correlation_key, :loop_counter, :loop_items, :timer_cycles_left, :incident,
                   :compensated, :compensation_thrower_id
@@ -307,6 +308,10 @@ module BPMN
       active_tokens.uniq
     end
 
+    def synchronize(&block)
+      context.synchronize(&block)
+    end
+
     def serialize(...)
       to_json(...)
     end
@@ -368,6 +373,9 @@ module BPMN
       parts << "@children=#{children.inspect}" unless children.empty?
       parts.join(" ") + ">"
     end
+
+    synchronized :signal, :run_automated_tasks, :run, :resolve_incident, :terminate, :serialize, :as_json,
+                 :throw_message, :throw_signal, :throw_error, :throw_escalation, :compensate, :check_expired_timers
 
     private
 

@@ -2,6 +2,8 @@
 
 module BPMN
   class Context
+    extend Synchronized
+
     attr_reader :sources, :processes, :decisions, :services, :executions
     attr_reader :bpmn_definitions, :dmn_definitions, :message_buffer, :time_zone
 
@@ -29,7 +31,28 @@ module BPMN
       @message_buffer = MessageBuffer.new
       @timer_schedule = TimerSchedule.new
       @time_zone = time_zone || BPMN.config.time_zone
+      @monitor = Monitor.new
       BPMN.time_zone(@time_zone) or raise ArgumentError, "No time zone #{@time_zone.inspect}."
+    end
+
+    # Runs the block holding the context's lock. Every call that changes a
+    # context or its executions (start, signal, throw_message, check_timers,
+    # run_automated_tasks, ...) holds it, so threads sharing an in-memory
+    # context act one at a time; the lock is reentrant. Hold it to make
+    # several calls one step, as reading an execution then signalling it.
+    #
+    # It guards one context in one process only: a host that saves executions
+    # and restores them in a context per call must itself see that one call
+    # at a time works on each instance (a row lock, say).
+    def synchronize(&block)
+      @monitor.synchronize(&block)
+    end
+
+    # Lets go of the executions that have ended, which the context otherwise
+    # keeps, for a context that lives long and starts many. Returns them.
+    def forget_ended
+      ended, @executions = executions.partition(&:ended?)
+      ended
     end
 
     # The service registered for a task type, nil for none (see
@@ -238,6 +261,9 @@ module BPMN
       parts << "@executions=#{executions.inspect}" unless executions.empty?
       parts.join(" ") + ">"
     end
+
+    synchronized :start, :throw_message, :serialize_state, :restore_state, :start_with_message, :start_with_signal,
+                 :start_with_conditions, :next_timer_at, :check_timers, :start_with_timers, :restore, :forget_ended
 
     private
 

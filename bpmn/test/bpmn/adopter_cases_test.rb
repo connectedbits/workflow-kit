@@ -190,6 +190,41 @@ module BPMN
       BPMN.config.listener = nil
     end
 
+    describe "a context shared by threads" do
+      let(:xml) do
+        timeout = <<~XML
+          <bpmn:boundaryEvent id="Timeout" attachedToRef="Approve"><bpmn:timerEventDefinition><bpmn:timeDuration>PT1H</bpmn:timeDuration></bpmn:timerEventDefinition></bpmn:boundaryEvent>
+          <bpmn:endEvent id="TimedOut" />
+          <bpmn:sequenceFlow id="Timeout_TimedOut" sourceRef="Timeout" targetRef="TimedOut" />
+        XML
+        chain(service("Approve", "approve")).sub("</bpmn:process>", "#{timeout}</bpmn:process>")
+      end
+
+      # The daemon persona's race: a timer fired while the service ran, so
+      # the instance took the timeout path and the approval's too.
+      it "should let one thread act at a time" do
+        context = BPMN.new(xml, services: { "approve" => ->(_, _) { sleep 0.2; { "approved" => true } } })
+        execution = travel_to(Time.utc(2026, 1, 1)) { context.start }
+        travel_to(Time.utc(2026, 1, 1, 2)) do
+          worker = Thread.new { execution.run_automated_tasks }
+          sleep 0.05 # the service is running
+          context.check_timers
+          worker.join
+        end
+        _(execution).must_be :completed?
+        _(execution.child_by_step_id("End")).must_be :completed?
+        _(execution.child_by_step_id("TimedOut")).must_be_nil
+      end
+
+      it "should let go of the executions that have ended" do
+        context = BPMN.new(chain(%(<bpmn:userTask id="Wait" />)))
+        done = context.start.tap { |execution| execution.child_by_step_id("Wait").signal }
+        waiting = context.start
+        _(context.forget_ended).must_equal [done]
+        _(context.executions).must_equal [waiting]
+      end
+    end
+
     describe "a timer" do
       def timer(text, kind: "timeDuration")
         chain(%(<bpmn:intermediateCatchEvent id="Wait"><bpmn:timerEventDefinition><bpmn:#{kind}>#{text}</bpmn:#{kind}></bpmn:timerEventDefinition></bpmn:intermediateCatchEvent>))
