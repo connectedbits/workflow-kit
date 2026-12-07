@@ -13,3 +13,8 @@ coverage
 
 .ruby-version
 vendor/
+
+# Each gem's copy of the root CHANGELOG, made by rake build.
+/feel/CHANGELOG.md
+/dmn/CHANGELOG.md
+/bpmn/CHANGELOG.md

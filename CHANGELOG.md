@@ -271,6 +271,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Each gem ships its README, the CHANGELOG, and (bpmn) its guides in
+  `docs/`, and no longer its Rakefile.
 - DMN: a decision table evaluates only what its hit policy needs. A
   rule stops at its first input entry that isn't true. FIRST stops at
   the first match; UNIQUE stops at a second match, a violation, without
