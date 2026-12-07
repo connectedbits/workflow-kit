@@ -12,13 +12,13 @@ Gem::Specification.new do |spec|
   spec.license = "MIT"
 
   spec.metadata["homepage_uri"] = spec.homepage
-  spec.metadata["source_code_uri"] = "https://github.com/connectedbits/workflow-kit/tree/main/dmn"
+  spec.metadata["source_code_uri"] = "https://github.com/connectedbits/workflow-kit/tree/v#{spec.version}/dmn"
 
   spec.files = Dir["lib/**/*", "MIT-LICENSE", "Rakefile", "README.md"]
 
   spec.required_ruby_version = ">= 3.0"
 
-  spec.add_dependency "feel", ">= 0.5.0"
+  spec.add_dependency "feel", "~> 1.0"
 
   spec.add_dependency "activemodel", ENV.fetch("RAILS_VERSION", ">= 6.0")
   spec.add_dependency "activesupport", ENV.fetch("RAILS_VERSION", ">= 6.0")
