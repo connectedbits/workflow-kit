@@ -2,11 +2,11 @@
 
 A light-weight FEEL expression evaluator ruby gem.
 
-This gem implements a subset of FEEL (Friendly Enough Expression Language) as defined in the [DMN 1.3 specification](https://www.omg.org/spec/DMN/1.3/PDF) with some additional extensions.
+This gem implements FEEL (Friendly Enough Expression Language) as defined in the [DMN 1.5 specification](https://www.omg.org/spec/DMN/1.5/), with some extensions from Camunda's FEEL. It passes most of the DMN TCK's FEEL tests.
 
-FEEL expressions are parsed into an abstract syntax tree (AST) and then evaluated in a context. The context is a hash of variables and functions to be resolved inside the expression.
+FEEL expressions are parsed into an abstract syntax tree (AST) and then evaluated in a context. The context is a hash of the variables, and Ruby functions, the expression can use.
 
-Expressions are safe, side-effect free, and deterministic. They are ideal for capturing business logic for storage in a database or embedded in DMN, BPMN, or Form documents for execution in a workflow engine.
+Expressions are side-effect free: there is no route from an expression to Ruby beyond the functions you give it. There is no limit yet on the time, memory or nesting an expression takes: one an untrusted user wrote can run long, use much memory, or nest deep enough to overflow the stack. They are ideal for capturing business logic for storage in a database or embedded in DMN, BPMN, or Form documents for execution in a workflow engine.
 
 This project was inspired by these excellent libraries:
 
@@ -42,8 +42,8 @@ FEEL.configure do |config|
   config.strict = true
 end
 
-LiteralExpression.new(text: "person.agx").evaluate({ "person": { "name": "Bob", "age": 32 } })
-# => raises EvaluationError("Identifier person.agx not found. Did you mean person.age?")
+FEEL.evaluate("person.agx", variables: { person: { name: "Bob", age: 32 } })
+# => raises FEEL::EvaluationError, "Identifier person.agx not found. Did you mean person.age?"
 ```
 
 Calling a built-in function:
@@ -53,14 +53,34 @@ FEEL.evaluate('sum([1, 2, 3])')
 # => 6
 ```
 
-Calling a user-defined function:
+Calling a Ruby function, given for every expression in `FEEL.config.functions`,
+or as a variable:
 
 ```ruby
-FEEL.config.functions = {
-  "reverse": ->(s) { s.reverse }
-}
-DMN.evaluate('reverse("Hello World!")', functions:)
+FEEL.config.functions = { "reverse" => ->(s) { s.reverse } }
+FEEL.evaluate('reverse("Hello World!")')
 # => "!dlroW olleH"
+
+FEEL.evaluate("twice(3)", variables: { twice: ->(n) { n * 2 } })
+# => 6
+```
+
+`FEEL.config.functions` is global, shared by every thread: give a
+function that differs per call (per tenant, say) as a variable.
+
+A number comes out as an Integer when it is whole, and otherwise a Float.
+FEEL computes in 34-digit decimals, as the spec says, so `0.1 + 0.2` is
+`0.3`.
+
+An expression that doesn't parse raises `FEEL::SyntaxError`. To check one
+before it's stored, or evaluate it again and again without parsing it
+each time, keep a `FEEL::LiteralExpression`:
+
+```ruby
+expression = FEEL::LiteralExpression.new(text: "price * quantity")
+expression.valid?   # => true
+expression.validate! # raises FEEL::LiteralExpression::Invalid, with the reason, for one that isn't
+expression.evaluate(price: 2, quantity: 3) # => 6
 ```
 
 A date comes out as a Ruby `Date`. Ruby has no type for a date and time
@@ -96,7 +116,7 @@ days and time, counting its seconds.
 To evaluate a unary tests:
 
 ```ruby
-FEEL.test(3, '<= 10, > 50'))
+FEEL.test(3, '<= 10, > 50')
 # => true
 ```
 
@@ -108,18 +128,18 @@ FEEL.test("Eric", '"Bob", "Holly", "Eric"')
 To get a list of variables or functions used in an expression:
 
 ```ruby
-LiteralExpression.new(text: 'person.first_name + " " + person.last_name').variable_names
-# => ["person.age, person.last_name"]
+FEEL::LiteralExpression.new(text: 'person.first_name + " " + person.last_name').free_variables
+# => ["person.first_name", "person.last_name"]
 ```
 
 ```ruby
-LiteralExpression.new(text: 'sum([1, 2, 3])').function_names
+FEEL::LiteralExpression.new(text: 'sum([1, 2, 3])').called_functions
 # => ["sum"]
 ```
 
 ```ruby
-UnaryTests.new(text: '> speed - speed_limit').variable_names
-# => ["speed, speed_limit"]
+FEEL::UnaryTests.new(text: '> speed - speed_limit').free_variables
+# => ["speed", "speed_limit"]
 ```
 
 ## Supported Features
@@ -142,13 +162,12 @@ UnaryTests.new(text: '> speed - speed_limit').variable_names
 - [x] Function Invocation
 - [x] Positional Parameters
 - [x] If Expression
-- [ ] For Expression
-- [ ] Quantified Expression
-- [ ] Filter Expression
-- [ ] Disjunction
-- [ ] Conjuction
-- [ ] Instance Of
-- [ ] Function Definition
+- [x] For Expression
+- [x] Quantified Expression (`some`, `every`)
+- [x] Filter Expression
+- [x] Disjunction and Conjunction (`or`, `and`)
+- [x] Instance Of
+- [x] Function Definition
 
 ### Unary Tests
 
@@ -156,7 +175,7 @@ UnaryTests.new(text: '> speed - speed_limit').variable_names
 - [x] Interval/Range (inclusive and exclusive)
 - [x] Disjunction
 - [x] Negation
-- [ ] Expression
+- [x] Expression (`? > 3`)
 
 ### Built-in Functions
 
@@ -195,7 +214,7 @@ $ bin/guard
 
 ## Development
 
-The grammar is written with [Parslet](https://kschiess.github.io/parslet/): rules in `lib/feel/parser.rb`, the transform to AST nodes in `lib/feel/transform.rb`, and node evaluation in `lib/feel/ast.rb`. The [Parslet getting started guide](https://kschiess.github.io/parslet/get-started.html) is a good place to start.
+The grammar is written with [Parslet](https://kschiess.github.io/parslet/): rules in `lib/feel/parser.rb`, the transform to AST nodes in `lib/feel/transform.rb`, and the nodes, which evaluate themselves, in `lib/feel/ast/`. The [Parslet getting started guide](https://kschiess.github.io/parslet/get-started.html) is a good place to start.
 
 ## License
 

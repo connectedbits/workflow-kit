@@ -225,6 +225,39 @@ module BPMN
       end
     end
 
+    # What docs/execution.md shows.
+    describe "the execution guide" do
+      it "should run until nothing more can run, leaving a job with no service waiting" do
+        steps = [service("A", "a"), service("B", "b"), service("Job", "unregistered")]
+        execution = BPMN.new(chain(*steps), services: { "a" => ->(_, _) { 1 }, "b" => ->(_, _) { 2 } }).start
+        passes = 0
+        loop do
+          runnable = execution.waiting_automated_tasks.reject(&:incident?)
+          execution.run_automated_tasks
+          passes += 1
+          break if execution.waiting_automated_tasks.reject(&:incident?) == runnable
+        end
+        _(execution.variables.slice("a", "b")).must_equal({ "a" => 1, "b" => 2 })
+        _(execution.child_by_step_id("Job")).must_be :waiting?
+        _(passes).must_equal 3
+      end
+
+      it "should tell the listener which instances a message reached, however it was thrown" do
+        message = %(<bpmn:message id="M" name="go"><bpmn:extensionElements><zeebe:subscription correlationKey="=key" /></bpmn:extensionElements></bpmn:message>)
+        context = BPMN.new(chain(%(<bpmn:intermediateCatchEvent id="Go"><bpmn:messageEventDefinition messageRef="M" /></bpmn:intermediateCatchEvent>), others: message))
+        first, second, third = [1, 2, 3].map { |key| context.start(variables: { key: key }) }
+        heard = []
+        BPMN.config.listener = ->((event, details)) { heard << details[:executions] if event == :message_thrown }
+        context.throw_message("go", correlation_key: 2)
+        first.throw_message("go", correlation_key: 1)
+        third.throw_message("go", correlation_key: 9)
+        _(heard).must_equal [[second], [first], []]
+        _([first, second, third].map(&:completed?)).must_equal [true, true, false]
+      ensure
+        BPMN.config.listener = nil
+      end
+    end
+
     describe "a timer" do
       def timer(text, kind: "timeDuration")
         chain(%(<bpmn:intermediateCatchEvent id="Wait"><bpmn:timerEventDefinition><bpmn:#{kind}>#{text}</bpmn:#{kind}></bpmn:timerEventDefinition></bpmn:intermediateCatchEvent>))

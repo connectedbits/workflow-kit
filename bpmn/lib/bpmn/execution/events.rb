@@ -11,7 +11,7 @@ module BPMN
       def throw_message(message_name, correlation_key: nil, variables: {})
         catcher = message_catcher(message_name, correlation_key)
         catcher&.signal(variables)
-        context.notify_listener(:message_thrown, execution: self, message_name: message_name, correlation_key: correlation_key)
+        context.notify_listener(:message_thrown, execution: self, message_name: message_name, correlation_key: correlation_key&.to_s, executions: catcher ? [root] : [])
         catcher
       end
 

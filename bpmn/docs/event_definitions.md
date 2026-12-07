@@ -55,7 +55,7 @@ with one stays waiting until it is signaled. The listener gets
 
 ```ruby
 execution.incidents # => the executions with an incident, at any depth
-execution.incidents.first.incident # => { "message" => "...", "error_name" => "Failed" }
+execution.incidents.first.incident # => { "message" => "...", "error_name" => "failed" } (the code thrown)
 ```
 
 ## Message Event Definition
@@ -116,7 +116,7 @@ process goes on past the subprocess.
 
 ## Timer Event Definition
 
-Timer events are events which are triggered by a bpmn:TimerEventDefinition. They can be used as start event, intermediate event or boundary events. Boundary events can be interrupting or not. Timers are configured using an ISO 8601 time format.
+A timer can start a process, wait between activities, or wait on an activity as a boundary event. It is a date, a duration or a cycle, in ISO 8601 or as a FEEL expression. Static text the engine can't read is refused when an executable model loads; an expression whose value isn't a time raises an incident.
 
 ### Time Duration
 

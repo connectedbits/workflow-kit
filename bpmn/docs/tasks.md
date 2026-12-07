@@ -4,26 +4,58 @@ A task has no internal parts, it represents a single unit of work. A task can be
 
 ## Task
 
-This is a generic representation of a task.
+This is a generic representation of a task. It waits for a signal.
 
 ## UserTask
 
-This task represents work done by a human user.
+This task represents work done by a human user: it waits for a signal, with
+what the user submitted. Its Zeebe form, assignee, candidate groups and
+users, and due and follow-up dates are read from the model
+(`form_key`, `assignee`, `candidate_groups`, `candidate_users`, `due_date`,
+`follow_up_date` on the step), for your app to show; the engine doesn't
+evaluate them.
 
 ## Service Task
 
 This task represents work done by a service: one registered for its task type
 (`BPMN.config.services`, or `BPMN.new(sources, services:)`), called with the
 task's variables and headers. With none registered it waits for a worker
-outside the engine to signal it. See the README's "Service tasks".
+outside the engine to signal it. A service that raises is retried up to the
+task's `retries`, then raises an incident. See the README's "Service tasks".
 
 ## Script Task
 
-This task represents work done by the execution process engine written in FEEL.
+The engine evaluates its `zeebe:script` FEEL expression and stores the value
+in its `resultVariable`, null included:
+
+```xml
+<bpmn:scriptTask id="Total">
+  <bpmn:extensionElements>
+    <zeebe:script expression="=sum(items.price)" resultVariable="total" />
+  </bpmn:extensionElements>
+</bpmn:scriptTask>
+```
+
+A script that raises gets an incident.
 
 ## Business Rule Task
 
-This task represents work done by the execution rule engine, generally, a complex decision.
+The engine evaluates the DMN decision its `zeebe:calledDecision` names
+(the decision id can be an expression), from a DMN source given with the
+BPMN, and stores the decision's value in its `resultVariable`: a single
+output's value, or a context of several outputs, as in Zeebe.
+
+```xml
+<bpmn:businessRuleTask id="Rate">
+  <bpmn:extensionElements>
+    <zeebe:calledDecision decisionId="shipping_rate" resultVariable="rate" />
+  </bpmn:extensionElements>
+</bpmn:businessRuleTask>
+```
+
+A decision that no source has raises an incident. With a
+`zeebe:taskDefinition` instead, the task is a job, done by a service like a
+service task.
 
 ## Receive Task
 

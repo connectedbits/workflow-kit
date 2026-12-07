@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is reentrant; hold it to make several calls one step. It can't guard
   instances saved and restored in a context per call: the host must see
   that one call at a time works on each.
+- BPMN: the listener's `:message_thrown` has the same details however the
+  message was thrown: `executions`, the instances it reached, and the
+  correlation key as text. Thrown at one execution, it gave no `executions`.
+- BPMN: `docs/execution.md` is written: one context per instance, starting,
+  signalling, incidents, saving and restoring, timers, time, the listener
+  and its events, threads. The READMEs lost what had gone stale.
 - BPMN: `Context#forget_ended` lets go of the executions that have ended,
   which a context keeps, for one that lives long and starts many.
 
@@ -56,7 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`R3/PT10M`, `R/PT1H` without end, `R2/2030-01-01T09:00:00Z/P1D`). A
   non-interrupting boundary event or event subprocess with one fires
   that many times, an interval apart, while its scope is active; other
-  timers fire at the first. Cron cycles raise ExecutionError.
+  timers fire at the first. A cycle can be a cron expression too (above).
 - BPMN: event subprocesses (`triggeredByEvent="true"`), started by a
   message, timer, signal, error, escalation or conditional start event
   while their scope is active, interrupting or not. See
@@ -338,8 +344,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: a time comes out as a `FEEL::TimeOfDay` (it was a Ruby `Time` on
   today's date), and a Ruby `Time` passed in is a date and time, as a
   `DateTime` is. Values inside lists and contexts are converted too. A
-  date and time with a zone ID comes out as an
-  `ActiveSupport::TimeWithZone`, otherwise a `DateTime`.
+  date and time comes out as a `FEEL::DateAndTime` (see the entry on
+  FEEL's own values).
 - FEEL: `date + duration("PT1H")` is a date (it was a `TimeWithZone`), and
   adding years and months to a date or date and time is null when the
   month has no such day (`date("2020-01-31") + duration("P1M")`; it was
@@ -388,9 +394,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: `LiteralExpression#present?` and `#blank?` mean "has text".
 - DMN: `DMN.config` and `DMN.configure` are deprecated and warn. They never
   had any effect; configure functions and strict mode with `FEEL.config`.
-- FEEL: `now()` returns a date and time (a Ruby `DateTime`), as DMN 1.5 Table 82
+- FEEL: `now()` returns a date and time (a `FEEL::DateAndTime`), as DMN 1.5 Table 82
   says, instead of a `Time`, which FEEL treats as a time of day. Results
-  built from it, such as `now() + duration("PT8H")`, are now `DateTime`s too,
+  built from it, such as `now() + duration("PT8H")`, are dates and times too,
   and `now().year` works. Check anything that stores or compares them.
 - FEEL: subtracting two dates, dates and times or times returns a duration, as
   DMN 1.5 Table 57 says, instead of a number of days or seconds. So

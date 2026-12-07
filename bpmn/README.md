@@ -16,8 +16,9 @@ Processes are made of a series of tasks. Tasks can be manual (require `signal` t
 
 - Task and UserTask (manual): requires a signal to continue.
 - ServiceTask (automated): calls the service registered for its task definition's type (see [Service tasks](#service-tasks)); without one it waits for a signal.
-- BusinessRuleTask (automated): evaluates the decision_id (expects dmn source to be included in the context).
-- ScriptTask (automated): evaluates the FEEL expression in the script property.
+- BusinessRuleTask (automated): evaluates its `zeebe:calledDecision`, from a DMN source given with the BPMN; with a `zeebe:taskDefinition` instead, it's a job, like a service task.
+- ScriptTask (automated): evaluates its `zeebe:script` FEEL expression.
+- SendTask (automated), like a service task; ReceiveTask, which waits for its message; ManualTask, which completes at once.
 
 To start the process, initialize with the BPMN and DMN source files, then call `start`.
 
@@ -77,7 +78,7 @@ HelloWorld started * Flow_080794y
 2 BoundaryEvent EggTimer: waiting
 ```
 
-The HelloWorld process began at the Start event and is _waiting_ at the IntroduceYourself user task. This is an important concept in the BPMN engine. A process might be waiting for a user to complete a form, or a background job to complete. It's common to save the state the process until a task is complete. Calling `serialize` on a process will return the execution state so it can be continued later.
+The HelloWorld process began at the Start event and is _waiting_ at the IntroduceYourself user task. This is an important concept in the BPMN engine. A process might be waiting for a user to complete a form, or a background job to complete. It's common to save the state of the process until a task is complete, a row per instance in your database. Calling `serialize` on a process returns the execution state so it can be continued later. When two things can happen to one instance at once (a form submitted while a timer job runs), it's your code's job to let one at a time restore, act and save, with a row lock say: see [Execution](docs/execution.md#threads-and-locking).
 
 ```ruby
 # Returns the process state as JSON text.
@@ -216,6 +217,7 @@ with variables that change the answer, to go on.
 
 ## Documentation
 
+- [Execution](/docs/execution.md): starting, signalling, incidents, saving and restoring, timers, time, the listener, threads
 - [Processes](/docs/processes.md)
 - [Tasks](/docs/tasks.md)
 - [Events](/docs/events.md)
@@ -223,7 +225,6 @@ with variables that change the answer, to go on.
 - [Gateways](/docs/gateways.md)
 - [Expressions](/docs/expressions.md)
 - [Data Flow](/docs/data_flow.md)
-- [Execution](/docs/execution.md)
 
 ## Installation
 

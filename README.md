@@ -4,7 +4,7 @@ WorkflowKit provides essential Ruby gems for managing business processes ([BPMN]
 
 ## FEEL
 
-FEEL expressions are safe and side-effect free. They are ideal for capturing business logic for storage in a database or embedded in DMN or BPMN documents for execution.
+FEEL expressions are side-effect free. They are ideal for capturing business logic for storage in a database or embedded in DMN or BPMN documents for execution.
 
 Here is a simple example of evaluating a feel expression:
 
@@ -16,7 +16,7 @@ FEEL.evaluate('"👋 Hello " + name', variables: { name: "World" })
 The gem can be used to evaluate unary expressions too:
 
 ```ruby
-FEEL.test(3, '<= 10, > 50'))
+FEEL.test(3, '<= 10, > 50')
 # => true
 ```
 
@@ -39,12 +39,12 @@ variables = {
   }
 }
 result = DMN.decide('fine_decision', definitions_xml: fixture_source("fine.dmn"), variables:)
-# => { "amount" => 1000, "points" => 7 })
+# => { "amount" => 1000, "points" => 7 } (a decision with one output gives its value alone)
 ```
 
 See the DMN [README](dmn/README.md) and [tests](dmn/test) for more examples and documentation.
 
-Learn more about the [DMN and FEEL Specs](https://www.omg.org/spec/DMN). Note: this gem implements a subset of the DMN 1.3 specification.
+Learn more about the [DMN and FEEL Specs](https://www.omg.org/spec/DMN). These gems implement DMN 1.5, and most of what the DMN TCK tests.
 
 ## BPMN
 
@@ -53,9 +53,11 @@ BPMN manages the flow of activities within a process, DMN and FEEL manages the d
 Processes are made of a series of tasks. The engine supports the following task types:
 
 - UserTask (manual): requires a signal to continue.
-- ServiceTask (automated): instantiates a type defined in the task definition and invokes `call` on it.
-- BusinessRuleTask (automated): evaluates the decision_id (expects dmn source to be included in the context).
-- ScriptTask (automated): evaluates the FEEL expression in the script property.
+- ServiceTask (automated): calls the service you registered for its task definition's type; without one, it waits for a signal, as a Zeebe job does.
+- BusinessRuleTask (automated): evaluates the DMN decision it names, from a DMN source given with the BPMN.
+- ScriptTask (automated): evaluates its FEEL expression.
+
+It reads models as Camunda 8 (Zeebe) runs them.
 
 ![Example](bpmn/test/fixtures/files/hello_world.png)
 
@@ -66,7 +68,8 @@ sources = [
   File.read("hello_world.bpmn"),
   File.read("choose_greeting.dmn")
 ]
-execution = BPMN.new(sources).start
+services = { "ChooseFortuneService" => ->(variables, headers) { "A closed mouth gathers no feet." } }
+execution = BPMN.new(sources, services:).start
 ```
 
 It's often useful to print the process state to the console.
@@ -86,17 +89,17 @@ HelloWorld started * Flow_080794y
 What makes the BPMN gem unique is the ability to save the state of a process until a task is complete.
 
 ```ruby
-# Returns a hash of the process state.
+# Returns the process state as JSON text.
 execution_state = execution.serialize
 
 # Now we can save the execution state in a database until a user submits a form (UserTask)
 # or a background job completes (ServiceTask)
 
 # Restores the process from the execution state.
-execution = BPMN.restore(sources, execution_state:)
+execution = BPMN.restore(sources, execution_state:, services:)
 
 # Now we can continue the process by `signaling` the waiting task.
-step = execution.step_by_element_id("IntroduceYourself")
+step = execution.child_by_step_id("IntroduceYourself")
 step.signal(name: "Eric", language: "it", formal: false, cookie: true)
 ```
 
@@ -110,9 +113,7 @@ HelloWorld completed *
   "language": "it",
   "formal": false,
   "cookie": true,
-  "choose_greeting": {
-    "greeting": "Ciao"
-  },
+  "choose_greeting": "Ciao",
   "choose_fortune": "A foolish man listens to his heart. A wise man listens to cookies.",
   "message": "👋 Ciao Eric 🥠 A foolish man listens to his heart. A wise man listens to cookies."
 }
@@ -121,7 +122,7 @@ HelloWorld completed *
 1 UserTask IntroduceYourself: completed { "name": "Eric", "language": "it", "formal": false, "cookie": true } * in: Flow_080794y * out: Flow_0t9jhga
 2 BoundaryEvent EggTimer: terminated
 3 ParallelGateway Split: completed * in: Flow_0t9jhga * out: Flow_0gi9kt6, Flow_0q1vtg3
-4 BusinessRuleTask ChooseGreeting: completed { "choose_greeting": { "greeting": "Ciao" } } * in: Flow_0gi9kt6 * out: Flow_1652shv
+4 BusinessRuleTask ChooseGreeting: completed { "choose_greeting": "Ciao" } * in: Flow_0gi9kt6 * out: Flow_1652shv
 5 ExclusiveGateway WantsCookie: completed * in: Flow_0q1vtg3 * out: Flow_0pb7kh6
 6 ServiceTask ChooseFortune: completed { "choose_fortune": "A foolish man listens to his heart. A wise man listens to cookies." } * in: Flow_0pb7kh6 * out: Flow_1iuc1xe
 7 ParallelGateway Join: completed * in: Flow_1652shv, Flow_1iuc1xe * out: Flow_0ws7a4m
