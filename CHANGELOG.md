@@ -434,10 +434,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `DateTime` is. Values inside lists and contexts are converted too. A
   date and time comes out as a `FEEL::DateAndTime` (see the entry on
   FEEL's own values).
-- FEEL: `date + duration("PT1H")` is a date (it was a `TimeWithZone`), and
-  adding years and months to a date or date and time is null when the
-  month has no such day (`date("2020-01-31") + duration("P1M")`; it was
-  February 29). Subtracting a date and a local date and time is null,
+- FEEL: `date + duration("PT1H")` is a date (it was a `TimeWithZone`).
+  Adding years and months to a date or date and time still takes the
+  month's last day when it has no such day
+  (`date("2020-01-31") + duration("P1M")` is February 29), as Camunda
+  does. Subtracting a date and a local date and time is null,
   since a date counts as UTC midnight. A duration times or divided by a
   number keeps its kind; years and months round to whole months.
 - FEEL: `date`, `time` and `date and time` take only strings in the

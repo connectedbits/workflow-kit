@@ -383,10 +383,13 @@ module FEEL
           _(LiteralExpression.new(text: 'duration("P1Y1M") + date("2019-01-29")').evaluate).must_equal Date.new(2020, 2, 29)
         end
 
-        # DMN 1.5 Table 57 builds the result with date(year, month, day).
-        it "should be null when the month has no such day" do
-          _(LiteralExpression.new(text: 'date("2020-01-31") + duration("P1M")').evaluate).must_be_nil
-          _(LiteralExpression.new(text: 'date and time("2020-03-31T10:00:00") - duration("P1M")').evaluate).must_be_nil
+        # DMN 1.5 section 9.4 (XPath's op:add-yearMonthDuration-to-date), as
+        # Camunda: not Table 57's date(year, month, day), which is null.
+        it "should take the month's last day when it has no such day" do
+          _(LiteralExpression.new(text: 'date("2020-01-31") + duration("P1M")').evaluate).must_equal Date.new(2020, 2, 29)
+          _(LiteralExpression.new(text: 'date("2021-01-31") + duration("P1M")').evaluate).must_equal Date.new(2021, 2, 28)
+          _(LiteralExpression.new(text: 'date("2024-02-29") + duration("P1Y")').evaluate).must_equal Date.new(2025, 2, 28)
+          _(LiteralExpression.new(text: 'string(date and time("2020-03-31T10:00:00") - duration("P1M"))').evaluate).must_equal "2020-02-29T10:00:00"
         end
 
         it "should subtract a duration from a date" do

@@ -106,11 +106,19 @@ module FEEL
       end
     end
 
-    # The date the months after a date, on the same day: null if the month
-    # has no such day (DMN 1.5 Table 57).
+    # The date the months after a date, on the same day, or the month's last
+    # if it has no such day: January 31 and a month is February 28 or 29.
+    # DMN 1.5 Table 57 builds the date with date(year, month, day), which
+    # would be null, but section 9.4, "equally normative", gives XPath's
+    # op:add-yearMonthDuration-to-date, which takes the last day, as
+    # Camunda's FEEL does (Java's LocalDate#plus) and BPMN's timers do.
     def add_months(date, months)
       total = (date.year * 12) + date.month - 1 + months
-      date(total.div(12), (total % 12) + 1, date.day)
+      year, month = total.div(12), (total % 12) + 1
+      return nil unless year.abs <= 999_999_999
+
+      last = Date.valid_date?(year, month, 31) ? 31 : (28..30).reverse_each.find { |day| Date.valid_date?(year, month, day) }
+      date(year, month, [date.day, last].min)
     end
   end
 
