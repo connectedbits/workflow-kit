@@ -28,6 +28,7 @@ require "bpmn/definitions"
 
 require "bpmn/message_buffer"
 require "bpmn/timer_schedule"
+require "bpmn/migrations"
 require "bpmn/synchronized"
 require "bpmn/context"
 require "bpmn/lint"

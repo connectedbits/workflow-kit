@@ -123,11 +123,14 @@ module BPMN
     # buffered messages and when each timer start event fires next. A host
     # that builds a context per call gives it back with restore_state.
     def serialize_state
-      Clock.as_json({ "messages" => message_buffer.as_json, "timers" => timer_schedule.as_json }).to_json
+      Clock.as_json({ "version" => 1, "messages" => message_buffer.as_json, "timers" => timer_schedule.as_json }).to_json
     end
 
     def restore_state(state)
       state = JSON.parse(state) if state.is_a?(String)
+      version = state.fetch("version", 1)
+      raise ExecutionError, "The context state is version #{version}, newer than this engine reads (1): upgrade the bpmn gem." if version > 1
+
       @message_buffer = MessageBuffer.from_json(state["messages"])
       @timer_schedule = TimerSchedule.from_json(state["timers"])
       self

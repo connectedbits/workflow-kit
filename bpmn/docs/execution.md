@@ -138,6 +138,17 @@ types: see [Usage](../README.md#usage)), its timers. Give the services and
 time zone again, or set them in `BPMN.config`; `BPMN.restore` reads a
 state as text or parsed, and leaves the one it's given as it was.
 
+A saved state names the version of its format (`"version"`). A state
+saved by an older version of the engine is upgraded as it is read, and
+one saved by a newer one is refused. An instance started under older
+rules keeps them, so that the model it was started with still runs as
+written. A state saved by 0.5.0, which has no version, keeps 0.5.0's
+shape for a decision with one output, a hash of it by name
+(`{"greeting" => "Ciao"}`). Its variables come back as 0.5.0 saved
+them, untyped: a date that was saved as text is text.
+
+Don't change the state you save; read it with `BPMN.restore`.
+
 A step is found again by its id in the model, so a model changed under a
 saved instance must keep the ids of the steps instances wait at. One whose
 step is gone raises when restored.

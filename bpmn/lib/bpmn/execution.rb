@@ -10,7 +10,7 @@ module BPMN
     extend Synchronized
 
     attr_accessor :id, :status, :variables, :tokens_in, :tokens_out, :start_event_id, :message_names, :signal_names, :error_names, :escalation_names, :condition, :condition_disarmed, :correlation_key, :loop_counter, :loop_items, :timer_cycles_left, :incident,
-                  :compensated, :compensation_thrower_id
+                  :compensated, :compensation_thrower_id, :legacy
     attr_reader :started_at, :ended_at, :timer_expires_at # their writers read ISO 8601 text
     attr_accessor :step, :parent, :children, :context, :attached_to_id
 
@@ -30,7 +30,7 @@ module BPMN
     # as a model's JSON attribute, which would otherwise be saved emptied.
     def self.deserialize(json, context:)
       attributes = json.is_a?(String) ? JSON.parse(json) : DMN.deep_named(json)
-      Execution.from_json(attributes, context: context)
+      Execution.from_json(Migrations.upgrade(attributes), context: context)
     end
 
     def self.from_json(attributes, context:, parent_step: nil)
@@ -331,6 +331,8 @@ module BPMN
 
     def as_json(_options = {})
       {
+        version:                 (Migrations::VERSION unless parent),
+        legacy:                  (legacy unless parent),
         id:                      id,
         step_id:                 step&.id,
         step_type:               step&.class&.name&.split("::")&.last,
@@ -357,6 +359,12 @@ module BPMN
         compensation_thrower_id: compensation_thrower_id,
         children:                children.map { |child| child.as_json },
       }.reject { |_key, value| nothing?(value) }
+    end
+
+    # True when the instance keeps a rule from before it was upgraded (see
+    # Migrations), as "decision_outputs".
+    def legacy?(rule)
+      Array(root.legacy).include?(rule)
     end
 
     def inspect

@@ -1,0 +1,56 @@
+{
+  "id": "6725uiwc",
+  "step_id": "EmbeddedSubProcessParent",
+  "step_type": "Process",
+  "status": "started",
+  "started_at": "2026-03-07T09:30:15.000-05:00",
+  "variables": {
+    "order_id": 7
+  },
+  "children": [
+    {
+      "id": "f9i1uw5p",
+      "step_id": "StartEmbedded",
+      "step_type": "StartEvent",
+      "status": "completed",
+      "started_at": "2026-03-07T09:30:15.000-05:00",
+      "ended_at": "2026-03-07T09:30:15.000-05:00",
+      "tokens_out": [
+        "Flow_10982gl"
+      ]
+    },
+    {
+      "id": "g3a1uloj",
+      "step_id": "EmbeddedSubProcess",
+      "step_type": "SubProcess",
+      "status": "started",
+      "started_at": "2026-03-07T09:30:15.000-05:00",
+      "tokens_in": [
+        "Flow_10982gl"
+      ],
+      "children": [
+        {
+          "id": "3g3myiqk",
+          "step_id": "StartSub",
+          "step_type": "StartEvent",
+          "status": "completed",
+          "started_at": "2026-03-07T09:30:15.000-05:00",
+          "ended_at": "2026-03-07T09:30:15.000-05:00",
+          "tokens_out": [
+            "Flow_060c06a"
+          ]
+        },
+        {
+          "id": "a1j3boyu",
+          "step_id": "Task",
+          "step_type": "Task",
+          "status": "waiting",
+          "started_at": "2026-03-07T09:30:15.000-05:00",
+          "tokens_in": [
+            "Flow_060c06a"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "3as7v7ak",
+  "step_id": "EventBasedGatewayTest",
+  "step_type": "Process",
+  "status": "started",
+  "started_at": "2026-03-07T09:30:15.000-05:00",
+  "variables": {
+    "order_id": 7,
+    "placed_on": "2026-03-01"
+  },
+  "children": [
+    {
+      "id": "3mekmv8t",
+      "step_id": "Start",
+      "step_type": "StartEvent",
+      "status": "completed",
+      "started_at": "2026-03-07T09:30:15.000-05:00",
+      "ended_at": "2026-03-07T09:30:15.000-05:00",
+      "tokens_out": [
+        "Flow_1xraqte"
+      ]
+    },
+    {
+      "id": "tsymr50n",
+      "step_id": "EventBasedGateway",
+      "step_type": "EventBasedGateway",
+      "status": "completed",
+      "started_at": "2026-03-07T09:30:15.000-05:00",
+      "ended_at": "2026-03-07T09:30:15.000-05:00",
+      "tokens_in": [
+        "Flow_1xraqte"
+      ],
+      "tokens_out": [
+        "Flow_0i5p8xe",
+        "Flow_0gd2twa"
+      ]
+    },
+    {
+      "id": "bopk4tg1",
+      "step_id": "MessageEvent",
+      "step_type": "IntermediateCatchEvent",
+      "status": "waiting",
+      "started_at": "2026-03-07T09:30:15.000-05:00",
+      "tokens_in": [
+        "Flow_0i5p8xe"
+      ],
+      "message_names": [
+        "MessageReceived"
+      ]
+    },
+    {
+      "id": "324d8afe",
+      "step_id": "TimerEvent",
+      "step_type": "IntermediateCatchEvent",
+      "status": "waiting",
+      "started_at": "2026-03-07T09:30:15.000-05:00",
+      "tokens_in": [
+        "Flow_0gd2twa"
+      ],
+      "timer_expires_at": "2026-03-07T09:40:15.000-05:00"
+    }
+  ]
+}

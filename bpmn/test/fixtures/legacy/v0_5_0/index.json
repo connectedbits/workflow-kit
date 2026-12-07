@@ -1,0 +1,58 @@
+{
+  "hello_world_waiting": {
+    "sources": [
+      "hello_world.bpmn",
+      "choose_greeting.dmn"
+    ],
+    "notes": "At IntroduceYourself, with its PT2H boundary timer, and every kind of variable."
+  },
+  "hello_world_decided": {
+    "sources": [
+      "hello_world.bpmn",
+      "choose_greeting.dmn"
+    ],
+    "notes": "At GenerateMessage, after the decision and the service: choose_greeting is the decision's hash."
+  },
+  "message_waiting": {
+    "sources": [
+      "intermediate_catch_event_test.bpmn"
+    ],
+    "notes": "Started from intermediate_catch_event_test.bpmn and left where it waits."
+  },
+  "boundary_waiting": {
+    "sources": [
+      "boundary_event_test.bpmn"
+    ],
+    "notes": "Started from boundary_event_test.bpmn and left where it waits."
+  },
+  "event_based_waiting": {
+    "sources": [
+      "event_based_gateway_test.bpmn"
+    ],
+    "notes": "Started from event_based_gateway_test.bpmn and left where it waits."
+  },
+  "timer_waiting": {
+    "sources": [
+      "timer_event_definition_test.bpmn"
+    ],
+    "notes": "Started from timer_event_definition_test.bpmn and left where it waits."
+  },
+  "error_boundary_waiting": {
+    "sources": [
+      "error_event_definition_test.bpmn"
+    ],
+    "notes": "Started from error_event_definition_test.bpmn and left where it waits."
+  },
+  "parallel_waiting": {
+    "sources": [
+      "parallel_gateway_test.bpmn"
+    ],
+    "notes": "Started from parallel_gateway_test.bpmn and left where it waits."
+  },
+  "sub_process_waiting": {
+    "sources": [
+      "sub_process_test.bpmn"
+    ],
+    "notes": "Waiting inside an embedded subprocess."
+  }
+}

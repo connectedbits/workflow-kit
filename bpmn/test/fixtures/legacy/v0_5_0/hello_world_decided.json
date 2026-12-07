@@ -1,0 +1,180 @@
+{
+  "id": "t3v7ij4t",
+  "step_id": "HelloWorld",
+  "step_type": "Process",
+  "status": "started",
+  "started_at": "2026-03-07T09:30:15.000-05:00",
+  "variables": {
+    "name": "Eric",
+    "language": "it",
+    "formal": false,
+    "cookie": true,
+    "nothing": null,
+    "count": 3,
+    "price": "19.99",
+    "ratio": 0.25,
+    "due_on": "2026-04-01",
+    "due_at": "2026-04-01T17:00:00.000-04:00",
+    "stamped_at": "2026-03-07T14:30:00.000Z",
+    "reminded_at": "2026-03-08T09:00:00.000+01:00",
+    "wait": 7200,
+    "grace": 2629746,
+    "customer": {
+      "id": 42,
+      "tags": [
+        "vip",
+        "net-30"
+      ],
+      "address": {
+        "city": "Rome"
+      }
+    },
+    "items": [
+      {
+        "sku": "A1",
+        "qty": 2
+      },
+      {
+        "sku": "B2",
+        "qty": 1
+      }
+    ],
+    "choose_greeting": {
+      "greeting": "Ciao"
+    },
+    "choose_fortune": "A foolish man listens to his heart. A wise man listens to cookies."
+  },
+  "children": [
+    {
+      "id": "j0nvizig",
+      "step_id": "Start",
+      "step_type": "StartEvent",
+      "status": "completed",
+      "started_at": "2026-03-07T09:30:15.000-05:00",
+      "ended_at": "2026-03-07T09:30:15.000-05:00",
+      "tokens_out": [
+        "Flow_080794y"
+      ]
+    },
+    {
+      "id": "grcpfzg6",
+      "step_id": "IntroduceYourself",
+      "step_type": "UserTask",
+      "status": "completed",
+      "started_at": "2026-03-07T09:30:15.000-05:00",
+      "ended_at": "2026-03-07T09:30:15.000-05:00",
+      "variables": {
+        "name": "Eric",
+        "language": "it",
+        "formal": false,
+        "cookie": true
+      },
+      "tokens_in": [
+        "Flow_080794y"
+      ],
+      "tokens_out": [
+        "Flow_0t9jhga"
+      ]
+    },
+    {
+      "id": "io01kpvl",
+      "step_id": "EggTimer",
+      "step_type": "BoundaryEvent",
+      "attached_to_id": "grcpfzg6",
+      "status": "terminated",
+      "started_at": "2026-03-07T09:30:15.000-05:00",
+      "ended_at": "2026-03-07T09:30:15.000-05:00",
+      "timer_expires_at": "2026-03-07T11:30:15.000-05:00"
+    },
+    {
+      "id": "m0nq5x1r",
+      "step_id": "Split",
+      "step_type": "ParallelGateway",
+      "status": "completed",
+      "started_at": "2026-03-07T09:30:15.000-05:00",
+      "ended_at": "2026-03-07T09:30:15.000-05:00",
+      "tokens_in": [
+        "Flow_0t9jhga"
+      ],
+      "tokens_out": [
+        "Flow_0gi9kt6",
+        "Flow_0q1vtg3"
+      ]
+    },
+    {
+      "id": "x2h5thr6",
+      "step_id": "ChooseGreeting",
+      "step_type": "BusinessRuleTask",
+      "status": "completed",
+      "started_at": "2026-03-07T09:30:15.000-05:00",
+      "ended_at": "2026-03-07T09:30:15.000-05:00",
+      "variables": {
+        "choose_greeting": {
+          "greeting": "Ciao"
+        }
+      },
+      "tokens_in": [
+        "Flow_0gi9kt6"
+      ],
+      "tokens_out": [
+        "Flow_1652shv"
+      ]
+    },
+    {
+      "id": "v2k5fnsb",
+      "step_id": "WantsCookie",
+      "step_type": "ExclusiveGateway",
+      "status": "completed",
+      "started_at": "2026-03-07T09:30:15.000-05:00",
+      "ended_at": "2026-03-07T09:30:15.000-05:00",
+      "tokens_in": [
+        "Flow_0q1vtg3"
+      ],
+      "tokens_out": [
+        "Flow_0pb7kh6"
+      ]
+    },
+    {
+      "id": "3cvm6b2z",
+      "step_id": "ChooseFortune",
+      "step_type": "ServiceTask",
+      "status": "completed",
+      "started_at": "2026-03-07T09:30:15.000-05:00",
+      "ended_at": "2026-03-07T09:30:15.000-05:00",
+      "variables": {
+        "choose_fortune": "A foolish man listens to his heart. A wise man listens to cookies."
+      },
+      "tokens_in": [
+        "Flow_0pb7kh6"
+      ],
+      "tokens_out": [
+        "Flow_1iuc1xe"
+      ]
+    },
+    {
+      "id": "q5d07t0a",
+      "step_id": "Join",
+      "step_type": "ParallelGateway",
+      "status": "completed",
+      "started_at": "2026-03-07T09:30:15.000-05:00",
+      "ended_at": "2026-03-07T09:30:15.000-05:00",
+      "tokens_in": [
+        "Flow_1652shv",
+        "Flow_1iuc1xe"
+      ],
+      "tokens_out": [
+        "Flow_0ws7a4m"
+      ]
+    },
+    {
+      "id": "bowt4fzy",
+      "step_id": "GenerateMessage",
+      "step_type": "ScriptTask",
+      "status": "waiting",
+      "started_at": "2026-03-07T09:30:15.000-05:00",
+      "tokens_in": [
+        "Flow_0ws7a4m"
+      ]
+    }
+  ]
+}

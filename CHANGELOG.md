@@ -10,6 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- BPMN: a saved execution state names the version of its format
+  (`"version": 2`), and so does a context's (`serialize_state`). A state
+  saved by an older engine is upgraded as it is read (`BPMN::Migrations`),
+  and one saved by a newer engine is refused with an
+  `ExecutionError`. A state saved by 0.5.0 restores and runs on: its
+  variables come back as 0.5.0 saved them (untyped), and the instance
+  keeps 0.5.0's hash for a decision with one output, so a model that
+  reads `choose_greeting.greeting` still works. Instances started now
+  get the decision's value. The tests run states saved by 0.5.0 itself
+  (`test/fixtures/legacy`).
 - BPMN: a context has a lock, `Context#synchronize`, that every call
   changing it or its executions holds, so threads sharing one in-memory
   context act one at a time. A timer that fired while a service ran on

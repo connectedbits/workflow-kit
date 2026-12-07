@@ -200,7 +200,24 @@ module BPMN
         execution.raise_incident("#{BPMN.element_name(self)}: no DMN source given has decision #{id.inspect}.", element_id: self.id, decision_id: id)
         return
       end
-      DMN.decide(id, definitions: definitions, variables: execution.visible_variables)
+      value = DMN.decide(id, definitions: definitions, variables: execution.visible_variables)
+      execution.legacy?("decision_outputs") ? outputs_by_name(definitions.decisions.find { |decision| decision.id == id }, value) : value
+    end
+
+    private
+
+    # A single-output table's value as 0.5.0 gave it, a hash of the output
+    # by its name (a dotted one nested), for an instance started then (see
+    # Migrations). A multiple hit policy gives a list of those.
+    def outputs_by_name(decision, value)
+      table = decision&.decision_table
+      return value unless table&.outputs&.one?
+
+      name = table.outputs.first.name.to_s.strip
+      name = decision.variable_name if name.empty?
+      wrap = ->(one) { one.nil? ? nil : name.split(".").reverse.reduce(one) { |inner, key| { key => inner } } }
+      multiple = %i[collect rule_order output_order].include?(table.hit_policy) && !(table.hit_policy == :collect && table.aggregation)
+      multiple && value.is_a?(Array) ? value.map(&wrap) : wrap.call(value)
     end
   end
 end

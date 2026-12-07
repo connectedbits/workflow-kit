@@ -1,0 +1,56 @@
+{
+  "id": "7ig4in7k",
+  "step_id": "BoundaryEventTest",
+  "step_type": "Process",
+  "status": "started",
+  "started_at": "2026-03-07T09:30:15.000-05:00",
+  "variables": {
+    "order_id": 7,
+    "placed_on": "2026-03-01"
+  },
+  "children": [
+    {
+      "id": "1hb1q4pg",
+      "step_id": "Start",
+      "step_type": "StartEvent",
+      "status": "completed",
+      "started_at": "2026-03-07T09:30:15.000-05:00",
+      "ended_at": "2026-03-07T09:30:15.000-05:00",
+      "tokens_out": [
+        "Flow_1emacgx"
+      ]
+    },
+    {
+      "id": "1i61v5ct",
+      "step_id": "HostTask",
+      "step_type": "Task",
+      "status": "waiting",
+      "started_at": "2026-03-07T09:30:15.000-05:00",
+      "tokens_in": [
+        "Flow_1emacgx"
+      ]
+    },
+    {
+      "id": "7dzetg6z",
+      "step_id": "NonInterrupting",
+      "step_type": "BoundaryEvent",
+      "attached_to_id": "1i61v5ct",
+      "status": "waiting",
+      "started_at": "2026-03-07T09:30:15.000-05:00",
+      "message_names": [
+        null
+      ]
+    },
+    {
+      "id": "1g2msp91",
+      "step_id": "Interrupting",
+      "step_type": "BoundaryEvent",
+      "attached_to_id": "1i61v5ct",
+      "status": "waiting",
+      "started_at": "2026-03-07T09:30:15.000-05:00",
+      "message_names": [
+        null
+      ]
+    }
+  ]
+}
