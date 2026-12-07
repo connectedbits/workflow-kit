@@ -150,8 +150,11 @@ module DMN
     def aggregate(results)
       raise EvaluationError, "Decision table #{id} aggregates more than one output" unless outputs.one?
 
-      name = results.first.keys.first
-      values = results.map { |result| result.values.first }
+      # A rule whose output cell is empty gives {}: its value is null, and the
+      # name is another rule's (the decision's, for an unnamed output).
+      output = outputs.first
+      name = (output.name unless output.name.to_s.strip.empty?) || results.filter_map { |result| result.keys.first }.first
+      values = results.map { |result| output_value(result, output) }
       function = { sum: "sum", count: "count", min: "min", max: "max" }.fetch(aggregation)
       { name => FEEL::Builtins.functions.fetch(function).call(values) }
     end

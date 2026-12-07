@@ -141,6 +141,12 @@ module DMN
         _(table("COLLECT", aggregation: "SUM", **numbers).evaluate(n: 0)).must_be_nil
       end
 
+      it "should count a match with an empty output cell, whichever rule it is" do
+        [["", "5"], ["5", ""]].each do |entries|
+          _(table("COLLECT", aggregation: "COUNT", outputs: '<output name="out"/>', entries: entries).evaluate(n: 2)).must_equal({ "out" => 2 })
+        end
+      end
+
       it "should rank compound outputs left to right" do
         outputs = '<output name="x"><outputValues><text>"a", "b"</text></outputValues></output>' \
                   '<output name="y"><outputValues><text>1, 2</text></outputValues></output>'
