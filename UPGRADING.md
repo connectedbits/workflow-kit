@@ -124,15 +124,11 @@ What an instance started under 1.x keeps:
 And where it needs help:
 
 - **Correlation keys.** 1.x ignored a message's correlation key, so a
-  catcher it saved waiting has none. Now a key is checked: a message
-  thrown with a key doesn't reach it, and one thrown without a key does.
-  Until your 1.x instances have moved on, throw with the key, and
-  without it when that reaches nothing:
-
-  ```ruby
-  execution.throw_message("Paid", correlation_key: order.id) ||
-    execution.throw_message("Paid")
-  ```
+  catcher it saved waiting has none. Restored, it gets its key, evaluated
+  in its variables as they are then, and a message must be thrown with
+  that key to reach it, as for a new instance. One whose key can't be
+  evaluated (a variable that's gone) keeps none, and only a message
+  thrown without a key reaches it.
 - **User task dates.** A user task's assignee, candidates and due and
   follow-up dates are now evaluated once, when it activates, and saved.
   One saved waiting by 1.x evaluates them each time they're asked, so

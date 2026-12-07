@@ -90,6 +90,47 @@ module BPMN
       _(execution).must_be :completed?
     end
 
+    describe "a message catcher saved waiting, without the correlation key 0.5.0 didn't check" do
+      let(:keyed) do
+        File.read(File.join(legacy_dir, "intermediate_catch_event_test.bpmn"))
+          .sub('<bpmn:messageEventDefinition id="MessageEventDefinition_0tbqw3z" />', '<bpmn:messageEventDefinition id="MessageEventDefinition_0tbqw3z" messageRef="Paid" />')
+          .sub("</bpmn:process>", '</bpmn:process><bpmn:message id="Paid" name="Paid"><bpmn:extensionElements><zeebe:subscription correlationKey="=order_id" /></bpmn:extensionElements></bpmn:message>')
+      end
+
+      def restore(model, key_expression: nil)
+        state = JSON.parse(File.read(File.join(legacy_dir, "message_waiting.json")))
+        state["children"].each { |child| child["message_names"] = ["Paid"] if child["step_id"] == "Catch" }
+        BPMN.restore([key_expression ? model.sub("=order_id", key_expression) : model], execution_state: state)
+      end
+
+      it "should get its key when restored, so a message with the key reaches it" do
+        execution = restore(keyed)
+        _(execution.child_by_step_id("Catch").correlation_key).must_equal "7"
+        _(execution.throw_message("Paid")).must_be_nil
+        _(execution.throw_message("Paid", correlation_key: 8)).must_be_nil
+        _(execution.throw_message("Paid", correlation_key: 7)).wont_be_nil
+        _(execution).must_be :completed?
+      end
+
+      it "should keep it once saved again" do
+        saved = restore(keyed).serialize
+        _(BPMN.restore([keyed], execution_state: saved).child_by_step_id("Catch").correlation_key).must_equal "7"
+      end
+
+      it "should be left without one when its key can't be evaluated, for a message without a key" do
+        execution = restore(keyed, key_expression: "=missing.id")
+        _(execution.child_by_step_id("Catch").correlation_key).must_be_nil
+        _(execution.throw_message("Paid")).wont_be_nil
+      end
+
+      it "should be left without one when evaluating its key raises, as in strict mode" do
+        FEEL.config.strict = true
+        _(restore(keyed, key_expression: "=missing").child_by_step_id("Catch").correlation_key).must_be_nil
+      ensure
+        FEEL.config.strict = false
+      end
+    end
+
     it "should start new instances under today's rules" do
       sources = [fixture_source("hello_world.bpmn"), fixture_source("choose_greeting.dmn")]
       execution = BPMN.new(sources).start

@@ -33,7 +33,10 @@ module BPMN
     # as a model's JSON attribute, which would otherwise be saved emptied.
     def self.deserialize(json, context:)
       attributes = json.is_a?(String) ? JSON.parse(json) : DMN.deep_named(json)
-      Execution.from_json(Migrations.upgrade(attributes), context: context)
+      unversioned = !attributes.key?("version")
+      Execution.from_json(Migrations.upgrade(attributes), context: context).tap do |execution|
+        Migrations.key_message_catchers(execution) if unversioned
+      end
     end
 
     def self.from_json(attributes, context:, parent_step: nil)

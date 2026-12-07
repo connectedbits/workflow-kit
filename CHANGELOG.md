@@ -155,7 +155,9 @@ checklist of what an app has to change.
   `throw_message(name, correlation_key:)` reaches only catchers waiting
   with that key. `Context#throw_message` publishes a message to every
   process started or restored in the context, and returns those it
-  reached.
+  reached. A catcher saved waiting by 1.x, without a key, gets its key
+  when it's restored, evaluated in its variables; one whose key can't be
+  evaluated keeps none, and a message without a key still reaches it.
 - DMN: `DMN.decide(definitions_json:)`, `DMN.definitions_from_json` and
   `Definitions.from_json` take a JSON string as well as a hash, and unwrap
   XmlHasher's whole output, `{ definitions: ... }`, which loaded no
