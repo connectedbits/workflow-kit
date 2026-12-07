@@ -8,7 +8,6 @@ require "set"
 require "feel"
 
 
-require "dmn/configuration"
 require "dmn/xml_parser"
 
 require "dmn/variable"
@@ -131,22 +130,4 @@ module DMN
   def self.elements(json, plural, singular)
     wrap(json[plural] || json[singular])
   end
-
-  # Deprecated: nothing in DMN reads this configuration. FEEL evaluates every
-  # expression, so its settings live in FEEL.config (functions, strict).
-  def self.config
-    warn_config_deprecated
-    @config ||= Configuration.new
-  end
-
-  # Deprecated: see DMN.config.
-  def self.configure
-    warn_config_deprecated
-    yield(@config ||= Configuration.new)
-  end
-
-  def self.warn_config_deprecated
-    warn "DMN.config and DMN.configure are deprecated and have no effect; use FEEL.config instead.", uplevel: 2
-  end
-  private_class_method :warn_config_deprecated
 end

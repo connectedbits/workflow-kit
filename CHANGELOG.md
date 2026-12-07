@@ -367,8 +367,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   passed through comes back with String keys, and a Ruby function given a
   context gets String keys.
 - BPMN: a time is a Ruby `Time` in a TZInfo zone, not a TimeWithZone, and
-  `BPMN.time_zone` gives a `TZInfo::Timezone` (it still takes a Rails zone
-  name, such as "Berlin", when ActiveSupport is loaded). Timers read and add
+  `BPMN.time_zone(name)` gives a `TZInfo::Timezone` for a zone name (a
+  Rails one, such as "Berlin", too, when ActiveSupport is loaded). Timers read and add
   durations as before: years, months and days on the wall clock of the
   zone (or the machine's, for a local time), the rest as time elapsed, with
   fractions (`PT1.5H`, `P0.5D`) as ActiveSupport took them; a time of day
@@ -481,8 +481,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FEEL: invalid expressions raise `FEEL::LiteralExpression::Invalid`, a
   subclass of `FEEL::SyntaxError`.
 - FEEL: `LiteralExpression#present?` and `#blank?` mean "has text".
-- DMN: `DMN.config` and `DMN.configure` are deprecated and warn. They never
-  had any effect; configure functions and strict mode with `FEEL.config`.
 - FEEL: `now()` returns a date and time (a `FEEL::DateAndTime`), as DMN 1.5 Table 82
   says, instead of a `Time`, which FEEL treats as a time of day. Results
   built from it, such as `now() + duration("PT8H")`, are dates and times too,
@@ -515,6 +513,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- DMN: `DMN.config`, `DMN.configure` and `DMN::Configuration`. They never
+  had any effect; configure functions and strict mode with `FEEL.config`.
 - BPMN: methods nothing called, in this repo or in spot-server:
   `Execution#execute_steps`, `#waiting_children` and `#call`,
   `Context#execution_by_step_id`, `Process#elements_by_type`,
