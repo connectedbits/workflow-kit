@@ -2,9 +2,7 @@ name: Ruby CI
 
 on:
   push:
-    branches: [ "main", "1-x-stable" ]
   pull_request:
-    branches: [ "main", "1-x-stable" ]
   workflow_dispatch:
 
 
