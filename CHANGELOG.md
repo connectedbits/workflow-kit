@@ -271,6 +271,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- DMN: a decision table evaluates only what its hit policy needs. A
+  rule stops at its first input entry that isn't true. FIRST stops at
+  the first match; UNIQUE stops at a second match, a violation, without
+  evaluating any outputs; ANY stops at the first match whose outputs
+  differ. PRIORITY, OUTPUT ORDER, RULE ORDER and COLLECT still evaluate
+  every match's outputs. A cell that isn't reached no longer raises for
+  a syntax error or a failing function. `Rule#evaluate`, which gave
+  every input entry's result, is now `Rule#matches?`.
 - BPMN: only an executable process (`isExecutable="true"`) starts, as
   Zeebe deploys only those. `start` without a `process_id` starts the one
   executable process, so a model with a non-executable pool beside it

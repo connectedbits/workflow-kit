@@ -18,11 +18,11 @@ module DMN
       @description = description
     end
 
-    def evaluate(input_values = [], variables = {})
-      [].tap do |test_results|
-        input_entries.each_with_index do |input_entry, index|
-          test_results.push located("input #{index + 1}") { input_entry.test(input_values[index], variables) }
-        end
+    # Whether every input entry is true for its input's value. Stops at the
+    # first that isn't, so the cells after it aren't evaluated.
+    def matches?(input_values = [], variables = {})
+      input_entries.each_with_index.all? do |input_entry, index|
+        located("input #{index + 1}") { input_entry.test(input_values[index], variables) } == true
       end
     end
 

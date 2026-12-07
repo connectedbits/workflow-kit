@@ -54,12 +54,12 @@ module DMN
         input.input_expression.evaluate_feel(variables)
       end
 
-      matches = rules.select { |rule| rule.evaluate(input_values, variables).all?(true) }
-      return default_output(variables, default_output_name) if matches.empty?
-
-      matches = matches.first(1) if hit_policy == :first
-      results = matches.map { |rule| rule.output_value(outputs, variables, default_output_name: default_output_name) }
-      combine(results, variables)
+      # Rules are tested as they are needed, and their outputs evaluated only
+      # for the matches the hit policy gives (see #hit).
+      matches = rules.lazy.select { |rule| rule.matches?(input_values, variables) }
+      output = ->(rule) { rule.output_value(outputs, variables, default_output_name: default_output_name) }
+      found, result = hit(matches, output, variables)
+      found ? result : default_output(variables, default_output_name)
     end
 
     # The table's value as an expression (DMN 1.5 section 10.3.2.10): a
@@ -88,11 +88,35 @@ module DMN
 
     private
 
+    # Whether any rule matched, and the table's result from the matches (a
+    # lazy enumerator) and a rule's outputs (`output`). It goes no further
+    # than its policy needs: FIRST stops at the first match; UNIQUE at a
+    # second, a violation, which has no result and needs no outputs; ANY at
+    # the first match whose outputs differ from the others'. The rest need
+    # every match's outputs.
+    def hit(matches, output, variables)
+      case hit_policy
+      when :first
+        rule = matches.first
+        [!rule.nil?, rule && output.call(rule)]
+      when :unique
+        found = matches.first(2)
+        [found.any?, (output.call(found.first) if found.one?)]
+      when :any
+        results = []
+        matches.each do |rule|
+          results << output.call(rule)
+          return [true, nil] unless results.uniq.one?
+        end
+        [results.any?, results.first]
+      else
+        results = matches.map(&output).to_a
+        [results.any?, (combine(results, variables) if results.any?)]
+      end
+    end
+
     def combine(results, variables)
       case hit_policy
-      when :unique       then results.first if results.one?
-      when :first        then results.first
-      when :any          then results.first if results.uniq.one?
       when :priority     then by_priority(results, variables).first
       when :output_order then by_priority(results, variables)
       when :rule_order   then results

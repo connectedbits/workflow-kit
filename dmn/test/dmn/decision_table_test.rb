@@ -64,6 +64,54 @@ module DMN
         _(error.message).must_include 'Output "price.amount" of rule nil nests in "price"'
       end
 
+      describe "evaluating only what its policy needs" do
+        # The outputs evaluated, in order: each rule's output calls `seen`.
+        def seen(hit_policy, n, entries: ['seen("a")', 'seen("c")', 'seen("b")'])
+          log = []
+          result = table(hit_policy, entries: entries).evaluate(n: n, seen: ->(value) { log << value && value })
+          [result, log]
+        end
+
+        it "should evaluate the first match's outputs alone with FIRST" do
+          _(seen("FIRST", 3)).must_equal [{ "out" => "a" }, ["a"]]
+        end
+
+        it "should stop at a second match with UNIQUE, a violation, evaluating no outputs" do
+          _(seen("UNIQUE", 3)).must_equal [nil, []]
+          _(seen("UNIQUE", 1)).must_equal [{ "out" => "a" }, ["a"]]
+        end
+
+        it "should stop at the first output that differs with ANY" do
+          _(seen("ANY", 3)).must_equal [nil, %w[a c]]
+          _(seen("ANY", 3, entries: ['seen("a")', 'seen("a")', 'seen("a")'])).must_equal [{ "out" => "a" }, %w[a a a]]
+        end
+
+        it "should evaluate every match's outputs where it ranks or gathers them" do
+          _(seen("PRIORITY", 3)).must_equal [{ "out" => "a" }, %w[a c b]]
+          _(seen("COLLECT", 2)).must_equal [[{ "out" => "a" }, { "out" => "c" }], %w[a c]]
+        end
+
+        it "should stop testing a rule at its first input entry that isn't true" do
+          log = []
+          xml = <<~XML
+            <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="d" name="d" namespace="n">
+              <decision id="t" name="t">
+                <decisionTable hitPolicy="COLLECT">
+                  <input><inputExpression><text>a</text></inputExpression></input>
+                  <input><inputExpression><text>b</text></inputExpression></input>
+                  <output name="out"/>
+                  <rule><inputEntry><text>1</text></inputEntry><inputEntry><text>seen(1)</text></inputEntry><outputEntry><text>"one"</text></outputEntry></rule>
+                  <rule><inputEntry><text>2</text></inputEntry><inputEntry><text>seen(2)</text></inputEntry><outputEntry><text>"two"</text></outputEntry></rule>
+                </decisionTable>
+              </decision>
+            </definitions>
+          XML
+          table = Definitions.from_xml(xml).decisions.first.decision_table
+          _(table.evaluate(a: 2, b: 2, seen: ->(value) { log << value && value })).must_equal [{ "out" => "two" }]
+          _(log).must_equal [2]
+        end
+      end
+
       it "should take the first match by rule order with FIRST" do
         _(table("FIRST").evaluate(n: 3)).must_equal({ "out" => "a" })
       end
