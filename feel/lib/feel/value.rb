@@ -27,14 +27,14 @@ module FEEL
       end
     end
 
-    # A value from Ruby, also inside lists and contexts: a Float or Rational
-    # is a decimal as arithmetic leaves it (see Number.result), NaN and
+    # A value from Ruby, also inside lists and contexts: a Float, Rational
+    # or BigDecimal is a decimal as arithmetic leaves it (see Number.result), NaN and
     # infinity null; a Ruby range is a FEEL::Range, a proc a function, and a
     # Ruby Time, DateTime, TimeWithZone or ActiveSupport::Duration a FEEL
     # temporal value, the duration of the kind its parts make.
     def from_ruby(value)
       case value
-      when Float, Rational then Number.result(value)
+      when Float, Rational, BigDecimal then Number.result(value)
       when Proc then function_from_ruby(value)
       when ::Range then FEEL::Range.from_ruby(value).map_endpoints { |endpoint| from_ruby(endpoint) }
       when Hash # a context's names are Strings

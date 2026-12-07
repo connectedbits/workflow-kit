@@ -15,6 +15,11 @@ module FEEL
     # the digits before the decimal point, so 6145 at most.
     MAX_EXPONENT = 6145
 
+    # Nor any nearer zero than 1E-6176 (exponent -6175): smaller ones
+    # underflow to zero, as in decimal128, rather than making BigDecimal
+    # add a billion digits to 1 for 1e-999999999 + 1.
+    MIN_EXPONENT = -6175
+
     # 10**34: an Integer this big has more digits than decimal128 keeps.
     INTEGER_LIMIT = 10**PRECISION
 
@@ -40,7 +45,7 @@ module FEEL
 
       number = BigDecimal(number) if number.is_a?(Integer)
       return unless number.finite?
-      return 0 if number.zero?
+      return 0 if number.zero? || number.exponent < MIN_EXPONENT
 
       number = number.round(PRECISION - number.exponent, :half_even)
       return if number.exponent > MAX_EXPONENT

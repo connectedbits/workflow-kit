@@ -521,6 +521,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- FEEL: a number nearer zero than decimal128 holds (1E-6176) is zero, as
+  in decimal128. `1e-999999999 + 1` made BigDecimal add a billion digits:
+  85 ms and 47 MB each. A BigDecimal given as a variable is rounded to 34
+  digits, as a Float already was.
 - BPMN: a step no longer searches its siblings for a boundary event's
   host when it has none. As an instance's history grew, every step cost
   more: a loop of 400 steps took 24 s, and now takes 0.2 s.

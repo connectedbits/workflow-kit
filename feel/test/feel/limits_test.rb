@@ -15,6 +15,16 @@ module FEEL
       FEEL.config.regexp_timeout = 1.0
     end
 
+    it "should take a number nearer zero than decimal128 holds as zero, at once" do
+      started = ::Process.clock_gettime(::Process::CLOCK_MONOTONIC)
+      _(FEEL.evaluate("count(for i in 1..200 return 1e-999999999 + i)")).must_equal 200
+      _(FEEL.evaluate('number("1e-999999999") + 1')).must_equal 1
+      _(FEEL.evaluate("x + 1", variables: { x: BigDecimal("1e-999999999") })).must_equal 1
+      _(::Process.clock_gettime(::Process::CLOCK_MONOTONIC) - started).must_be :<, 1 # 17 s, adding a billion digits
+      _(LiteralExpression.new(text: "1e-6176 * 10").evaluate_feel).must_equal BigDecimal("1e-6175")
+      _(FEEL.evaluate("1e-6177")).must_equal 0
+    end
+
     it "should stop a regular expression that takes too long to match" do
       skip "Regexp timeouts need Ruby 3.2" unless defined?(Regexp::TimeoutError)
       FEEL.config.regexp_timeout = 0.1
