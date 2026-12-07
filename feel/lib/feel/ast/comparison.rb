@@ -174,9 +174,12 @@ module FEEL
     def self.invoke(function, name, params, named, context)
       return nil unless function.respond_to?(:call)
 
-      return named.call(function, Parameters.signatures(name, function), context, name) if named
-
-      function.call(*(params ? params.map { |param| param.eval(context) } : []))
+      result = if named
+        named.call(function, Parameters.signatures(name, function), context, name)
+      else
+        function.call(*(params ? params.map { |param| param.eval(context) } : []))
+      end
+      Limits.sized(result)
     end
 
     # `e instance of t` (DMN 1.5 grammar rule 51; Table 61). A type that

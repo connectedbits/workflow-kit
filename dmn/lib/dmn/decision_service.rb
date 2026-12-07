@@ -27,8 +27,8 @@ module DMN
 
     # `input_data_namespaces` gives, for each input data, the namespace of
     # the model it belongs to when that's an imported one, otherwise nil.
-    def initialize(id:, name:, type_ref: nil, output_decision_ids: [], encapsulated_decision_ids: [], input_decision_ids: [], input_data_ids: [],
-                   input_data_namespaces: [])
+    def initialize(id:, name:, type_ref: nil, output_decision_ids: [], encapsulated_decision_ids: [], input_decision_ids: [],
+      input_data_ids: [], input_data_namespaces: [])
       @id = id
       @name = name
       @type_ref = type_ref

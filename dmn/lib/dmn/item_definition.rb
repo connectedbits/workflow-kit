@@ -110,8 +110,8 @@ module DMN
       definition = @definitions[type_ref.to_s]
       return definition.function_output_type_ref if definition&.function_item?
 
-      each_import(type_ref.to_s) { |local, types| return types.function_output(local) }
-      nil
+      local, types = each_import(type_ref.to_s).first # the first import that knows it
+      types&.function_output(local)
     end
 
     def inspect
@@ -134,6 +134,8 @@ module DMN
     # model's types: without the import's prefix, or as it is for an import
     # without a name.
     def each_import(name)
+      return enum_for(:each_import, name) unless block_given?
+
       @imports.each do |import_name, types|
         local = import_name.to_s.strip.empty? ? name : (name.delete_prefix("#{import_name}.") if name.start_with?("#{import_name}."))
         yield local, types if local

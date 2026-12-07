@@ -50,6 +50,18 @@ module BPMN
       end
     end
 
+    it "should fire timers by the clock FEEL is given" do
+      now = Time.utc(2026, 12, 6, 9)
+      FEEL.config.clock = -> { now }
+      execution = start(review)
+      _(execution.next_timer_expires_at).must_equal Time.utc(2026, 12, 6, 10)
+      now = Time.utc(2026, 12, 6, 10)
+      execution.check_expired_timers
+      _(execution.child_by_step_id("Late")).must_be :completed?
+    ensure
+      FEEL.config.clock = nil
+    end
+
     it "should list nothing once it has ended" do
       execution = start(review)
       execution.child_by_step_id("Review").signal

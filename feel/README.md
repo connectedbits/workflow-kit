@@ -94,6 +94,14 @@ expression.validate! # raises FEEL::LiteralExpression::Invalid, with the reason,
 expression.evaluate(price: 2, quantity: 3) # => 6
 ```
 
+`now()` and `today()` read the system clock (`Time.current` with
+ActiveSupport), or one you give, for tests or a simulation:
+
+```ruby
+FEEL.config.clock = -> { Time.utc(2030, 1, 2) }
+FEEL.evaluate("today()") # => Wed, 02 Jan 2030
+```
+
 ### Performance and limits
 
 Parsing is most of what evaluating costs (around a millisecond, against
@@ -108,11 +116,12 @@ each evaluation is bounded, generously:
 ```ruby
 FEEL.config.max_steps = 1_000_000 # items of for, filters, some/every and ranges, and function calls; about a second
 FEEL.config.max_length = 100_000  # characters of expression text
+FEEL.config.max_size = 10_000_000 # characters of text, or items of a list, a value may have
 FEEL.evaluate("for x in 1..1000000000 return x")
 # => raises FEEL::EvaluationError, "The expression took more than 1000000 steps (FEEL.config.max_steps)."
 ```
 
-Set either to `nil` for no limit. An expression nested too deeply for
+Set any to `nil` for no limit. An expression nested too deeply for
 Ruby's stack (around 30 brackets deep) raises `FEEL::SyntaxError`, and
 recursion too deep `FEEL::EvaluationError`, rather than `SystemStackError`.
 

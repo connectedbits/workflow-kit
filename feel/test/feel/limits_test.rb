@@ -9,7 +9,17 @@ module FEEL
     after do
       FEEL.config.max_steps = 1_000_000
       FEEL.config.max_length = 100_000
+      FEEL.config.max_size = 10_000_000
       FEEL.config.parse_cache_size = 1_000
+      FEEL.config.clock = nil
+    end
+
+    it "should read the time from the clock it's given" do
+      FEEL.config.clock = -> { Time.utc(2030, 1, 2, 3, 4, 5) }
+      _(FEEL.evaluate("today()")).must_equal Date.new(2030, 1, 2)
+      _(FEEL.evaluate("string(now())")).must_equal "2030-01-02T03:04:05Z"
+      FEEL.config.clock = nil
+      _(FEEL.evaluate("today()").year).must_be :<, 2030 # the system clock again
     end
 
     describe "the parse cache" do
@@ -38,6 +48,15 @@ module FEEL
         Parser::CACHE.rehash
         _(Parser.parse("1 + 10")).wont_be_same_as tree
         _(Parser.parse("1 + 1")).must_be_same_as tree
+      end
+
+      it "should freeze a tree, so no evaluation can change what others share" do
+        tree = Parser.parse('for x in [1, 2] return {a: x, b: "c"}')
+        _(tree).must_be :frozen?
+        _(tree.iterators).must_be :frozen?
+        _(tree.iterators.first.first).must_be :frozen?
+        _ { tree.instance_variable_set(:@return_expr, nil) }.must_raise FrozenError
+        _(FEEL.evaluate('for x in [1, 2] return {a: x, b: "c"}')).must_equal [{ "a" => 1, "b" => "c" }, { "a" => 2, "b" => "c" }]
       end
 
       it "should give a failure again, with where it is" do
@@ -113,6 +132,21 @@ module FEEL
         error = _ { FEEL.evaluate("(" * 200 + "1" + ")" * 200) }.must_raise SyntaxError
         _(error.message).must_match(/nests too deeply to parse/)
         _(FEEL.evaluate((1..300).map { |i| "if x = #{i} then #{i} else " }.join + "0", variables: { x: 300 })).must_equal 300
+      end
+
+      it "should stop text or a list from growing past max_size" do
+        doubling = ("b".."z").each_with_index.map { |name, index| ", #{name}: #{("a".."y").to_a[index]} + #{("a".."y").to_a[index]}" }.join
+        error = _ { FEEL.evaluate("string length({a: \"xxxxxxxxxx\"#{doubling}}.z)") }.must_raise EvaluationError
+        _(error.message).must_equal "The expression made a value of 10485760 characters, more than FEEL.config.max_size (10000000)."
+
+        FEEL.config.max_size = 5
+        _(FEEL.evaluate('"ab" + "cde"')).must_equal "abcde"
+        _ { FEEL.evaluate('"ab" + "cdef"') }.must_raise EvaluationError
+        _ { FEEL.evaluate('string join(["ab", "cdef"])') }.must_raise EvaluationError
+        _ { FEEL.evaluate("concatenate([1, 2, 3], [4, 5, 6])") }.must_raise EvaluationError
+        _ { FEEL.evaluate("f()", variables: { f: -> { "too long" } }) }.must_raise EvaluationError
+        FEEL.config.max_size = nil
+        _(FEEL.evaluate('"ab" + "cdef"')).must_equal "abcdef"
       end
 
       it "should make recursion too deep an error FEEL raises" do

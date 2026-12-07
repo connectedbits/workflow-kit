@@ -93,6 +93,30 @@ execution.completed?   # and waiting?, terminated?, ended?
 execution.variables    # the process's; a step's own are on its execution
 ```
 
+### Values from a form
+
+The engine takes values as they are: it doesn't guess that the text
+`"true"` is a boolean, or `"19.99"` a number. A Rails form submits only
+text, and FEEL compares by type, so `approved = true` is null for
+`"true"`, and a gateway that tests it takes no flow. Convert values to
+the types the model expects before signalling. Rails' own types do it as
+Rails would for a model's attributes:
+
+```ruby
+form = params.require(:review).permit(:approved, :amount, :due_on)
+execution.child_by_step_id("Review").signal(
+  approved: ActiveModel::Type::Boolean.new.cast(form[:approved]), # "1", "true", "on" => true
+  amount:   ActiveModel::Type::Decimal.new.cast(form[:amount]),   # "19.99" => BigDecimal
+  due_on:   ActiveModel::Type::Date.new.cast(form[:due_on]),      # "2026-12-24" => Date
+)
+```
+
+For many fields, a form object with `ActiveModel::Attributes`
+(`attribute :approved, :boolean`) does the same, and its `attributes`
+are the variables. Permitted `ActionController::Parameters` are taken as
+their hash; unpermitted ones raise `ActionController::UnfilteredParameters`,
+as strong parameters mean them to.
+
 ## Messages, signals and errors
 
 From outside, an instance is told things by name:
@@ -192,6 +216,13 @@ events, and the context-wide calls.
 
 The engine reads the time as `Time.current` (with ActiveSupport) or
 `Time.now`, so ActiveSupport's `travel_to`, or Timecop, sets it in tests.
+To give it a clock of your own, as for a simulation or an app without
+ActiveSupport, set `FEEL.config.clock`, which FEEL's `now()` reads too:
+
+```ruby
+FEEL.config.clock = -> { simulation.time } # a Time
+```
+
 Dates and times without a zone, cron expressions, and the days a duration
 adds are in the context's time zone: `BPMN.new(sources, time_zone:)`, or
 `BPMN.config.time_zone` for every context, UTC unless set. A Rails app

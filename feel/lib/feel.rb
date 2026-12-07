@@ -35,9 +35,13 @@ module FEEL
   # cannot contain the colon, so it is never a variable.
   TYPES = "feel:types"
 
-  # The time now: ActiveSupport's Time.current, in the app's Time.zone, when
-  # the app has it.
+  # The time now: FEEL.config.clock's, when one is set; otherwise
+  # ActiveSupport's Time.current, in the app's Time.zone, when the app has
+  # it, or Time.now. DMN and BPMN read it too.
   def self.now
+    clock = config.clock
+    return clock.call if clock
+
     ::Time.respond_to?(:current) ? ::Time.current : ::Time.now
   end
 end

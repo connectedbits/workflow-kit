@@ -19,7 +19,7 @@ module FEEL
       def add(left, right)
         case [type_of(left), type_of(right)]
         when [:number, :number] then Number.add(left, right)
-        when [:string, :string] then left + right
+        when [:string, :string] then Limits.size(left.length + right.length, "characters") && left + right
         when [:duration, :duration] then combine(left, right) { |a, b| Number.add(a, b) }
         when [:date, :duration], [:date_and_time, :duration], [:time, :duration] then shift(left, right)
         when [:duration, :date], [:duration, :date_and_time], [:duration, :time] then shift(right, left)

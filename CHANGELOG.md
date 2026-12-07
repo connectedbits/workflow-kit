@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- FEEL: `FEEL.config.max_size` (10,000,000) bounds the text or list a
+  value may grow to, by `+` or a function, so an expression that doubles
+  a string can't take the memory; past it, `FEEL::EvaluationError`.
+- FEEL: `FEEL.config.clock`, what `now()` and `today()` read, and BPMN's
+  timers and timestamps: anything answering `call` with a Time. Unset,
+  it's the system clock, as before.
+- FEEL: parsed expressions are frozen, so the one tree evaluations and
+  threads share can't be changed by any of them.
 - FEEL: parsed expressions are kept, the last 1,000 used, shared by every
   thread (`FEEL.config.parse_cache_size`): evaluating text seen before
   doesn't parse it again. A one-off `FEEL.evaluate` went from 1.25 ms to

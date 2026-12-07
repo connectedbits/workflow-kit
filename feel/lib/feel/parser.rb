@@ -532,7 +532,7 @@ module FEEL
       # they changed it, and file the tree under the wrong text.
       text = expression.frozen? ? expression : expression.dup.freeze
       result = cached([atom.object_id, text]) do
-        FEELTransform.new.apply(atom.parse(expression))
+        freeze_tree(FEELTransform.new.apply(atom.parse(expression)))
       rescue Parslet::ParseFailed
         failure(atom, expression)
       rescue SystemStackError
@@ -566,6 +566,28 @@ module FEEL
       value
     end
     private_class_method :cached
+
+    # Freezes a tree, its nodes and what they hold, so that one tree can
+    # serve every evaluation and thread: a node that tried to keep something
+    # while evaluating would raise FrozenError at once, rather than race.
+    # Values that aren't the tree's own (a number, a date) are left as they
+    # are.
+    def self.freeze_tree(value)
+      case value
+      when AST::Node
+        value.instance_variables.each { |name| freeze_tree(value.instance_variable_get(name)) }
+      when Array
+        value.each { |item| freeze_tree(item) }
+      when Hash
+        value.each { |key, item| freeze_tree(key) && freeze_tree(item) }
+      when String
+        nil
+      else
+        return value
+      end
+      value.freeze
+    end
+    private_class_method :freeze_tree
 
     def self.clear_cache
       CACHE_LOCK.synchronize { CACHE.clear }

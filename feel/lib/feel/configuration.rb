@@ -19,9 +19,16 @@ module FEEL
     # a worker (see Limits); nil for none. `max_steps` is per evaluation:
     # each item of a `for`, a filter, `some`/`every` or a range, and each
     # function call, is a step; a million take about a second. `max_length`
-    # is the longest text parsed, in characters. Raise EvaluationError and
-    # SyntaxError.
-    attr_accessor :max_steps, :max_length
+    # is the longest text parsed, in characters. `max_size` is the longest
+    # text (in characters) or list (in items) an expression may make, as by
+    # `+` or a function. Raise SyntaxError for max_length, EvaluationError
+    # for the others.
+    attr_accessor :max_steps, :max_length, :max_size
+
+    # What `now()` and `today()` read, and BPMN's timers: anything that
+    # answers `call` with a Time (`-> { simulated_time }`). nil, the
+    # default, is the system clock (ActiveSupport's Time.current, with it).
+    attr_accessor :clock
 
     def initialize
       @functions = {}
@@ -30,6 +37,7 @@ module FEEL
       @parse_cache_size = 1_000
       @max_steps = 1_000_000
       @max_length = 100_000
+      @max_size = 10_000_000
     end
 
     def ruby_values=(kind)

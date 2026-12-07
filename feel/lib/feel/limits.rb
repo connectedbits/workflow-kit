@@ -32,6 +32,25 @@ module FEEL
       Thread.current[KEY] = check(count)
     end
 
+    # The value, unless it is text or a list longer than
+    # FEEL.config.max_size, which raises.
+    def sized(value)
+      case value
+      when String then size(value.length, "characters")
+      when Array then size(value.size, "items")
+      end
+      value
+    end
+
+    # Raises if a value of `length` would be longer than FEEL.config.max_size:
+    # for one about to be made. True otherwise.
+    def size(length, unit)
+      max = FEEL.config.max_size
+      raise EvaluationError, "The expression made a value of #{length} #{unit}, more than FEEL.config.max_size (#{max})." if max && length > max
+
+      true
+    end
+
     # Raises if `count` more steps would be too many, without taking them:
     # for a list about to be made, whose items count as they are used.
     def check(count)
