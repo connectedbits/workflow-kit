@@ -552,6 +552,9 @@ checklist of what an app has to change.
 
 ### Fixed
 
+- BPMN: an expression with space before its `=`, as a condition written
+  over several lines in the XML, is FEEL; it was read as static text, so
+  such a condition was never true.
 - DMN: ANY compares its matches' outputs as FEEL does, so the same
   instant in two offsets, or 1 and 1.0, agree; they disagreed, and the
   result was null.

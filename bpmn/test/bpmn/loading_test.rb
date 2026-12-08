@@ -165,6 +165,12 @@ module BPMN
     end
 
     describe "a FEEL expression that doesn't parse" do
+      it "should run a condition with space before its =, as loading checked it" do
+        xml = gateway.sub('=action = "ok"', "\n          =action = \"ok\"\n        ")
+        execution = BPMN.new(xml).start(variables: { action: "ok" })
+        _(execution.child_by_step_id("EndOK")).wont_be_nil
+      end
+
       it "should be refused at load, naming where it is, rather than once a step reaches it" do
         error = _ { BPMN.new(gateway.sub('=action = "ok"', '=action = = "ok"')) }.must_raise InvalidDefinitions
         _(error.message).must_match(/\ASequenceFlow FlowOK: its condition expression "=action = = \\"ok\\"" isn't valid FEEL \(.*line 1, column \d+/)

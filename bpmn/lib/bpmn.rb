@@ -85,11 +85,14 @@ module BPMN
     return nil if expression.nil?
     return expression unless feel?(expression)
 
-    DMN.evaluate(expression.delete_prefix("="), variables: variables)
+    DMN.evaluate(expression.strip.delete_prefix("="), variables: variables)
   end
 
+  # Whether text is FEEL: "=" and the expression. Space before the "=", as
+  # in an XML element written over several lines, doesn't count, so what
+  # loading checks as FEEL is what runs as FEEL.
   def self.feel?(expression)
-    expression.to_s.start_with?("=")
+    expression.to_s.strip.start_with?("=")
   end
 
   # The TZInfo zone for a name, such as "Europe/Berlin", or nil (see

@@ -100,7 +100,7 @@ module BPMN
         end
       when Array then node.each { |item| check_expressions(item, key, owner, extension) }
       when String
-        return unless BPMN.feel?(node.strip)
+        return unless BPMN.feel?(node)
 
         begin
           FEEL::LiteralExpression.new(text: node.strip.delete_prefix("=")).validate!

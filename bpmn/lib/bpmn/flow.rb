@@ -46,7 +46,7 @@ module BPMN
     # Zeebe: anything else, as a Camunda 7 `${...}`, would be static text,
     # never true.
     def check_condition
-      return if condition.nil? || condition.to_s.strip.start_with?("=")
+      return if condition.nil? || BPMN.feel?(condition)
 
       hint = condition.to_s.match?(/[$#]\{/) ? " Camunda 7's ${...} expressions aren't read: write FEEL, as =amount > 100." : ""
       raise InvalidDefinitions, "#{BPMN.element_name(self)}: its condition #{condition.inspect} isn't a FEEL expression (=...).#{hint}"
