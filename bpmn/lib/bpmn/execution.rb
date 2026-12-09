@@ -222,14 +222,16 @@ module BPMN
     end
 
     # Runs each automated task waiting here or below, once; one with an
-    # incident waits for resolve_incident.
+    # incident waits for resolve_incident, and one an earlier task's error
+    # ended is passed over.
     def run_automated_tasks
-      waiting_automated_tasks.reject(&:incident?).each { |child| child.run }
+      waiting_automated_tasks.reject(&:incident?).each { |child| child.run if child.waiting? }
     end
 
     # Runs an automated step. A service that raises is tried again, up to
     # its task's retries (Zeebe's default, 3, tries in all), then raises an
-    # incident, as Zeebe does when a job's retries run out.
+    # incident, as Zeebe does when a job's retries run out. One that raises
+    # ServiceError throws its BPMN error instead, at once (see ServiceError).
     def run
       return unless step.automated?
 
@@ -237,6 +239,9 @@ module BPMN
       begin
         attempts += 1
         result = step.run(self)
+      rescue ServiceError => e
+        throw_error(e.code, message: e.message, variables: e.variables)
+        return incident? ? wait : nil
       rescue StandardError => e
         retry if attempts < step.attempts
         raise_incident("#{BPMN.element_name(step)}: #{e.class}: #{e.message}", element_id: step.id, error_class: e.class.name, attempts: attempts)
@@ -461,6 +466,26 @@ module BPMN
       when String     then value.strip.empty?
       else                 value.respond_to?(:empty?) && value.empty?
       end
+    end
+  end
+
+  # Raised by a service to throw a BPMN error, as a Zeebe job worker's
+  # throw error command does:
+  #
+  #   raise BPMN::ServiceError.new("card-declined", "Insufficient funds", variables: { reason: "funds" })
+  #
+  # The error goes by its code to the nearest catcher around the task (see
+  # Execution#throw_error), which ends the task; the variables go to the
+  # catch event, for its output mappings. It isn't retried. One nothing
+  # catches raises an incident on the task, with the message, and
+  # resolve_incident runs the service again.
+  class ServiceError < StandardError
+    attr_reader :code, :variables
+
+    def initialize(code, message = nil, variables: {})
+      @code = code.to_s
+      @variables = variables
+      super(message || @code)
     end
   end
 

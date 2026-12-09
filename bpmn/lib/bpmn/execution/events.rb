@@ -35,13 +35,17 @@ module BPMN
       # An error, by its errorCode as Zeebe throws it (or its name), goes to the boundary event on this execution or on the nearest
       # activity around it that catches it (see #catcher_for). An interrupting
       # one ends that activity, and with it the thrower. An error nothing
-      # catches raises an incident here, as in Zeebe.
-      def throw_error(error_name, variables: {})
+      # catches raises an incident here, as in Zeebe, with its message if
+      # it was given one.
+      def throw_error(error_name, message: nil, variables: {})
         catcher = catcher_for(error_name) { |step| step.error_event_definitions.flat_map(&:caught) }
         if catcher
           catcher.signal(variables)
         else
-          raise_incident("Error #{error_name.inspect} was thrown, but nothing catches it.", error_name: error_name)
+          because = " (#{message})" if message && message != error_name
+          details = { error_name: error_name }
+          details[:error_message] = message if message
+          raise_incident("Error #{error_name.inspect}#{because} was thrown, but nothing catches it.", **details)
         end
         context.notify_listener(:error_thrown, execution: self, error_name: error_name)
       end

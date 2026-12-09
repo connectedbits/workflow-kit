@@ -140,7 +140,7 @@ From outside, an instance is told things by name:
 ```ruby
 execution.throw_message("Order Paid", correlation_key: order.id, variables: { amount: 30 })
 execution.throw_signal("Recall")
-execution.child_by_step_id("Charge").throw_error("card-declined") # by errorCode, as a Zeebe worker throws it
+execution.child_by_step_id("Charge").throw_error("card-declined", message: "Insufficient funds") # by errorCode, as a Zeebe worker throws it
 ```
 
 A message thrown before anything waits for it is lost, unless it is given a

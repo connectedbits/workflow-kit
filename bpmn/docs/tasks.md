@@ -36,7 +36,9 @@ This task represents work done by a service: one registered for its task type
 (`BPMN.config.services`, or `BPMN.new(sources, services:)`), called with the
 task's variables and headers. With none registered it waits for a worker
 outside the engine to signal it. A service that raises is retried up to the
-task's `retries`, then raises an incident. See the README's "Service tasks".
+task's `retries`, then raises an incident; one that raises
+`BPMN::ServiceError` throws a BPMN error instead. See the README's "Service
+tasks".
 
 ## Script Task
 

@@ -60,6 +60,21 @@ execution.incidents.each(&:resolve_incident) # once the mail server is back
 
 A script or decision that raises gets an incident at once.
 
+To throw a BPMN error, as a Zeebe job worker does, a service raises
+`BPMN::ServiceError` with the error's code, and optionally a message and
+variables:
+
+```ruby
+raise BPMN::ServiceError.new("card-declined", "Insufficient funds", variables: { reason: "funds" })
+```
+
+It isn't retried. The error goes to the nearest catcher around the task,
+by its `errorCode` (see [Error Event
+Definition](docs/event_definitions.md#error-event-definition)), which ends
+the task; the variables go to the catch event, for its output mappings.
+An error nothing catches gets the task an incident, with its code and
+message, and `resolve_incident` runs the service again.
+
 A type with no service registered waits, as a `nil` result does: as in Zeebe, it's a
 job for a worker outside the engine. The type is never a Ruby class name,
 so a model, even one a user edited, can't choose which code runs.

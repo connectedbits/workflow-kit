@@ -38,8 +38,8 @@ variables, with their input mappings applied. The listener gets
 
 ## Error Event Definition
 
-An error thrown by an error end event, or by `execution.throw_error(code)` at
-a task, goes to the nearest catcher around the thrower: an error event
+An error thrown by an error end event, by `execution.throw_error(code)` at
+a task, or by a service that raises `BPMN::ServiceError`, goes to the nearest catcher around the thrower: an error event
 subprocess in the scope, then a boundary event on the activity around it,
 and so on out, through call activities. As in Zeebe, an error goes by its
 `errorCode` (an end event throws its error's code, or its name when it has
@@ -48,7 +48,8 @@ error wins over one with no error, which catches any. Escalations go by
 `escalationCode` the same way. An interrupting catcher ends
 the activity it's on.
 
-As in Zeebe, an error nothing catches raises an incident at the thrower: an
+As in Zeebe, an error nothing catches raises an incident at the thrower,
+with the message given to `throw_error(code, message:)` or `ServiceError`: an
 end event with one doesn't end, so the process doesn't complete, and a task
 with one stays waiting until it is signaled. The listener gets
 `:incident_raised`.

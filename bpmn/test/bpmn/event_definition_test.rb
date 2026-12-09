@@ -379,6 +379,62 @@ module BPMN
         end
       end
     end
+
+    # A service throws a BPMN error as a Zeebe job worker's throw error
+    # command does: no retries, the variables to the catch event.
+    describe "from a service" do
+      before do
+        @calls = 0
+        @code = code
+        service = lambda do |_variables, _headers|
+          @calls += 1
+          raise ServiceError.new(@code, "Fully booked", variables: { reason: "full" }) if @code
+
+          { "booked" => true }
+        end
+        @execution = BPMN.new(sources, services: { "book_reservation" => service }).start
+        @execution.run_automated_tasks
+      end
+
+      let(:code) { "unavailable" }
+      let(:execution) { @execution }
+      let(:service_task) { execution.child_by_step_id("ServiceTask") }
+
+      describe "that a boundary event catches" do
+        it "should end the task and take the error's path, without retrying" do
+          _(@calls).must_equal 1
+          _(service_task).must_be :terminated?
+          _(execution.child_by_step_id("EndFailed")).must_be :completed?
+          _(execution).must_be :completed?
+        end
+
+        it "should give the catch event the error's variables" do
+          _(execution.child_by_step_id("Error").variables["reason"]).must_equal "full"
+        end
+      end
+
+      describe "that nothing catches" do
+        let(:code) { "overbooked" }
+
+        it "should raise an incident with the code and message, without retrying" do
+          _(@calls).must_equal 1
+          _(service_task).must_be :waiting?
+          _(service_task.incident).must_equal({
+            "message"       => 'Error "overbooked" (Fully booked) was thrown, but nothing catches it.',
+            "error_name"    => "overbooked",
+            "error_message" => "Fully booked",
+          })
+        end
+
+        it "should run the service again when the incident is resolved" do
+          @code = nil
+          service_task.resolve_incident
+          _(@calls).must_equal 2
+          _(execution.child_by_step_id("End")).must_be :completed?
+          _(execution.variables["booked"]).must_equal true
+        end
+      end
+    end
   end
 
   describe MessageEventDefinition do
