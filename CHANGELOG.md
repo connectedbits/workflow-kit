@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its variables go to the catch event. One nothing catches raises an
   incident on the task with its message; resolving it runs the service
   again.
+- BPMN: A user task gives the form it names however the model names it:
+  `form_id` (with `form_binding_type` and `form_version_tag`) and
+  `external_reference`, as well as `form_key`.
 - BPMN: `throw_error` takes a `message:`, which an incident for an error
   nothing catches carries, as `"error_message"`.
 

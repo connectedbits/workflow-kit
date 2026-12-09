@@ -57,9 +57,17 @@ module BPMN
       _(user_task.follow_up_date).must_equal %(=now() + duration("PT2D"))
     end
 
+    it "should give the form it names, by form id or external reference" do
+      xml = fixture_source("extension_elements_test.bpmn").sub(%(<zeebe:formDefinition formKey="some_form" />), %(<zeebe:userTask /><zeebe:formDefinition formId="invoice" bindingType="versionTag" versionTag="v2" />))
+      task = BPMN.new(xml).process_by_id("ZeebeExtensionsTest").element_by_id("UserTask")
+      _([task.form_key, task.form_id, task.form_binding_type, task.form_version_tag]).must_equal [nil, "invoice", "versionTag", "v2"]
+      xml = fixture_source("extension_elements_test.bpmn").sub(%(<zeebe:formDefinition formKey="some_form" />), %(<zeebe:formDefinition externalReference="https://forms.example/review" />))
+      _(BPMN.new(xml).process_by_id("ZeebeExtensionsTest").element_by_id("UserTask").external_reference).must_equal "https://forms.example/review"
+    end
+
     it "should give nil for each without extensions" do
       bare = UserTask.new(id: "Bare")
-      _([bare.form_key, bare.assignee, bare.candidate_groups, bare.candidate_users, bare.due_date, bare.follow_up_date].compact).must_be_empty
+      _([bare.form_key, bare.form_id, bare.form_binding_type, bare.form_version_tag, bare.external_reference, bare.assignee, bare.candidate_groups, bare.candidate_users, bare.due_date, bare.follow_up_date].compact).must_be_empty
     end
 
     it "should give a service task's retries" do

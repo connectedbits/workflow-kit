@@ -9,7 +9,10 @@ This is a generic representation of a task. It waits for a signal.
 ## UserTask
 
 This task represents work done by a human user: it waits for a signal, with
-what the user submitted. Its Zeebe form key is on the step (`form_key`).
+what the user submitted. The form it names is on the step, one of three ways
+as in Zeebe: `form_key`; `form_id`, a linked Camunda form, with
+`form_binding_type` and `form_version_tag`; or `external_reference`, such
+as a URL.
 
 Its assignee, candidate groups and users, and due and follow-up dates are
 evaluated when the task activates, as Zeebe does, and kept on its

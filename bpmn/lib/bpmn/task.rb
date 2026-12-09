@@ -64,8 +64,27 @@ module BPMN
       end
     end
 
+    # The form the task names, one of three ways as in Zeebe: a form key (a
+    # job worker user task's), a linked Camunda form's id, with its binding
+    # type and version tag, or an external reference, such as a URL.
     def form_key
       extension_elements&.form_definition&.form_key
+    end
+
+    def form_id
+      extension_elements&.form_definition&.form_id
+    end
+
+    def form_binding_type
+      extension_elements&.form_definition&.binding_type
+    end
+
+    def form_version_tag
+      extension_elements&.form_definition&.version_tag
+    end
+
+    def external_reference
+      extension_elements&.form_definition&.external_reference
     end
 
     def assignee
