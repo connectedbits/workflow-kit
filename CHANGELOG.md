@@ -6,7 +6,10 @@ The three gems are released together and share a version number unless noted.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.1.0] - 2026-12-09
+
+Only `bpmn` changed: `feel` and `dmn` 2.1.0 are 2.0.0 again, released to
+keep the three versions together.
 
 ### Added
 
@@ -1046,7 +1049,7 @@ code, on 2025-11-09.
 
 Initial release.
 
-[Unreleased]: https://github.com/connectedbits/workflow-kit/compare/v2.0.0...HEAD
+[2.1.0]: https://github.com/connectedbits/workflow-kit/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/connectedbits/workflow-kit/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/connectedbits/workflow-kit/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/connectedbits/workflow-kit/compare/v1.0.0...v1.0.1
