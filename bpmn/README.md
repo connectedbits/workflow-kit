@@ -86,11 +86,11 @@ execution.print
 ```
 
 ```ruby
-HelloWorld started * Flow_080794y
+HelloWorld "Hello World" started * Flow_080794y
 
 0 StartEvent Start: completed * out: Flow_080794y
-1 UserTask IntroduceYourself: waiting * in: Flow_080794y
-2 BoundaryEvent EggTimer: waiting
+1 UserTask IntroduceYourself "Introduce Yourself": waiting * in: Flow_080794y
+2 BoundaryEvent EggTimer "After 2 hours - Times Up!": waiting
 ```
 
 The HelloWorld process began at the Start event and is _waiting_ at the IntroduceYourself user task. This is an important concept in the BPMN engine. A process might be waiting for a user to complete a form, or a background job to complete. It's common to save the state of the process until a task is complete, a row per instance in your database. Calling `serialize` on a process returns the execution state so it can be continued later. When two things can happen to one instance at once (a form submitted while a timer job runs), it's your code's job to let one at a time restore, act and save, with a row lock say: see [Execution](docs/execution.md#threads-and-locking).
@@ -123,7 +123,7 @@ own is its `as_json` or `to_s`.
 After the IntroduceYourself task is _signaled_, the execution continues.
 
 ```ruby
-HelloWorld started * Flow_0gi9kt6, Flow_0pb7kh6
+HelloWorld "Hello World" started * Flow_0gi9kt6, Flow_0pb7kh6
 
 {
   "name": "Eric",
@@ -133,12 +133,12 @@ HelloWorld started * Flow_0gi9kt6, Flow_0pb7kh6
 }
 
 0 StartEvent Start: completed * out: Flow_080794y
-1 UserTask IntroduceYourself: completed { "name": "Eric", "language": "it", "formal": false, "cookie": true } * in: Flow_080794y * out: Flow_0t9jhga
-2 BoundaryEvent EggTimer: terminated
+1 UserTask IntroduceYourself "Introduce Yourself": completed { "name": "Eric", "language": "it", "formal": false, "cookie": true } * in: Flow_080794y * out: Flow_0t9jhga
+2 BoundaryEvent EggTimer "After 2 hours - Times Up!": terminated
 3 ParallelGateway Split: completed * in: Flow_0t9jhga * out: Flow_0gi9kt6, Flow_0q1vtg3
-4 BusinessRuleTask ChooseGreeting: waiting * in: Flow_0gi9kt6
-5 ExclusiveGateway WantsCookie: completed * in: Flow_0q1vtg3 * out: Flow_0pb7kh6
-6 ServiceTask ChooseFortune: waiting * in: Flow_0pb7kh6
+4 BusinessRuleTask ChooseGreeting "Choose Greeting": waiting * in: Flow_0gi9kt6
+5 ExclusiveGateway WantsCookie "User wants cookie?": completed * in: Flow_0q1vtg3 * out: Flow_0pb7kh6
+6 ServiceTask ChooseFortune "Choose Fortune": waiting * in: Flow_0pb7kh6
 ```
 
 When execution reaches the Split parallel gateway, it forks into two paths. The first path is _waiting_ at the ChooseGreeting business rule task. The second reaches the WantsCookie exclusive gateway and _evaluates_ the sequence flow conditions before continuing to the ChooseFortune service task. Automated tasks can be `run` individually by the engine or `run_automated_tasks` to run all _waiting_ tasks.
@@ -150,7 +150,7 @@ execution.run_automated_tasks
 Now, both paths are joined into one and execution is _waiting_ at the script task. Notice, the results of previous tasks are merged into the process variables.
 
 ```ruby
-HelloWorld started * Flow_0ws7a4m
+HelloWorld "Hello World" started * Flow_0ws7a4m
 
 {
   "name": "Eric",
@@ -162,14 +162,14 @@ HelloWorld started * Flow_0ws7a4m
 }
 
 0 StartEvent Start: completed * out: Flow_080794y
-1 UserTask IntroduceYourself: completed { "name": "Eric", "language": "it", "formal": false, "cookie": true } * in: Flow_080794y * out: Flow_0t9jhga
-2 BoundaryEvent EggTimer: terminated
+1 UserTask IntroduceYourself "Introduce Yourself": completed { "name": "Eric", "language": "it", "formal": false, "cookie": true } * in: Flow_080794y * out: Flow_0t9jhga
+2 BoundaryEvent EggTimer "After 2 hours - Times Up!": terminated
 3 ParallelGateway Split: completed * in: Flow_0t9jhga * out: Flow_0gi9kt6, Flow_0q1vtg3
-4 BusinessRuleTask ChooseGreeting: completed { "choose_greeting": "Ciao" } * in: Flow_0gi9kt6 * out: Flow_1652shv
-5 ExclusiveGateway WantsCookie: completed * in: Flow_0q1vtg3 * out: Flow_0pb7kh6
-6 ServiceTask ChooseFortune: completed { "choose_fortune": "A foolish man listens to his heart. A wise man listens to cookies." } * in: Flow_0pb7kh6 * out: Flow_1iuc1xe
+4 BusinessRuleTask ChooseGreeting "Choose Greeting": completed { "choose_greeting": "Ciao" } * in: Flow_0gi9kt6 * out: Flow_1652shv
+5 ExclusiveGateway WantsCookie "User wants cookie?": completed * in: Flow_0q1vtg3 * out: Flow_0pb7kh6
+6 ServiceTask ChooseFortune "Choose Fortune": completed { "choose_fortune": "A foolish man listens to his heart. A wise man listens to cookies." } * in: Flow_0pb7kh6 * out: Flow_1iuc1xe
 7 ParallelGateway Join: completed * in: Flow_1652shv, Flow_1iuc1xe * out: Flow_0ws7a4m
-8 ScriptTask GenerateMessage: waiting * in: Flow_0ws7a4m
+8 ScriptTask GenerateMessage "Generate Message": waiting * in: Flow_0ws7a4m
 ```
 
 This time we'll `run` the script task manually.
@@ -182,7 +182,7 @@ step.run
 Now the process is complete.
 
 ```ruby
-HelloWorld completed *
+HelloWorld "Hello World" completed *
 
 {
   "name": "Eric",
@@ -195,14 +195,14 @@ HelloWorld completed *
 }
 
 0 StartEvent Start: completed * out: Flow_080794y
-1 UserTask IntroduceYourself: completed { "name": "Eric", "language": "it", "formal": false, "cookie": true } * in: Flow_080794y * out: Flow_0t9jhga
-2 BoundaryEvent EggTimer: terminated
+1 UserTask IntroduceYourself "Introduce Yourself": completed { "name": "Eric", "language": "it", "formal": false, "cookie": true } * in: Flow_080794y * out: Flow_0t9jhga
+2 BoundaryEvent EggTimer "After 2 hours - Times Up!": terminated
 3 ParallelGateway Split: completed * in: Flow_0t9jhga * out: Flow_0gi9kt6, Flow_0q1vtg3
-4 BusinessRuleTask ChooseGreeting: completed { "choose_greeting": "Ciao" } * in: Flow_0gi9kt6 * out: Flow_1652shv
-5 ExclusiveGateway WantsCookie: completed * in: Flow_0q1vtg3 * out: Flow_0pb7kh6
-6 ServiceTask ChooseFortune: completed { "choose_fortune": "A foolish man listens to his heart. A wise man listens to cookies." } * in: Flow_0pb7kh6 * out: Flow_1iuc1xe
+4 BusinessRuleTask ChooseGreeting "Choose Greeting": completed { "choose_greeting": "Ciao" } * in: Flow_0gi9kt6 * out: Flow_1652shv
+5 ExclusiveGateway WantsCookie "User wants cookie?": completed * in: Flow_0q1vtg3 * out: Flow_0pb7kh6
+6 ServiceTask ChooseFortune "Choose Fortune": completed { "choose_fortune": "A foolish man listens to his heart. A wise man listens to cookies." } * in: Flow_0pb7kh6 * out: Flow_1iuc1xe
 7 ParallelGateway Join: completed * in: Flow_1652shv, Flow_1iuc1xe * out: Flow_0ws7a4m
-8 ScriptTask GenerateMessage: completed { "message": "👋 A foolish man listens to his heart. A wise man listens to cookies." } * in: Flow_0ws7a4m * out: Flow_0gkfhvr
+8 ScriptTask GenerateMessage "Generate Message": completed { "message": "👋 A foolish man listens to his heart. A wise man listens to cookies." } * in: Flow_0ws7a4m * out: Flow_0gkfhvr
 9 EndEvent End: completed * in: Flow_0gkfhvr
 ```
 

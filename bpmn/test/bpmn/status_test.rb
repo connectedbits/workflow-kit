@@ -126,5 +126,13 @@ module BPMN
       start(review).print(io)
       _(io.string).must_include "Review: waiting"
     end
+
+    it "should print each step's name after its id, unless it's the id again" do
+      io = StringIO.new
+      BPMN.new([fixture_source("hello_world.bpmn"), fixture_source("choose_greeting.dmn")]).start.print(io)
+      _(io.string).must_include %(HelloWorld "Hello World" started)
+      _(io.string).must_include %(1 UserTask IntroduceYourself "Introduce Yourself": waiting)
+      _(io.string).must_include %(0 StartEvent Start: completed) # named "Start"
+    end
   end
 end
