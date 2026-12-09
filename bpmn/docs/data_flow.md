@@ -37,6 +37,14 @@ A task's result becomes variables when the task completes:
   way that isn't there. An output into `customer.status` adds `status` to
   the `customer` in scope; inputs into `sender.name` and `sender.iban`
   make one local `sender` with both.
+- Inputs apply in order, as in Zeebe 8.10: each input's source sees what
+  the earlier ones mapped. After an input into `order.id`, a later source
+  reading `order` sees the scope's `order` with that `id` over it (at
+  every level, the keys inputs set win and the rest show through); after
+  one into `order` itself, it sees only that. The local `order` kept is
+  still the one the inputs built.
+- Outputs are evaluated together, against the activity's variables, as
+  in Zeebe by default: one output doesn't see another's result.
 
 ## Call Activities
 

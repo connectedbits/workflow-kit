@@ -39,11 +39,31 @@ module BPMN
         chain.each_with_object({}) { |execution, variables| variables.merge!(execution.variables) }
       end
 
+      # Applies the input mappings in order, as Zeebe (8.10) does: each
+      # source sees what the earlier ones mapped. A name an earlier input
+      # built by paths (`order.id`) shows the keys it set over the scope's
+      # value of it, the rest falling through; one assigned whole hides the
+      # scope's. What's kept is what the inputs built, as is.
       def map_input_variables
         return unless step&.input_mappings&.empty? == false
+
+        scope = scope_variables
+        assigned = []
         step.input_mappings.each do |parameter|
-          assign(variables, parameter.target, evaluate_expression(parameter.source))
+          seen = visible_variables
+          assigned.map { |target| target.split(".").first }.uniq.each { |name| seen[name] = layered(variables[name], scope[name], name, assigned) }
+          assign(variables, parameter.target, evaluate_expression(parameter.source, variables: seen))
+          assigned << parameter.target.to_s
         end
+      end
+
+      # A value inputs built, over the scope's value it partly shadows: at
+      # each level the keys they set win, unless an input assigned that
+      # level whole, which shadows all of it.
+      def layered(value, shadowed, path, assigned)
+        return value if assigned.include?(path) || !value.is_a?(Hash) || !shadowed.is_a?(Hash)
+
+        shadowed.merge(value) { |key, under, over| layered(over, under, "#{path}.#{key}", assigned) }
       end
 
       # Sets a mapping's value at its target, a name or a path into a

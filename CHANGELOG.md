@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`isExecutable="false"`), or a subprocess in one, raises an incident, as
   for a process that isn't there: Zeebe doesn't deploy one, and loading
   didn't check its FEEL or elements, which could then fail partway.
+- BPMN: An input mapping's source reading a name an earlier input set a
+  path into (`order` after `order.id`) sees the scope's value with those
+  keys over it, as in Zeebe 8.10, where it saw only the keys set.
 
 ## [2.0.0] - 2026-12-08
 

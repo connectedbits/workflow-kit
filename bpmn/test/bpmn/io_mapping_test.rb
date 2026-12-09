@@ -104,5 +104,41 @@ module BPMN
         _(execution.variables).wont_include "customer.status"
       end
     end
+
+    # As Zeebe 8.10 applies inputs: in order, each seeing the earlier ones.
+    describe "inputs that read what earlier ones mapped" do
+      def inputs(*mappings, variables:)
+        entries = mappings.map { |source, target| %(<zeebe:input source="#{source.gsub('"', "&quot;")}" target="#{target}" />) }.join
+        xml = <<~XML
+          <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="d">
+            <bpmn:process id="P" isExecutable="true">
+              <bpmn:startEvent id="Start" />
+              <bpmn:userTask id="Look"><bpmn:extensionElements><zeebe:ioMapping>#{entries}</zeebe:ioMapping></bpmn:extensionElements></bpmn:userTask>
+              <bpmn:sequenceFlow id="f1" sourceRef="Start" targetRef="Look" />
+            </bpmn:process>
+          </bpmn:definitions>
+        XML
+        BPMN.new([xml]).start(variables: variables).child_by_step_id("Look").variables
+      end
+
+      let(:order) { { id: 1, item: "pen", customer: { name: "Ann", tier: "gold" } } }
+
+      it "should see an earlier input's value" do
+        _(inputs(["=2", "a"], ["=a * 10", "b"], variables: { a: 1 })["b"]).must_equal 20
+      end
+
+      it "should see the keys an earlier input set over the scope's value, at every level" do
+        local = inputs(["=7", "order.id"], ['="Bo"', "order.customer.name"], ["=order", "snapshot"], variables: { order: order })
+        _(local["snapshot"]).must_equal({ "id" => 7, "item" => "pen", "customer" => { "name" => "Bo", "tier" => "gold" } })
+        _(local["order"]).must_equal({ "id" => 7, "customer" => { "name" => "Bo" } }) # kept as the inputs built it
+      end
+
+      it "should not see the scope's value under one an earlier input assigned whole" do
+        local = inputs(["={id: 7}", "order"], ['="Bo"', "order.customer.name"], ["=order", "snapshot"], variables: { order: order })
+        _(local["snapshot"]).must_equal({ "id" => 7, "customer" => { "name" => "Bo" } })
+        local = inputs(['={name: "Bo"}', "order.customer"], ["=order", "snapshot"], variables: { order: order })
+        _(local["snapshot"]).must_equal({ "id" => 1, "item" => "pen", "customer" => { "name" => "Bo" } })
+      end
+    end
   end
 end
