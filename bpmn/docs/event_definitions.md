@@ -59,6 +59,20 @@ execution.incidents # => the executions with an incident, at any depth
 execution.incidents.first.incident # => { "message" => "...", "error_name" => "failed" } (the code thrown)
 ```
 
+## Link Event Definition
+
+A link joins two parts of one scope (a process or a subprocess) without
+a flow between them, as in Zeebe: a link throw event goes on at the link
+catch event with the same name, which doesn't wait. A link goes only
+within its scope. Loading checks what Zeebe checks when it deploys a
+model: every link throw event has a catch event of its name in its scope,
+and no two catch events in a scope share a name.
+
+```xml
+<bpmn:intermediateThrowEvent id="Retry"><bpmn:linkEventDefinition name="review" /></bpmn:intermediateThrowEvent>
+<bpmn:intermediateCatchEvent id="Again"><bpmn:linkEventDefinition name="review" /></bpmn:intermediateCatchEvent>
+```
+
 ## Message Event Definition
 
 A message is delivered to one waiting catcher: an intermediate catch event,

@@ -57,7 +57,6 @@ module BPMN
       complex_gateway:               "a complex gateway",
       transaction:                   "a transaction",
       standard_loop_characteristics: "a standard loop",
-      link_event_definition:         "a link event",
       cancel_event_definition:       "a cancel event",
     }.freeze
 
@@ -114,9 +113,24 @@ module BPMN
     def self.check_conditions(process)
       process.sequence_flows.each(&:check_condition)
       process.elements.values.grep(Event).each { |event| event.timer_event_definitions.each { |timer| timer.check(event) } }
+      check_links(process)
       (process.sub_processes + process.ad_hoc_sub_processes).each { |sub_process| check_conditions(sub_process) }
     end
-    private_class_method :check_unique_ids, :ids_in, :check_supported, :check_expressions, :check_conditions
+
+    # As Zeebe checks when it deploys a model: a link goes only within its
+    # scope, to the one catch event with its name.
+    def self.check_links(scope)
+      names = scope.link_catch_events.map { |event| event.link_event_definition.name }
+      duplicates = names.tally.select { |_name, count| count > 1 }.keys
+      raise InvalidDefinitions, "#{BPMN.element_name(scope)}: more than one link catch event is named #{duplicates.first.inspect}." if duplicates.any?
+
+      scope.intermediate_throw_events.each do |event|
+        event.link_event_definitions.each do |link|
+          raise InvalidDefinitions, "#{BPMN.element_name(event)}: its link #{link.name.inspect} has no link catch event of that name in #{BPMN.element_name(scope)}." unless link.target
+        end
+      end
+    end
+    private_class_method :check_unique_ids, :ids_in, :check_supported, :check_expressions, :check_conditions, :check_links
 
     def initialize(attributes = {})
       super(attributes.slice(*MODEL_ATTRIBUTES))

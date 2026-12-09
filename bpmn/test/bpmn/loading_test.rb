@@ -126,7 +126,7 @@ module BPMN
         ['<bpmn:complexGateway id="X" />', "a complex gateway (X)"],
         ['<bpmn:transaction id="X" />', "a transaction (X)"],
         ['<bpmn:task id="X"><bpmn:standardLoopCharacteristics /></bpmn:task>', "a standard loop"],
-        ['<bpmn:subProcess id="Sub"><bpmn:intermediateThrowEvent id="X"><bpmn:linkEventDefinition name="L" /></bpmn:intermediateThrowEvent></bpmn:subProcess>', "a link event"],
+        ['<bpmn:subProcess id="Sub"><bpmn:endEvent id="X"><bpmn:cancelEventDefinition /></bpmn:endEvent></bpmn:subProcess>', "a cancel event"],
       ].each do |body, what|
         it "should refuse #{what} in an executable process, and load it in one that isn't" do
           error = _ { BPMN.new(model(body)) }.must_raise InvalidDefinitions

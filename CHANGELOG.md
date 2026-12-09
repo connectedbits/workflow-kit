@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - BPMN: `execution.print` shows each step's name after its id
   (`1 UserTask IntroduceYourself "Introduce Yourself": waiting`), unless it
   has none or it's the id again.
+- BPMN: Link events, as in Zeebe: a link throw event goes on at the link
+  catch event of the same name in its scope. Loading checks that each
+  link has one, where 2.0 refused a model with a link event.
 - BPMN: `throw_error` takes a `message:`, which an incident for an error
   nothing catches carries, as `"error_message"`.
 

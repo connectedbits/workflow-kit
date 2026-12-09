@@ -198,6 +198,20 @@ module BPMN
   class TerminateEventDefinition < EventDefinition
   end
 
+  # A link, as in Zeebe: a throw event with one goes on at the catch event
+  # with a link of the same name in its scope, its `target`, as if a flow
+  # joined them. The catch event doesn't wait.
+  class LinkEventDefinition < EventDefinition
+    attr_accessor :target
+
+    def execute(execution)
+      return unless execution.step.throwing? && target
+
+      execution.end
+      execution.parent.execute_step(target)
+    end
+  end
+
   class TimerEventDefinition < EventDefinition
     attr_accessor :time_date, :time_duration_type, :time_duration, :time_cycle
 

@@ -212,8 +212,8 @@ Loading a model (`BPMN.new`) raises `BPMN::InvalidDefinitions`, naming the
 element, when it can't run as written: a flow, default flow, boundary host
 or message that refers to nothing; a condition that isn't FEEL (`=...`), as
 a Camunda 7 `${...}`; or, in an executable process, an element the engine
-doesn't run (a complex gateway, a transaction, a standard loop, a link or
-cancel event). A process that isn't executable loads whatever it holds.
+doesn't run (a complex gateway, a transaction, a standard loop, a cancel
+event), or a link with no catch event of its name in its scope. A process that isn't executable loads whatever it holds.
 Flows are wired from their `sourceRef` and `targetRef`.
 
 `BPMN.lint(sources)` lists what loads but won't run as meant: Camunda 7

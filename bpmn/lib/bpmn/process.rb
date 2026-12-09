@@ -113,6 +113,17 @@ module BPMN
         flow.source.outgoing << flow unless flow.source.outgoing.include?(flow)
         flow.target.incoming << flow unless flow.target.incoming.include?(flow)
       end
+
+      catches = link_catch_events
+      intermediate_throw_events.flat_map(&:link_event_definitions).each do |link|
+        link.target = catches.find { |event| event.link_event_definition.name == link.name }
+      end
+    end
+
+    # The catch events here with a link, which a throw event's link of the
+    # same name goes on at.
+    def link_catch_events
+      intermediate_catch_events.select(&:link?)
     end
 
     # The element an id names, here; raises if there's none.

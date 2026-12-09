@@ -16,6 +16,7 @@ module BPMN
       terminate:   TerminateEventDefinition,
       timer:       TimerEventDefinition,
       compensate:  CompensateEventDefinition,
+      link:        LinkEventDefinition,
     }.freeze
 
     DEFINITIONS.each do |kind, klass|
@@ -157,6 +158,8 @@ module BPMN
 
     def execute(execution)
       super
+      return leave(execution) if link? # reached by its link: nothing to wait for
+
       execution.wait
       execution.check_conditions if conditional?
     end
