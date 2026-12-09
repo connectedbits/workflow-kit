@@ -378,7 +378,8 @@ checklist of what an app has to change.
   seconds. `DateAndTime#to_ruby` and `Duration#to_ruby` are now
   `#to_active_support`.
 - None of the gems depends on ActiveSupport any more; FEEL and BPMN need
-  `tzinfo` (2.x) for zones. They still take ActiveSupport's values in when
+  `tzinfo` (2.x) for zones, so a Rails app needs Rails 6.1 or later, whose
+  ActiveSupport uses tzinfo 2 too. They still take ActiveSupport's values in when
   an app has loaded them, and the time now is `Time.current` (the app's
   `Time.zone`) when ActiveSupport is there: FEEL's `now()` and `today()`,
   and BPMN's timers and messages.

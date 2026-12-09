@@ -19,6 +19,8 @@ back](#8-rolling-back-to-11)). From 1.0 it needs no changes.
 
 ## 1. Gemfile and settings
 
+- **Rails 6.1 or later.** The gems need `tzinfo` 2, as ActiveSupport
+  6.1 does; 6.0's needs `tzinfo` 1, so Bundler can't install them together.
 - **ActiveSupport is no longer a dependency.** An app that has it loaded,
   as a Rails app does, still has its values understood. To keep getting
   ActiveSupport values *out*, as 1.x gave (DateTime or TimeWithZone,

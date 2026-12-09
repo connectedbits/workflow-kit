@@ -18,6 +18,7 @@ require "minitest/focus"
 require "pry"
 require_relative "../lib/dmn"
 # The tests use ActiveSupport (travel_to, 1.day, TimeWithZone); the gem doesn't.
+require "logger" # before ActiveSupport 7.0 and earlier, which need it loaded
 require "active_support"
 require "active_support/time"
 require "active_support/testing/time_helpers"

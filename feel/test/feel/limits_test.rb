@@ -31,7 +31,8 @@ module FEEL
       hostile = 'matches("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!", "^(a*)*\\\\1$")'
       error = _ { FEEL.evaluate(hostile) }.must_raise EvaluationError
       _(error.message).must_equal "A regular expression took more than 0.1 seconds to match (FEEL.config.regexp_timeout)."
-      _ { FEEL.evaluate('replace("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!", "^(a+)+\\\\1b$", "x")') }.must_raise EvaluationError
+      # No literal the text lacks (as a "b" would be), which Ruby 3.2 to 3.4 refuse at once without matching.
+      _ { FEEL.evaluate('replace("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!", "^(a+)+\\\\1$", "x")') }.must_raise EvaluationError
       _(FEEL.evaluate('matches("abc", "^a.c$")')).must_equal true
       _(FEEL.evaluate('matches("abc", "(")')).must_be_nil # a pattern that's wrong is still null
     end

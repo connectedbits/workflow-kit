@@ -22,7 +22,7 @@ jobs:
           # - { rails: "6.0", ruby: "2.5" }
           # - { rails: "6.0", ruby: "2.6" }
           # - { rails: "6.0", ruby: "2.7" }
-          - { rails: "6.0", ruby: "3.0" }
+          # Not 6.0: its ActiveSupport needs tzinfo 1, and the gems tzinfo 2.
 
           # - { rails: "6.1", ruby: "2.5" }
           # - { rails: "6.1", ruby: "2.6" }
