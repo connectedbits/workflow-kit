@@ -230,6 +230,11 @@ module BPMN
       unless process
         return execution.raise_incident("#{BPMN.element_name(self)}: no process #{process_id.inspect} to call is among the sources.", element_id: id, process_id: process_id)
       end
+      # Zeebe doesn't deploy a process that isn't executable, so there's
+      # none to call; nor did loading check it (see Definitions).
+      unless execution.context.executable_process?(process_id)
+        return execution.raise_incident("#{BPMN.element_name(self)}: process #{process_id.inspect} isn't executable (isExecutable is false), so Zeebe wouldn't deploy it to be called.", element_id: id, process_id: process_id)
+      end
 
       start_event = process.default_start_event
       raise ExecutionError.new("Called process #{process.id} has no start event without an event definition.") if start_event.nil?

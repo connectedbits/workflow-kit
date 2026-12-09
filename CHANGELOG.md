@@ -19,6 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - BPMN: `throw_error` takes a `message:`, which an incident for an error
   nothing catches carries, as `"error_message"`.
 
+### Fixed
+
+- BPMN: A call activity calling a process that isn't executable
+  (`isExecutable="false"`), or a subprocess in one, raises an incident, as
+  for a process that isn't there: Zeebe doesn't deploy one, and loading
+  didn't check its FEEL or elements, which could then fail partway.
+
 ## [2.0.0] - 2026-12-08
 
 Upgrading from 1.x or 0.5.0? Start with [UPGRADING.md](UPGRADING.md), a

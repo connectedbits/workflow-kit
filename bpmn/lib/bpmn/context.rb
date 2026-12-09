@@ -234,6 +234,12 @@ module BPMN
       raise ExecutionError.new("Several executable processes: start one by its process_id, one of #{executable.map(&:id).inspect}.")
     end
 
+    # Whether the process with the id, or the one a subprocess with it is
+    # in, is executable.
+    def executable_process?(id)
+      processes.any? { |process| process.executable? && (process.id == id || process.sub_processes.any? { |sub_process| sub_process.id == id }) }
+    end
+
     def process_by_id(id)
       processes.each do |process|
         return process if process.id == id

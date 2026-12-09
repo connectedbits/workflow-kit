@@ -38,8 +38,6 @@ module BPMN
       return true unless condition
 
       execution.evaluate_condition(condition)
-    rescue DMN::SyntaxError, FEEL::SyntaxError => e
-      raise ExecutionError, "#{BPMN.element_name(self)}: its condition #{condition.inspect} isn't valid FEEL (#{e.message})."
     end
 
     # A condition is a FEEL expression, "=" and the expression, as in

@@ -158,6 +158,23 @@ module BPMN
       _(execution.child_by_step_id("Call").incident["message"]).must_equal 'CallActivity Call: no process "Gone" to call is among the sources.'
     end
 
+    # Zeebe doesn't deploy a process that isn't executable, and loading
+    # doesn't check one: its FEEL here doesn't parse.
+    it "should raise an incident for a call to a process that isn't executable, or a subprocess in one" do
+      unchecked = <<~XML
+        <bpmn:process id="Draft" isExecutable="false">
+          <bpmn:startEvent id="DraftStart" />
+          <bpmn:subProcess id="DraftSub" />
+          <bpmn:sequenceFlow id="Broken" sourceRef="DraftStart" targetRef="DraftSub"><bpmn:conditionExpression>=a = = b</bpmn:conditionExpression></bpmn:sequenceFlow>
+        </bpmn:process>
+      XML
+      %w[Draft DraftSub].each do |called|
+        call = %(<bpmn:callActivity id="Call"><bpmn:extensionElements><zeebe:calledElement processId="#{called}" /></bpmn:extensionElements></bpmn:callActivity>)
+        execution = BPMN.new(chain(call, others: unchecked)).start
+        _(execution.child_by_step_id("Call").incident["message"]).must_equal %(CallActivity Call: process "#{called}" isn't executable (isExecutable is false), so Zeebe wouldn't deploy it to be called.)
+      end
+    end
+
     describe "a correlation key that's null" do
       let(:xml) do
         message = %(<bpmn:message id="M" name="reply"><bpmn:extensionElements><zeebe:subscription correlationKey="=thread" /></bpmn:extensionElements></bpmn:message>)
