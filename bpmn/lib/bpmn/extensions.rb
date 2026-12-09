@@ -74,6 +74,10 @@ module Zeebe
     end
   end
 
+  class PriorityDefinition < BPMN::Extension
+    attr_accessor :priority
+  end
+
   class TaskSchedule < BPMN::Extension
     attr_accessor :due_date, :follow_up_date
   end

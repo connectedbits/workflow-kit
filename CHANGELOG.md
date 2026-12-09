@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - BPMN: Link events, as in Zeebe: a link throw event goes on at the link
   catch event of the same name in its scope. Loading checks that each
   link has one, where 2.0 refused a model with a link event.
+- BPMN: A Camunda user task's priority (`zeebe:priorityDefinition`), as
+  Zeebe gives it: a whole number from 0 to 100, static or an expression,
+  evaluated when the task activates; 50 when the model gives none. One
+  out of range raises an incident.
 - BPMN: `throw_error` takes a `message:`, which an incident for an error
   nothing catches carries, as `"error_message"`.
 

@@ -52,14 +52,24 @@ module BPMN
         user_task_property("follow_up_date")&.then { |text| Time.iso8601(text) }
       end
 
-      private
-
-      # A task saved before its properties were kept evaluates them on
-      # demand, against the variables it sees now.
-      def user_task_property(name)
+      # A user task's priority, from 0 to 100: Zeebe's default, 50, when
+      # the model gives none.
+      def priority
         return unless step.is_a?(UserTask)
 
-        (user_task || evaluated_user_task)[name]
+        user_task_property("priority") || UserTask::DEFAULT_PRIORITY
+      end
+
+      private
+
+      # A task saved before its properties were kept, or before this one was
+      # (a priority, from 2.0), evaluates them on demand, against the
+      # variables it sees now.
+      def user_task_property(name)
+        return unless step.is_a?(UserTask)
+        return user_task[name] if user_task && (user_task.key?(name) || step.public_send(name).nil?)
+
+        evaluated_user_task[name]
       end
 
       def evaluated_user_task

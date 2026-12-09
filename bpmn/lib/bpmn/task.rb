@@ -17,16 +17,21 @@ module BPMN
   end
 
   class UserTask < Task
-    # Its assignment and dates, as Zeebe reads each: a static value, or an
-    # expression after "=". Candidates given statically are a comma-separated
-    # list; dates are ISO 8601 date-times with an offset.
+    # Its assignment, dates and priority, as Zeebe reads each: a static
+    # value, or an expression after "=". Candidates given statically are a
+    # comma-separated list; dates are ISO 8601 date-times with an offset; a
+    # priority is a whole number from 0 to 100.
     PROPERTIES = {
       "assignee"         => :text,
       "candidate_groups" => :list,
       "candidate_users"  => :list,
       "due_date"         => :time,
       "follow_up_date"   => :time,
+      "priority"         => :priority,
     }.freeze
+
+    # A task with no priority has Zeebe's.
+    DEFAULT_PRIORITY = 50
 
     def execute(execution)
       assign(execution)
@@ -107,6 +112,10 @@ module BPMN
       extension_elements&.task_schedule&.follow_up_date
     end
 
+    def priority
+      extension_elements&.priority_definition&.priority
+    end
+
     private
 
     # The value as kept, or raises when it isn't of the kind Zeebe takes.
@@ -115,11 +124,19 @@ module BPMN
       when :text then value if value.is_a?(String)
       when :list then value if value.is_a?(Array) && value.all?(String)
       when :time then iso8601(value)
+      when :priority then priority_value(value)
       end
       return kept unless kept.nil?
 
-      expected = { text: "text", list: "a list of text", time: "a date and time with an offset" }.fetch(kind)
+      expected = { text: "text", list: "a list of text", time: "a date and time with an offset", priority: "a whole number from 0 to 100" }.fetch(kind)
       raise ExecutionError, "its #{name} should be #{expected}, but is #{value.inspect}."
+    end
+
+    # A whole number from 0 to 100, given as a number or as text; nil for
+    # anything else.
+    def priority_value(value)
+      number = value.is_a?(String) && value.strip.match?(/\A\d+\z/) ? value.strip.to_i : value
+      number.to_i if number.is_a?(Numeric) && !number.is_a?(Complex) && number == number.to_i && (0..100).cover?(number)
     end
 
     # A date and time as ISO 8601 text, nil for anything else.

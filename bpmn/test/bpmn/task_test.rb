@@ -67,7 +67,7 @@ module BPMN
 
     it "should give nil for each without extensions" do
       bare = UserTask.new(id: "Bare")
-      _([bare.form_key, bare.form_id, bare.form_binding_type, bare.form_version_tag, bare.external_reference, bare.assignee, bare.candidate_groups, bare.candidate_users, bare.due_date, bare.follow_up_date].compact).must_be_empty
+      _([bare.form_key, bare.form_id, bare.form_binding_type, bare.form_version_tag, bare.external_reference, bare.assignee, bare.candidate_groups, bare.candidate_users, bare.due_date, bare.follow_up_date, bare.priority].compact).must_be_empty
     end
 
     it "should give a service task's retries" do

@@ -14,8 +14,8 @@ as in Zeebe: `form_key`; `form_id`, a linked Camunda form, with
 `form_binding_type` and `form_version_tag`; or `external_reference`, such
 as a URL.
 
-Its assignee, candidate groups and users, and due and follow-up dates are
-evaluated when the task activates, as Zeebe does, and kept on its
+Its assignee, candidate groups and users, due and follow-up dates, and
+priority are evaluated when the task activates, as Zeebe does, and kept on its
 execution for your app to show:
 
 ```ruby
@@ -25,11 +25,14 @@ task.candidate_groups  # => ["ops", "leads"]       candidateGroups="ops, leads",
 task.candidate_users   # => ["bo"]
 task.due_date          # => 2026-12-24 09:00:00 UTC  dueDate="2026-12-24T09:00:00Z", or "=now() + duration(...)"
 task.follow_up_date    # => nil                    none given, or it came out null
+task.priority          # => 50                     Zeebe's default; priority="80", or "=..."
 ```
 
 A static value is used as written; candidates are a comma-separated list,
-and dates ISO 8601 date-times with an offset. One that fails to evaluate,
-or isn't text, a list of text, or a date and time with an offset, raises
+dates ISO 8601 date-times with an offset, and a priority (a Camunda user
+task's `zeebe:priorityDefinition`) a whole number from 0 to 100. One that
+fails to evaluate, or isn't text, a list of text, a date and time with an
+offset, or a priority, raises
 an incident on the task; resolving it evaluates them again. The step
 itself (`task.step.assignee`, ...) gives the model's text.
 

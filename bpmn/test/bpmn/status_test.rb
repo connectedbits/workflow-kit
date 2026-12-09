@@ -8,7 +8,7 @@ module BPMN
   describe "instance status" do
     # A user task, with a message, a timer and a signal boundary event on it,
     # and its assignment and dates as given.
-    def review(assignment: "", schedule: "")
+    def review(assignment: "", schedule: "", priority: nil)
       <<~XML
         <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="d">
           <bpmn:message id="Msg" name="withdrawn"><bpmn:extensionElements><zeebe:subscription correlationKey="=order_id" /></bpmn:extensionElements></bpmn:message>
@@ -19,6 +19,7 @@ module BPMN
               <bpmn:extensionElements>
                 #{"<zeebe:assignmentDefinition #{assignment} />" unless assignment.empty?}
                 #{"<zeebe:taskSchedule #{schedule} />" unless schedule.empty?}
+                #{%(<zeebe:priorityDefinition priority="#{priority}" />) if priority}
               </bpmn:extensionElements>
             </bpmn:userTask>
             <bpmn:boundaryEvent id="Withdrawn" attachedToRef="Review"><bpmn:messageEventDefinition messageRef="Msg" /></bpmn:boundaryEvent>
@@ -119,6 +120,32 @@ module BPMN
       state = JSON.parse(start(xml, owner: "cy").serialize)
       state["children"].each { |child| child.delete("user_task") }
       _(BPMN.new(xml).restore(state).child_by_step_id("Review").assignee).must_equal "cy"
+    end
+
+    describe "priority, as Zeebe gives a Camunda user task" do
+      it "should be 50 when the model gives none" do
+        _(start(review).child_by_step_id("Review").priority).must_equal 50
+      end
+
+      it "should take a whole number from 0 to 100, as written or from an expression" do
+        _(start(review(priority: "80")).child_by_step_id("Review").priority).must_equal 80
+        _(start(review(priority: "=urgency * 10"), urgency: 3).child_by_step_id("Review").priority).must_equal 30
+        _(start(review(priority: "=0")).child_by_step_id("Review").priority).must_equal 0
+      end
+
+      it "should evaluate it for a task saved before priorities were kept" do
+        xml = review(priority: "=urgency * 10")
+        state = JSON.parse(start(xml, urgency: 4).serialize)
+        state["children"].each { |child| child["user_task"]&.delete("priority") }
+        _(BPMN.new(xml).restore(state).child_by_step_id("Review").priority).must_equal 40
+      end
+
+      it "should make one out of range, or that isn't a whole number, an incident" do
+        { "=101" => "101", "=2.5" => "2.5", "high" => '"high"' }.each do |priority, shown|
+          task = start(review(priority: priority)).child_by_step_id("Review")
+          _(task.incident["message"]).must_equal "UserTask Review: its priority should be a whole number from 0 to 100, but is #{shown}.", priority
+        end
+      end
     end
 
     it "should print to the stream it's given" do
